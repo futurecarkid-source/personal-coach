@@ -1,12 +1,6 @@
-# Entrenador personal para futbolistas adolescentes (PWA)
+# Figuras de ejercicio
 
-Especificación completa: ver el PROMPT MAESTRO (resumen operativo en `CLAUDE.md`; estado en `docs/PROGRESS.md`).
+Un solo archivo: `index.html`. Ábrelo en cualquier navegador (sin internet, sin instalar nada).
+Seis ejercicios animados con figura ilustrada redonda: saltos de tijera, sentadilla, zancada, plancha, rodillas altas y toques con balón.
 
-```bash
-npm ci
-npm run dev        # desarrollo
-npm run build && npm run preview
-npm run verify     # tipos, lint, fronteras, pruebas, build, e2e
-npm run brand:build  # regenera iconos desde brand/logo-source.svg
-```
-La app previa está en `legacy/` (ver `docs/DECISIONES.md`, D-001).
+La versión anterior del repositorio sigue en el historial de git (por ejemplo, `git checkout 43f9d48 -- .`).
