@@ -9,3 +9,6 @@
 | D-005 | 2026-12-08 | `@playwright/test` 1.65 usa `executablePath: /opt/pw-browsers/chromium` (la revisión preinstalada es de Playwright 1.63). | El entorno lo indica; no reinstalar. |
 | D-006 | 2026-12-08 | La CSP se inyecta solo en `vite build` (plugin `inject-csp`). | En desarrollo, React Refresh usa un script en línea que una CSP estricta bloquearía. |
 | D-007 | 2026-12-08 | Sin acceso a Hugging Face/Quaternius/CMU ⇒ ruta **Piel A ilustrada 2D** (§8.0) como producto; Piel B (malla) queda como mejora opcional. | Proxy bloquea esos hosts. El prompt (v2.1) lo prevé. |
+| D-008 | 2026-12-08 | Las plantillas de movimiento viven en TypeScript (`src/skeleton/templates.ts`) y devuelven `PoseScript`; los JSON de `knowledge/authored/` guardarán solo los parámetros de variantes. | Las plantillas generan a la vez pose y trayectorias (p. ej. el trote con balón) y necesitan cálculo; JSON puro no alcanza. |
+| D-009 | 2026-12-08 | En la interpolación de poses, un número omitido en una clave es neutro (0), no hereda el de la clave vecina. | Una prueba automática encontró puntas de pie bajo el suelo por heredar `footPitchDeg`. |
+| D-010 | 2026-12-08 | La cámara 2D tiene una inclinación de 8° para que la sombra del suelo sea elíptica. | Pedido de estilo (§8.0, sombra elíptica); el efecto en las siluetas es despreciable. |

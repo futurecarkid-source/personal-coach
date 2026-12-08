@@ -24,3 +24,4 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecha · 🟥 bloqueada
 ## Registro
 - 2026-12-08 — Lectura completa del prompt maestro; creados `CLAUDE.md`, este archivo; app previa movida a `legacy/`.
 - 2026-12-08 — **Fase 0 hecha.** `npm run verify` verde (tipos, lint, fronteras, 5 pruebas unitarias, build PWA, 4 E2E en Chromium emulado iPhone/iPad). WebKit no instalable aquí (D-004). Siguiente: Fase 0B (figura ilustrada).
+- 2026-12-08 — **Fase 0B en curso (no aprobada).** Construido: esqueleto canónico + FK + IK de dos huesos (`src/skeleton`), muestreo de guiones con easing, 6 plantillas (tijeras, sentadilla, zancada, plancha, slalom con balón, pase a la pared), dibujante ilustrado 2D (`src/viewer2d`), hoja de contactos con Chromium (`npm run figure:contact`), 20 pruebas unitarias del esqueleto/plantillas. Rúbrica visual **8/14 (57 %) < 80 %**: ver `docs/3d/PRUEBA_VISUAL.md`. Siguiente: pasos de "Siguiente iteración" de ese documento; luego Fase 1.
