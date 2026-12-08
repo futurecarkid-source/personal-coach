@@ -1,0 +1,15 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { HashRouter } from 'react-router-dom';
+import './design/global.css';
+import { App } from './app/App';
+
+const root = document.getElementById('root');
+if (!root) throw new Error('No se encontró #root');
+createRoot(root).render(
+  <StrictMode>
+    <HashRouter>
+      <App />
+    </HashRouter>
+  </StrictMode>,
+);

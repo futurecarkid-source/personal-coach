@@ -1,0 +1,36 @@
+:root {
+  /* Azules */
+  --navy-950: #040919; --navy-900: #060d26; --navy-800: #0b1b45; --navy-700: #12286b;
+  --royal-500: #1f4fe0; --royal-400: #4b73f0; --royal-300: #8fa8f7;
+  /* Dorado */
+  --gold-500: #f2c230; --gold-400: #f7d463; --gold-600: #d9a300; --gold-100: #fff4cc;
+  /* Neutros */
+  --white: #ffffff; --paper: #f6f7fb; --ink-900: #0a1230; --ink-600: #4a5473; --ink-400: #8791b2;
+  /* Semáforo (distinto del dorado de marca) */
+  --ok: #2fb574; --warn: #ff8a00; --stop: #e5484d;
+
+  /* Espaciado base 4 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --r-md: 16px; --r-lg: 24px; --r-pill: 999px;
+
+  /* Tema oscuro (predeterminado) */
+  --bg: var(--navy-950);
+  --bg-2: var(--navy-800);
+  --surface: var(--navy-700);
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.72);
+  --accent: var(--gold-500);
+  --accent-ink: var(--navy-900);
+  --link: var(--royal-300);
+  --font: -apple-system, system-ui, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+}
+:root[data-theme='light'] {
+  --bg: var(--paper);
+  --bg-2: #e8ecf7;
+  --surface: #ffffff;
+  --text: var(--ink-900);
+  --text-2: var(--ink-600);
+  --accent: var(--gold-500);
+  --accent-ink: var(--navy-900);
+  --link: var(--royal-500);
+}

@@ -1,0 +1,28 @@
+@import './tokens.css';
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font: 17px/1.4 var(--font);
+  color: var(--text);
+  background: linear-gradient(180deg, var(--bg), var(--bg-2));
+  background-attachment: fixed;
+  overscroll-behavior: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font-variant-numeric: tabular-nums;
+}
+input, select, textarea, button { font: inherit; }
+input, select, textarea { font-size: 16px; }
+button { min-height: 44px; min-width: 44px; }
+.glass {
+  background: color-mix(in oklab, var(--surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 30px rgba(2, 6, 22, 0.35);
+  border-radius: var(--r-lg);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
