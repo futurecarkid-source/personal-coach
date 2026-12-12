@@ -86,10 +86,10 @@ export function solveGround(poseIn) {
     const L = J[side], A = L.arm;
     rot[side] = {
       hip: R(L.hip), knee: R(L.knee), ankle: R(L.ankle), heel: R(L.heel), toe: R(L.toe),
-      footAng: L.footAng + pose.rot, shankAng: L.shankAng + pose.rot, thighAng: L.thighAng + pose.rot,
+      footAng: L.footAng - pose.rot, shankAng: L.shankAng - pose.rot, thighAng: L.thighAng - pose.rot,
       arm: {
         shoulder: R(A.shoulder), elbow: R(A.elbow), wrist: R(A.wrist), hand: R(A.hand),
-        upperAng: A.upperAng + pose.rot, foreAng: A.foreAng + pose.rot,
+        upperAng: A.upperAng - pose.rot, foreAng: A.foreAng - pose.rot,
       },
     };
   }

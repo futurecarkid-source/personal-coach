@@ -1,0 +1,18 @@
+import { createRequire } from 'module';
+const require = createRequire('/opt/node22/lib/node_modules/');
+const { chromium } = require('playwright');
+import { renderFigure, renderMotionFrame } from '../figure.js';
+const out = process.argv[2] || '/tmp/claude-0/s/565772379342/scratchpad/props.png';
+const bg = { bg: '#1b2030' };
+const cells = [];
+cells.push(renderFigure({ x: -30, hN: 60, kN: 20, hF: -20, kF: 20, ball: { x: 30, y: 11 } }, { ...bg, props: [{ type: 'goal', x: 90 }, { type: 'marks', xs: [-90, -40], kind: 'cone' }] }));
+cells.push(renderFigure({ x: -60, sN: 30, eN: 100, sF: 20, eF: 90 }, { ...bg, props: [{ type: 'wall', x: 70 }, { type: 'wallTarget', x: 70, h: 80 }] }));
+cells.push(renderFigure({ lift: 10, hN: 20, kN: 40, hF: 5, kF: 30, sN: 20, eN: 70, sF: 20, eF: 70 }, { ...bg, props: [{ type: 'rope', turns: 1, phase: 0.3 }] }));
+cells.push(renderFigure({ rot: -75, hN: -50, kN: 95, hF: -50, kF: 95, sN: -10, eN: 5, sF: -10, eF: 5 }, { ...bg, props: [{ type: 'mat', x: 0 }] }));
+cells.push(renderFigure({ lift: 30, hN: 40, kN: 50 }, { ...bg, props: [{ type: 'bench', x: 30 }, { type: 'marks', xs: [-80, -30], kind: 'bottle' }] }));
+cells.push(renderFigure({ trunk: 20, hN: 40, kN: 20, hF: -30, kF: 70, sN: -40, eN: 80, sF: 40, eF: 80 }, { ...bg, props: [{ type: 'hill', angle: 12 }] }));
+const mot = { keys: [{ t: 0, pose: { hN: 40, hF: -30 } }, { t: 0.5, pose: { hN: -30, hF: 40 } }, { t: 1, pose: { hN: 40, hF: -30 } }], scroll: 1 };
+cells.push(renderMotionFrame(mot, 0.25, { ...bg, kit: { shirt: '#2a7fff', number: 7, accent: '#fff' } }));
+const html = `<body style="margin:0;display:grid;grid-template-columns:repeat(3,480px);gap:4px;background:#000">${cells.join('')}</body>`;
+const b = await chromium.launch(); const p = await b.newPage({ deviceScaleFactor: 1.5, viewport: { width: 1452, height: 1100 } });
+await p.setContent(html); await p.screenshot({ path: out }); await b.close();

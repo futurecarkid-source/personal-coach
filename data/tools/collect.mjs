@@ -10,9 +10,15 @@ const BAD = /apuesta|pronóstic|pronostic|casino|\bbet\b|1xbet|betano|pelea|figh
 
 async function search(q) {
   if (cache.s[q]) return cache.s[q];
-  await sleep(300); reqs++;
-  const r = await fetch('https://www.youtube.com/results?hl=es&search_query=' + encodeURIComponent(q), { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'es' } });
-  const h = await r.text();
+  let h = '';
+  for (let t = 0; t < 3; t++) {
+    await sleep(t ? 30000 : 400); reqs++;
+    try {
+      const r = await fetch('https://www.youtube.com/results?hl=es&search_query=' + encodeURIComponent(q), { signal: AbortSignal.timeout(20000), redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'es' } });
+      if (r.status === 200) { h = await r.text(); break; }
+    } catch {}
+  }
+  if (!h) return [];
   const m = h.match(/var ytInitialData = (\{.*?\});<\/script>/s);
   const out = [];
   if (m) {
@@ -26,7 +32,7 @@ async function oembed(vid) {
   await sleep(300); reqs++;
   let res = null;
   try {
-    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + vid));
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + vid), { signal: AbortSignal.timeout(20000) });
     if (r.ok) { const j = await r.json(); res = { title: j.title, author: j.author_name }; }
   } catch {}
   cache.o[vid] = res; save(); return res;
