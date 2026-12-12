@@ -39,6 +39,8 @@ export function buildProfile(a) {
   const interests = {};
   for (const l of a.likes || []) for (const tag of INTEREST_TAGS[l] || []) interests[tag] = (interests[tag] || 0) + 0.25;
 
+  const POSTAGS = { MC: ['pase', 'resistencia', 'decision', 'presion'], 10: ['pase', 'giro', 'escaneo', 'posicion'], DC: ['remate', 'desmarque', 'precision'], EX: ['1v1', 'regate', 'centro', 'velocidad'] };
+  for (const p of [a.posMain, ...(a.pos || [])].filter(Boolean).slice(0, 2)) for (const tag of POSTAGS[p] || []) interests[tag] = (interests[tag] || 0) + (p === a.posMain ? 0.2 : 0.1);
   const positions = [a.posMain, ...(a.pos || []).filter((p) => p !== a.posMain)].filter(Boolean);
   return {
     age, years: a.years ?? 0, positions: positions.length ? positions : ['MC'], foot: a.foot || 'R',
@@ -50,6 +52,6 @@ export function buildProfile(a) {
       pain: a.pain && a.pain !== 'none' ? a.pain : null, kneeOrHeel: ['knee', 'heel'].includes(a.pain),
       growthSpurt: a.grow === 'yes', injuryHistory: a.inj === 'yes', needsAdultOk: a.adult !== 'yes',
     },
-    baseline: { ...a, norms: t },
+    baseline: { norms: t },
   };
 }

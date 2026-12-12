@@ -1,33 +1,187 @@
-// Planificador: fases de pretemporada, progresión de carga con semana de descarga,
-// límites de seguridad para 14 años, check-in diario, playlists de 7 días y revisión semanal.
-import { EXERCISES } from './exercises.js';
-import { createModel, selectDiverse, recordFeedback, decay, clamp, rng } from './recommender.js';
+// Planificador v2: fases, descarga, límites de seguridad, rotación, check-in + ACWR + preparación,
+// partidos (taper/recuperación), pruebas cada 4 semanas, playlists, cambio de ejercicio y explicaciones.
+import { EXERCISES, byId, clipFor } from './exercises.js';
+import { createModel, selectDiverse, recordFeedback, decay, clamp, rng, scoreExercise } from './recommender.js';
 import { buildProfile } from './profile.js';
+import { DAY_TYPES, WEEK, HARD_TYPES, limits, eligible } from './rules.js';
+import { verifyPlan } from './verify.js';
+import { readinessScore, readinessTrend, acwr, wellbeingAlerts } from './readiness.js';
+import { sanitizeAnswers, isIso } from './sanitize.js';
 
+export { limits, DAY_TYPES };
 const DAY = 86400000;
 export const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
-const dow = (iso) => (new Date(iso + 'T00:00:00Z').getUTCDay() + 6) % 7; // 0 = lunes
-const diffDays = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / DAY);
+export const diffDays = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / DAY);
+export const nextMonday = (iso) => addDays(iso, (7 - ((new Date(iso + 'T00:00:00Z').getUTCDay() + 6) % 7)) % 7);
+const clone = (x) => structuredClone(x);
 
-// Bloques por tipo de día: {pillar, subs, share}
-const B = (pillar, subs, share) => ({ pillar, subs, share });
-export const DAY_TYPES = {
-  TEC: { name: 'Técnica con balón', rpeCap: 8, blocks: [B('prep', ['calent'], .12), B('tecnico', ['dominio', 'regate', 'pase'], .4), B('tecnico', ['remate', 'giro'], .28), B('mental', ['confianza', 'reset', 'visual'], .08), B('rec', ['rec'], .12)] },
-  FIS: { name: 'Explosividad y velocidad', rpeCap: 9, hard: true, blocks: [B('prep', ['calent'], .14), B('fisico', ['plyo', 'speed'], .3), B('fisico', ['agility'], .14), B('fisico', ['strength'], .2), B('fisico', ['core'], .08), B('rec', ['rec'], .14)] },
-  FIS_S: { name: 'Fuerza, core y prevención', rpeCap: 7, blocks: [B('prep', ['calent'], .15), B('fisico', ['strength'], .35), B('fisico', ['core'], .2), B('fisico', ['plyo'], .1), B('rec', ['rec'], .2)] },
-  TAC: { name: 'Táctica y mente', rpeCap: 7, blocks: [B('prep', ['calent'], .12), B('tactico', ['lectura', 'posicion', 'decision'], .3), B('tecnico', ['pase', 'dominio'], .28), B('mental', ['respiracion', 'visual', 'confianza', 'enfoque'], .18), B('rec', ['rec'], .12)] },
-  INTEG: { name: 'Integrado tipo partido', rpeCap: 8, blocks: [B('prep', ['calent'], .12), B('tecnico', ['regate', 'remate', 'giro'], .25), B('tactico', ['decision', 'posicion'], .15), B('fisico', ['agility', 'speed'], .2), B('mental', ['reset', 'enfoque'], .1), B('rec', ['rec'], .18)] },
-  TEC_L: { name: 'Técnica suave', rpeCap: 6, blocks: [B('prep', ['calent'], .15), B('tecnico', ['dominio', 'pase'], .5), B('mental', ['confianza', 'visual'], .15), B('rec', ['rec'], .2)] },
-  REC: { name: 'Recuperación activa', rpeCap: 3, rest: true, blocks: [B('rec', ['rec'], .6), B('mental', ['respiracion', 'confianza', 'visual'], .3), B('prep', ['calent'], .1)] },
-};
-const WEEK = {
-  3: ['TEC', null, 'FIS', null, 'TAC', null, null],
-  4: ['TEC', null, 'FIS', 'TAC', null, 'INTEG', null],
-  5: ['TEC', 'FIS', null, 'TAC', 'INTEG', 'TEC_L', null],
-  6: ['TEC', 'FIS', 'TAC', null, 'INTEG', 'FIS_S', 'REC'],
-};
-// Playlists estilo Spotify: 7 días con énfasis por etiquetas (se personalizan con tu modelo).
-export const PLAYLISTS = [
+export function makeItem(e, sets, min) {
+  const contacts = e.contacts ? Math.round((e.contacts * sets) / e.sets) : 0;
+  return { id: e.id, name: e.name, pillar: e.pillar, sub: e.sub, sets, reps: e.reps, min, rpe: e.rpe, how: e.how, q: e.q, clip: clipFor(e.id), contacts, req: e.req };
+}
+// Ajusta series para respetar los límites reales de contactos (no los estimados). Devuelve null si ni con 1 serie cabe.
+function fitItem(e, sets, mins, used, lim) {
+  let it = makeItem(e, sets, mins);
+  while (it.contacts && (used.week + it.contacts > lim.weekContacts || used.session + it.contacts > lim.sessionContacts) && sets > 1) it = makeItem(e, --sets, mins);
+  return it.contacts && (used.week + it.contacts > lim.weekContacts || used.session + it.contacts > lim.sessionContacts) ? null : it;
+}
+const stats = (items) => ({ minutes: items.reduce((s, i) => s + i.min, 0), load: Math.round(items.reduce((s, i) => s + i.min * i.rpe, 0)), contacts: items.reduce((s, i) => s + i.contacts, 0) });
+const mk = (typeKey, items, extra = {}) => ({ type: typeKey, title: DAY_TYPES[typeKey].name, items, ...stats(items), done: false, ...extra });
+
+function buildSession(profile, model, typeKey, minutes, ctx) {
+  const dt = DAY_TYPES[typeKey]; const { used, lim } = ctx; const items = [];
+  for (const bl of dt.blocks) {
+    let budget = Math.round(minutes * bl.share), guard = 0;
+    while (budget >= 4 && guard++ < 4) {
+      let c = EXERCISES.filter((e) => eligible(e, profile, bl, dt, { model: ctx.real || model, day: ctx.day }) && !items.some((i) => i.id === e.id) && e.min * 0.6 <= budget);
+      c = c.filter((e) => !e.contacts || (used.week + e.contacts * 0.7 <= lim.weekContacts && used.session + e.contacts * 0.7 <= lim.sessionContacts));
+      if (!c.length) break;
+      const e = selectDiverse(c, { profile, model, day: ctx.day, boost: ctx.boost || {}, r: ctx.r }, 1, items.map((i) => byId[i.id]))[0];
+      const scale = clamp(budget / e.min, 0.7, 1.4); const sets = Math.max(1, Math.round(e.sets * scale)); const mins = Math.max(2, Math.round(e.min * scale));
+      const it = fitItem(e, sets, mins, used, lim); if (!it) { guard++; continue; } used.week += it.contacts; used.session += it.contacts;
+      model.last[e.id] = ctx.day; model.seen[e.id] = (model.seen[e.id] || 0) + 1; items.push(it); budget -= mins;
+    }
+  }
+  if (items.length < 3) { // poco equipo: relaja subcategorías para que nunca quede una sesión vacía
+    const pillars = [...new Set(dt.blocks.map((b) => b.pillar))];
+    for (const pl of pillars) { let g = 0; while (items.length < 3 && g++ < 3) {
+      let c = EXERCISES.filter((e) => eligible(e, profile, { pillar: pl }, dt, { model: ctx.real || model, day: ctx.day }) && !items.some((i) => i.id === e.id) && (!e.contacts || used.session + e.contacts * 0.7 <= lim.sessionContacts));
+      if (!c.length) break; const e = selectDiverse(c, { profile, model, day: ctx.day, boost: ctx.boost || {}, r: ctx.r }, 1, [])[0];
+      const it = fitItem(e, Math.max(1, Math.round(e.sets * 0.8)), e.min, used, lim); if (!it) { g++; continue; } used.week += it.contacts; used.session += it.contacts; items.push(it); } }
+  }
+  return mk(typeKey, items);
+}
+const phaseOf = (i, total) => { const f = (i + 1) / total; return f <= 0.4 ? 'Base' : f <= 0.8 ? 'Desarrollo' : 'Afinación'; };
+const weekMult = (i) => ((i + 1) % 4 === 0 ? 0.78 : 1 + 0.09 * (i % 4));
+
+export function createState(rawAnswers, seed = 1) {
+  const { answers, issues } = sanitizeAnswers(rawAnswers);
+  const profile = buildProfile(answers);
+  return { v: 2, seed: (seed >>> 0) || 1, answers, issues, profile, model: createModel(profile), plan: null, extras: [], matches: [], history: [], checkins: {}, retests: [], progress: { xp: 0, pb: {}, snapshots: [] }, rate: {} };
+}
+
+export function generatePlan(state, { startDate, weeks, weekOffset = 0, totalWeeks } = {}) {
+  if (!isIso(startDate)) throw new Error('startDate debe ser AAAA-MM-DD');
+  const { profile } = state; const total = clamp(Math.round(weeks || profile.preseasonWeeks), 1, 24); const grand = totalWeeks || weekOffset + total;
+  const model = { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } };
+  const r = rng(state.seed + 7 + weekOffset); const plan = { startDate, weeks: [] }; let prevLoad = null;
+  for (let w = 0; w < total; w++) {
+    const gw = w + weekOffset; let mult = weekMult(gw), week = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const lim = limits(profile, mult); const used = { week: 0, session: 0 }; const days = []; const sched = WEEK[profile.days] || WEEK[4];
+      for (let d = 0; d < 7; d++) {
+        const date = addDays(startDate, w * 7 + d), t = sched[d];
+        if (!t) { days.push({ date, rest: true, session: null }); continue; }
+        used.session = 0;
+        const minutes = Math.round(clamp(profile.minutes * mult * (t === 'TEC_L' || t === 'REC' ? 0.7 : 1), 25, lim.maxMinutes));
+        days.push({ date, rest: false, session: buildSession(profile, model, t, minutes, { used, lim, day: gw * 7 + d, r, real: state.model }) });
+      }
+      const load = days.reduce((s, x) => s + (x.session?.load || 0), 0);
+      week = { n: gw + 1, phase: phaseOf(gw, grand), mult: +mult.toFixed(2), days, load, baseLoad: load, contacts: used.week };
+      if (prevLoad == null || gw % 4 === 0 || gw % 4 === 3 || load <= prevLoad * 1.15) break; mult *= 0.92;
+    }
+    // Pruebas cada 4 semanas (semana de descarga): en un día cuyos vecinos NO sean duros.
+    if ((gw + 1) % 4 === 0) {
+      const lastPrev = plan.weeks.at(-1)?.days[6]?.session?.type;
+      const nb = (i) => [i > 0 ? week.days[i - 1].session?.type : lastPrev, i < 6 ? week.days[i + 1].session?.type : null];
+      const idx = week.days.findIndex((d, i) => d.session && ['TEC_L', 'TEC', 'TAC'].includes(d.session.type) && !HARD_TYPES.has(d.session.type) && nb(i).every((x) => !HARD_TYPES.has(x)));
+      if (idx >= 0) { const lim = limits(profile, week.mult); const used = { week: week.contacts - (week.days[idx].session.contacts || 0), session: 0 };
+        const s = buildSession(profile, model, 'TEST', 40, { used, lim, day: gw * 7, r, real: state.model });
+        if (s.items.some((i) => i.pillar === 'test')) { week.days[idx].session = s; week.contacts = used.week; week.load = week.days.reduce((a, x) => a + (x.session?.load || 0), 0); } }
+    }
+    plan.weeks.push(week); prevLoad = week.load;
+  }
+  state.plan = plan; applyMatches(state);
+  state.verify = verifyPlan(state);
+  if (!state.verify.ok && profile.days > 3) { // red de seguridad: reduce un día y reintenta una vez
+    const p2 = { ...profile, days: profile.days - 1 }; const s2 = { ...state, profile: p2, plan: null }; generatePlan(s2, { startDate, weeks: total, weekOffset, totalWeeks: grand });
+    if (s2.verify.ok) { state.profile = p2; state.plan = s2.plan; state.verify = s2.verify; state.autoReduced = true; }
+  }
+  return state.plan;
+}
+
+// ---------- Partidos: taper, partido y recuperación ----------
+export function addMatch(state, date, kind = 'partido') {
+  if (!isIso(date) || state.matches.length >= 60) return false;
+  if (!['partido', 'prueba'].includes(kind)) kind = 'partido';
+  if (!state.matches.some((m) => m.date === date)) state.matches.push({ date, kind }); if (state.plan) { applyMatches(state); state.verify = verifyPlan(state); } return true;
+}
+function dayAt(state, date) { return state.plan?.weeks.flatMap((w) => w.days).find((d) => d.date === date); }
+function force(state, date, type, minutes) {
+  const d = dayAt(state, date); if (!d) return; const wk = state.plan.weeks.find((w) => w.days.includes(d)); const lim = limits(state.profile, wk?.mult ?? 1);
+  d.rest = false; d.session = buildSession(state.profile, { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } }, type, minutes, { used: { week: 0, session: 0 }, lim, day: diffDays(state.plan.startDate, date), r: rng(state.seed + 11), real: state.model });
+}
+export function applyMatches(state) {
+  if (!state.plan) return;
+  for (const m of state.matches) {
+    const d0 = dayAt(state, m.date); if (!d0) continue;
+    const prev = dayAt(state, addDays(m.date, -1)), prev2 = dayAt(state, addDays(m.date, -2)), next = dayAt(state, addDays(m.date, 1));
+    force(state, m.date, 'MATCH', 30); d0.session.title = m.kind === 'prueba' ? 'Día de prueba con club' : 'Día de partido';
+    if (prev) force(state, prev.date, 'TEC_L', 35);
+    if (prev2?.session && HARD_TYPES.has(prev2.session.type)) force(state, prev2.date, 'FIS_S', 40);
+    if (next && next.session && DAY_TYPES[next.session.type] && next.session.type !== 'REC') force(state, next.date, 'REC', 30);
+  }
+  for (const w of state.plan.weeks) w.load = w.days.reduce((a, x) => a + (x.session?.load || 0), 0);
+}
+
+// ---------- Adaptación diaria ----------
+export function sanitizeCheckin(c = {}) {
+  const n = (v, a, b, d) => (Number.isFinite(+v) ? clamp(+v, a, b) : d);
+  return { energy: n(c.energy, 1, 5, 3), sleep: n(c.sleep, 0, 14, 8), mood: n(c.mood, 1, 5, 3), anxiety: n(c.anxiety, 0, 10, 2), pain: n(c.pain, 0, 10, 0) };
+}
+export function adaptSession(state, base, s, date) {
+  const notes = []; let out = clone(base); const { readiness, ratio, pain } = s;
+  const toRec = (why) => { out = mk('REC', rebuildItems(state, 'REC', date, 30), { note: why }); };
+  if (pain >= 6) { toRec('Dolor alto: hoy solo recuperación. Si sigue mañana, habla con tus papás y un médico.'); notes.push('dolor'); }
+  else {
+    if (pain >= 3) { out.items = out.items.filter((i) => !i.contacts && i.rpe <= 7); notes.push('sin saltos ni esfuerzos altos por molestia'); }
+    if (ratio != null && ratio > 1.5) { out = mk('TEC_L', rebuildItems(state, 'TEC_L', date, 35), { note: 'Carga acumulada muy alta: hoy descarga.' }); notes.push('descarga por carga alta'); }
+    else if (ratio != null && ratio > 1.3) { out.items = out.items.filter((i) => i.rpe < 8); notes.push('sin esfuerzos máximos por carga alta'); }
+    if (readiness != null && readiness < 40 && out.type !== 'REC') { toRec('Hoy tu cuerpo pide descanso: sesión suave de recuperación.'); notes.push('preparación baja'); }
+    else if (readiness != null && readiness < 60 && out.type !== 'REC') { out.items = out.items.filter((i) => i.rpe <= 6).map((i) => ({ ...i, sets: Math.max(1, Math.round(i.sets * 0.8)) })); notes.push('intensidad reducida'); }
+    if ((s.anxiety >= 7 || s.mood <= 2) && !out.items.some((i) => i.id === 'men_respiracion')) { out.items.unshift(makeItem(byId.men_respiracion, 1, 5)); notes.push('respiración al inicio'); }
+  }
+  if (out.items.length < 2) toRec('Sesión vacía tras ajustes: recuperación activa.');
+  Object.assign(out, stats(out.items)); return { session: out, notes };
+}
+function rebuildItems(state, type, date, mins) {
+  const m = { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } };
+  return buildSession(state.profile, m, type, mins, { used: { week: 0, session: 0 }, lim: limits(state.profile, 1), day: Math.max(0, state.plan ? diffDays(state.plan.startDate, date) : 0), r: rng(state.seed + 3), real: state.model }).items;
+}
+// Sesión de hoy: combina plan + check-in + tendencia de preparación + ACWR + avisos de bienestar.
+export function todaysSession(state, date) {
+  const day = dayAt(state, date); if (!day) return { session: null, reason: 'fuera del plan', alerts: wellbeingAlerts(state, date) };
+  const alerts = wellbeingAlerts(state, date);
+  if (!day.session) return { session: null, rest: true, alerts };
+  const c = state.checkins[date]; const rd = c ? readinessScore(c) : readinessTrend(state, date);
+  const { session, notes } = adaptSession(state, day.session, { readiness: rd, ratio: acwr(state, date), pain: c?.pain ?? 0, anxiety: c?.anxiety ?? 0, mood: c?.mood ?? 3 }, date);
+  return { session, notes, readiness: rd, acwr: acwr(state, date), alerts, extras: day.extras || [] };
+}
+export function checkin(state, date, data) {
+  if (!isIso(date)) throw new Error('fecha inválida'); state.checkins[date] = sanitizeCheckin(data);
+  const keys = Object.keys(state.checkins).sort(); while (keys.length > 120) delete state.checkins[keys.shift()];
+  return todaysSession(state, date);
+}
+
+// ---------- Registro, XP, récords ----------
+const DIFFS = new Set(['facil', 'ok', 'dificil']);
+export function logSession(state, date, fbMap = {}, { sessionRpe } = {}) {
+  const day = dayAt(state, date); if (!day?.session || day.session.done) return false; // idempotente: no se puede inflar el modelo repitiendo
+  const s = todaysSession(state, date).session || day.session; const idx = diffDays(state.plan.startDate, date);
+  let n = 0; for (const it of s.items) {
+    const e = byId[it.id]; if (!e) continue; const raw = Object.hasOwn(fbMap, it.id) ? fbMap[it.id] : {};
+    const fb = { done: raw.done !== false, skipped: raw.skipped === true, enjoy: clamp(Math.round(+raw.enjoy || 3), 1, 5), diff: DIFFS.has(raw.diff) ? raw.diff : 'ok' };
+    recordFeedback(state.model, e, fb, idx); if (fb.skipped) { state.model.skips[e.id] = (state.model.skips[e.id] || 0) + 1; if (state.model.skips[e.id] >= 3) state.model.block[e.id] = idx + 28; }
+    if (Number.isFinite(+raw.value) && raw.value >= 0 && raw.value < 1e4) { const v = +raw.value, prev = state.progress.pb[e.id]; if (prev == null || v > prev) { state.progress.pb[e.id] = v; if (prev != null) state.progress.xp += 15; } }
+    n++;
+  }
+  day.session.done = true; const rpe = Number.isFinite(+sessionRpe) ? clamp(+sessionRpe, 1, 10) : null;
+  const load = rpe ? Math.round(s.minutes * rpe) : s.load; state.history.push({ date, type: s.type, load, minutes: s.minutes }); if (state.history.length > 800) state.history.shift();
+  state.progress.xp += Math.round(load / 10) + 20; return n > 0;
+}
+
+// ---------- Playlists ----------
+export const PLAYLISTS = Object.freeze([
   { id: 'primer_toque', name: 'Primer toque', desc: 'Control orientado y velocidad de pensamiento.', boost: { primer_toque: 1, control: 0.8, escaneo: 0.6 }, days: ['TEC', null, 'TAC', null, 'TEC_L', null, null] },
   { id: 'explosion', name: 'Piernas de explosión', desc: 'Pliometría segura + velocidad + fuerza.', boost: { explosividad: 1, aceleracion: 0.8, salto: 0.6 }, days: ['FIS', null, 'FIS_S', null, 'INTEG', null, 'REC'] },
   { id: 'mente_crack', name: 'Mente de crack', desc: 'Confianza, reset de errores y respiración.', boost: { confianza: 1, resiliencia: 1, respiracion: 0.7 }, days: ['TAC', 'REC', 'TEC_L', null, 'TAC', null, 'REC'] },
@@ -36,153 +190,83 @@ export const PLAYLISTS = [
   { id: 'killer_9', name: 'Delantero killer', desc: 'Remate, desmarque y definición.', boost: { remate: 1, desmarque: 0.8, precision: 0.6 }, days: ['TEC', null, 'TAC', null, 'TEC', null, 'REC'] },
   { id: 'pie_debil', name: 'Los dos pies', desc: 'Pie débil en todo.', boost: { pie_debil: 1.2, control: 0.5, remate: 0.4 }, days: ['TEC', 'TEC_L', null, 'TEC', null, 'TEC_L', null] },
   { id: 'recarga', name: 'Semana de recarga', desc: 'Descarga activa antes de un partido o prueba.', boost: { prevencion: 1, movilidad: 1, confianza: 0.6 }, days: ['TEC_L', 'REC', null, 'TAC', null, 'REC', null] },
-];
-
-// --------- Límites de seguridad (14 años) ---------
-export function limits(profile, loadMult = 1) {
-  let c = 220 + 80 * (profile.levels.fisico - 1);          // contactos pliométricos por semana
-  if (profile.flags.growthSpurt) c *= 0.6;                  // estirón: tendones/placas de crecimiento sensibles
-  if (profile.flags.kneeOrHeel) c *= 0.4;
-  if (profile.flags.injuryHistory) c *= 0.8;
-  c *= Math.min(1, 0.7 + 0.3 * loadMult);
-  return { weekContacts: Math.round(c), sessionContacts: Math.round(Math.min(c * 0.5, 140)), maxMinutes: profile.age <= 14 ? 90 : 105 };
-}
-const eligible = (e, profile, block, day) => {
-  if (e.pillar !== block.pillar) return false;
-  if (e.id === 'wu_balon' && day.hard) return false;
-  if (block.subs && !block.subs.includes(e.sub)) return false;
-  if (!e.eq.every((q) => profile.equipment.includes(q))) return false;
-  if (e.rpe > day.rpeCap) return false;
-  if (profile.flags.kneeOrHeel && e.impact >= 2) return false;
-  if (profile.flags.growthSpurt && e.impact >= 3) return false;
-  if (profile.flags.anxietyHigh && e.pressure >= 2) return false;
-  if (e.pos !== 'all' && !profile.positions.some((p) => e.pos.includes(p))) return false;
-  if (e.lvl > Math.ceil(profile.levels[e.pillar === 'prep' || e.pillar === 'rec' ? 'fisico' : e.pillar] + 1.2)) return false;
-  return true;
-};
-
-function buildSession(profile, model, typeKey, minutes, ctx) {
-  const dt = DAY_TYPES[typeKey]; const { used } = ctx; const items = []; const lim = ctx.lim;
-  for (const bl of dt.blocks) {
-    let budget = Math.round(minutes * bl.share); let guard = 0;
-    while (budget >= 4 && guard++ < 4) {
-      let cands = EXERCISES.filter((e) => eligible(e, profile, bl, dt) && !items.some((i) => i.id === e.id));
-      cands = cands.filter((e) => e.min * 0.6 <= budget);
-      cands = cands.filter((e) => !e.contacts || (used.week + e.contacts * 0.7 <= lim.weekContacts && used.session + e.contacts * 0.7 <= lim.sessionContacts));
-      if (!cands.length) break;
-      const e = selectDiverse(cands, { profile, model, day: ctx.day, boost: ctx.boost, r: ctx.r }, 1, items.map((i) => EXERCISES.find((x) => x.id === i.id)))[0];
-      const scale = clamp(budget / e.min, 0.7, 1.4);
-      const sets = Math.max(1, Math.round(e.sets * scale)); const mins = Math.round(e.min * scale);
-      const contacts = e.contacts ? Math.round((e.contacts * sets) / e.sets) : 0;
-      used.week += contacts; used.session += contacts; model.last[e.id] = ctx.day; model.seen[e.id] = (model.seen[e.id] || 0) + 1;
-      items.push({ id: e.id, name: e.name, pillar: e.pillar, sub: e.sub, sets, reps: e.reps, min: mins, rpe: e.rpe, how: e.how, q: e.q, clip: e.clip, contacts });
-      budget -= mins;
-    }
-  }
-  const total = items.reduce((s, i) => s + i.min, 0);
-  const load = items.reduce((s, i) => s + i.min * i.rpe, 0);
-  return { type: typeKey, title: dt.name, items, minutes: total, load: Math.round(load), contacts: items.reduce((s, i) => s + i.contacts, 0), done: false };
-}
-
-function weekPhase(i, total) { const f = (i + 1) / total; return f <= 0.4 ? 'Base' : f <= 0.8 ? 'Desarrollo' : 'Afinación'; }
-function weekMult(i) { return (i + 1) % 4 === 0 ? 0.78 : 1 + 0.09 * (i % 4); } // 1.0, 1.09, 1.18, 0.78 (descarga)
-
-export function createState(answers, seed = 1) {
-  const profile = buildProfile(answers);
-  return { v: 1, seed, profile, model: createModel(profile), plan: null, extras: [], history: [], checkins: {} };
-}
-export function generatePlan(state, { startDate, weeks } = {}) {
-  const { profile } = state; const model = { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } }; const total = weeks || profile.preseasonWeeks; const r = rng(state.seed + 7);
-  const plan = { startDate, weeks: [] }; let prevLoad = null;
-  for (let w = 0; w < total; w++) {
-    let mult = weekMult(w), week = null;
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const lim = limits(profile, mult); const used = { week: 0, session: 0 };
-      const days = []; const sched = WEEK[profile.days];
-      for (let d = 0; d < 7; d++) {
-        const date = addDays(startDate, w * 7 + d); const t = sched[d];
-        if (!t) { days.push({ date, rest: true, session: null }); continue; }
-        used.session = 0;
-        const dayIdx = w * 7 + d;
-        const minutes = Math.round(clamp(profile.minutes * mult * (t === 'TEC_L' || t === 'REC' ? 0.7 : 1), 25, lim.maxMinutes));
-        days.push({ date, rest: false, session: buildSession(profile, model, t, minutes, { used, lim, day: dayIdx, r, boost: {} }) });
-      }
-      const load = days.reduce((s, x) => s + (x.session?.load || 0), 0);
-      week = { n: w + 1, phase: weekPhase(w, total), mult: +mult.toFixed(2), days, load, contacts: used.week };
-      if (prevLoad == null || w % 4 === 3 || load <= prevLoad * 1.15) break;
-      mult *= 0.92; // la carga no puede subir más de ~15% semana a semana
-    }
-    plan.weeks.push(week); prevLoad = week.load;
-  }
-  state.plan = plan; return plan;
-}
-
-// ---- Check-in diario: adapta la sesión de hoy según cómo estás ----
-export function checkin(state, date, { energy = 3, sleep = 8, mood = 3, anxiety = 2, pain = 0 } = {}) {
-  state.checkins[date] = { energy, sleep, mood, anxiety, pain };
-  const day = state.plan?.weeks.flatMap((w) => w.days).find((d) => d.date === date);
-  if (!day || !day.session) return { adapted: false, notes: [] };
-  const s = day.session, notes = [];
-  if (pain >= 6) { day.session = rebuild(state, date, 'REC'); day.session.note = 'Dolor alto: hoy solo recuperación. Si sigue mañana, habla con tus papás y un médico.'; notes.push('dolor'); return { adapted: true, notes, session: day.session }; }
-  if (pain >= 3) { s.items = s.items.filter((i) => !i.contacts); s.minutes = s.items.reduce((a, i) => a + i.min, 0); notes.push('sin saltos por molestia'); }
-  if (energy <= 2 || sleep < 6) { s.items = s.items.filter((i) => i.rpe <= 6); s.items.forEach((i) => (i.sets = Math.max(1, Math.round(i.sets * 0.7)))); notes.push('intensidad reducida por poca energía/sueño'); }
-  if (anxiety >= 7 || mood <= 2) { const e = EXERCISES.find((x) => x.id === 'men_respiracion'); if (!s.items.some((i) => i.id === e.id)) s.items.unshift({ id: e.id, name: e.name, pillar: 'mental', sub: e.sub, sets: 1, reps: e.reps, min: e.min, rpe: 1, how: e.how, q: e.q, clip: null, contacts: 0 }); notes.push('respiración al inicio (ánimo/ansiedad)'); }
-  s.minutes = s.items.reduce((a, i) => a + i.min, 0); s.load = Math.round(s.items.reduce((a, i) => a + i.min * i.rpe * 1, 0)); s.contacts = s.items.reduce((a, i) => a + i.contacts, 0);
-  return { adapted: notes.length > 0, notes, session: s };
-}
-function rebuild(state, date, type) {
-  const lim = limits(state.profile, 1); const used = { week: 0, session: 0 };
-  return buildSession(state.profile, state.model, type, 35, { used, lim, day: diffDays(state.plan.startDate, date), r: rng(state.seed + 3), boost: {} });
-}
-
-// ---- Playlists (extras en el calendario) ----
+]);
 export function addPlaylist(state, playlistId, startDate) {
-  const pl = PLAYLISTS.find((p) => p.id === playlistId); if (!pl) throw new Error('playlist inexistente');
-  const warnings = [], added = [];
-  const r = rng(state.seed + startDate.length + playlistId.length);
-  const all = state.plan.weeks.flatMap((w) => w.days);
+  const pl = PLAYLISTS.find((p) => p.id === playlistId); if (!pl || !isIso(startDate)) return { added: [], warnings: ['playlist o fecha inválida'] };
+  const warnings = [], added = []; const r = rng(state.seed + 31);
   pl.days.forEach((t, i) => {
-    if (!t) return;
-    const date = addDays(startDate, i); const slot = all.find((d) => d.date === date); if (!slot) return;
-    const lim = limits(state.profile, 1); const used = { week: 0, session: 0 };
-    // Si ya hay sesión dura ese día, la extra baja a técnica suave; nunca 2 días FIS seguidos.
-    const prev = all.find((d) => d.date === addDays(date, -1))?.session?.type;
-    const type = slot.session && DAY_TYPES[slot.session.type].hard ? 'TEC_L' : prev === 'FIS' && t === 'FIS' ? 'FIS_S' : t;
+    if (!t) return; const date = addDays(startDate, i), slot = dayAt(state, date); if (!slot) { warnings.push(`${date}: fuera del plan`); return; }
+    if (state.matches.some((m) => m.date === date)) { warnings.push(`${date}: día de partido, sin extras`); return; }
+    if ((slot.extras || []).some((x) => x.extra === playlistId)) return;
+    const prev = dayAt(state, addDays(date, -1))?.session?.type; const nxt = dayAt(state, addDays(date, 1))?.session?.type;
+    let type = slot.session && (HARD_TYPES.has(slot.session.type) || slot.session.type === 'INTEG') ? 'TEC_L' : t;
+    if (HARD_TYPES.has(type) && (HARD_TYPES.has(prev) || HARD_TYPES.has(nxt))) type = 'FIS_S';
     if (type !== t) warnings.push(`${date}: ${t} cambiado a ${type} para proteger tu recuperación`);
-    const minutes = slot.session ? 30 : Math.round(state.profile.minutes * 0.8);
-    const s = buildSession(state.profile, state.model, type, minutes, { used, lim, day: diffDays(state.plan.startDate, date), r, boost: pl.boost });
-    s.extra = playlistId; s.title = `${pl.name} · ${s.title}`;
-    slot.extras = slot.extras || []; slot.extras.push(s); added.push(date);
+    const mins = slot.session ? 30 : Math.round(state.profile.minutes * 0.8); const lim = limits(state.profile, 1);
+    const s = buildSession(state.profile, { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } }, type, mins, { used: { week: 0, session: 0 }, lim, day: diffDays(state.plan.startDate, date), r, boost: pl.boost, real: state.model });
+    s.extra = playlistId; s.title = `${pl.name} · ${s.title}`; (slot.extras = slot.extras || []).push(s); added.push(date);
   });
-  // chequeo de carga semanal
-  for (const w of state.plan.weeks) {
-    const load = w.days.reduce((s, d) => s + (d.session?.load || 0) + (d.extras || []).reduce((a, e) => a + e.load, 0), 0);
-    w.loadWithExtras = load; if (load > w.load * 1.3) warnings.push(`Semana ${w.n}: demasiado volumen total (+${Math.round((load / w.load - 1) * 100)}%). Quita una sesión extra o muévela.`);
-  }
-  state.extras.push({ id: playlistId, startDate }); return { added, warnings };
+  for (const w of state.plan.weeks) { w.loadWithExtras = w.days.reduce((s, d) => s + (d.session?.load || 0) + (d.extras || []).reduce((a, e) => a + e.load, 0), 0); if (w.loadWithExtras > w.load * 1.3) warnings.push(`Semana ${w.n}: demasiado volumen total (+${Math.round((w.loadWithExtras / w.load - 1) * 100)}%). Quita un extra o muévelo.`); }
+  state.extras.push({ id: playlistId, startDate }); if (state.extras.length > 40) state.extras.shift(); return { added, warnings };
 }
 
-// ---- Registro y revisión semanal ----
-export function logSession(state, date, feedbackByExercise = {}) {
-  const day = state.plan.weeks.flatMap((w) => w.days).find((d) => d.date === date); if (!day?.session) return;
-  day.session.done = true; const idx = diffDays(state.plan.startDate, date);
-  for (const it of day.session.items) { const e = EXERCISES.find((x) => x.id === it.id); recordFeedback(state.model, e, feedbackByExercise[it.id] || { done: true, enjoy: 3 }, idx); }
-  state.history.push({ date, type: day.session.type, load: day.session.load });
+// ---------- Cambiar ejercicio y explicar por qué ----------
+export function swapExercise(state, date, exerciseId) {
+  const day = dayAt(state, date); const idx = day?.session?.items.findIndex((i) => i.id === exerciseId); if (idx == null || idx < 0) return null;
+  const cur = byId[exerciseId]; const dt = DAY_TYPES[day.session.type]; const dnum = diffDays(state.plan.startDate, date);
+  const block = { pillar: cur.pillar, subs: [cur.sub] };
+  let c = EXERCISES.filter((e) => e.id !== cur.id && eligible(e, state.profile, block, dt, { model: state.model, day: dnum }) && !day.session.items.some((i) => i.id === e.id));
+  if (!c.length) c = EXERCISES.filter((e) => e.id !== cur.id && eligible(e, state.profile, { pillar: cur.pillar }, dt, { model: state.model, day: dnum }) && !day.session.items.some((i) => i.id === e.id));
+  const sim = (e) => e.tags.filter((t) => cur.tags.includes(t)).length / new Set([...e.tags, ...cur.tags]).size;
+  c = c.filter((e) => !e.contacts || (day.session.contacts - day.session.items[idx].contacts + e.contacts * 0.7 <= limits(state.profile, 1).sessionContacts));
+  c.sort((a, b) => sim(b) + 0.1 * scoreExercise(b, { profile: state.profile, model: state.model, day: dnum, r: () => 0.5 }) - (sim(a) + 0.1 * scoreExercise(a, { profile: state.profile, model: state.model, day: dnum, r: () => 0.5 })));
+  const e = c[0]; if (!e) return null; const old = day.session.items[idx];
+  day.session.items[idx] = makeItem(e, Math.max(1, Math.round(e.sets * old.min / e.min)), Math.max(2, Math.min(old.min, Math.round(e.min * 1.4))));
+  Object.assign(day.session, stats(day.session.items));
+  for (const t of cur.tags) state.model.aff[t] = (state.model.aff[t] || 0) - 0.05; // señal suave: "no me gustó"
+  return day.session.items[idx];
 }
+export function explain(state, exerciseId) {
+  const e = byId[exerciseId]; if (!e) return []; const out = []; const p = state.profile, m = state.model;
+  for (const w of p.weakTags) if (e.tags.includes(w.tag)) out.push(`Trabaja tu punto a mejorar: ${w.tag.replace('_', ' ')}`);
+  const liked = e.tags.filter((t) => (m.aff[t] || 0) > 0.25); if (liked.length) out.push(`Te ha gustado entrenar: ${liked.slice(0, 2).join(', ')}`);
+  if (e.pos !== 'all' && e.pos.includes(p.positions[0])) out.push(`Es clave para tu posición (${p.positions[0]})`);
+  const lv = m.lvl[e.pillar]; if (lv != null && Math.abs(e.lvl - lv - 0.4) < 0.9) out.push('Tiene el nivel justo para ti ahora');
+  if (e.req) out.push('Desbloqueado por tu progreso');
+  return out.length ? out : ['Variedad: te ayuda a no estancarte'];
+}
+
+// ---------- Revisión semanal, refresco, pruebas ----------
 export function weeklyReview(state, weekN) {
-  const w = state.plan.weeks[weekN - 1]; const sessions = w.days.filter((d) => d.session); const done = sessions.filter((d) => d.session.done).length;
-  const adherence = sessions.length ? done / sessions.length : 0; const out = { week: weekN, adherence: +adherence.toFixed(2), levels: { ...state.model.lvl }, suggestions: [] };
-  if (adherence < 0.6) out.suggestions.push('Baja a un día menos o 15 min menos por sesión: mejor constante que perfecto.');
-  const top = Object.entries(state.model.aff).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k); out.topTags = top;
-  const low = Object.entries(state.model.lvl).sort((a, b) => a[1] - b[1])[0]; out.focusNext = low[0];
+  const w = state.plan.weeks[weekN - 1]; if (!w) return null; const ss = w.days.filter((d) => d.session); const done = ss.filter((d) => d.session.done).length;
+  const adherence = ss.length ? done / ss.length : 0; const out = { week: weekN, adherence: +adherence.toFixed(2), levels: { ...state.model.lvl }, suggestions: [] };
+  if (adherence < 0.6) out.suggestions.push('Baja un día o 15 min por sesión: mejor constante que perfecto.');
+  if (adherence >= 0.9) out.suggestions.push('Semana redonda. El plan sube un poco la dificultad si tus sesiones se sienten fáciles.');
+  out.topTags = Object.entries(state.model.aff).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
+  out.focusNext = Object.entries(state.model.lvl).sort((a, b) => a[1] - b[1])[0][0];
+  state.progress.snapshots.push({ week: weekN, lvl: { ...state.model.lvl } }); if (state.progress.snapshots.length > 60) state.progress.snapshots.shift();
   return out;
 }
-// Cada semana: olvido suave + regenera semanas futuras con el modelo ya aprendido.
 export function refreshPlan(state, fromDate) {
   const old = state.plan; decay(state.model, 7);
-  const idx = Math.max(0, Math.floor(diffDays(old.startDate, fromDate) / 7));
-  const remaining = old.weeks.length - idx; if (remaining <= 0) return old;
-  const fresh = generatePlan({ ...state, plan: null }, { startDate: addDays(old.startDate, idx * 7), weeks: remaining });
-  state.plan = { startDate: old.startDate, weeks: [...old.weeks.slice(0, idx), ...fresh.weeks.map((w, i) => ({ ...w, n: idx + i + 1 }))] };
-  return state.plan;
+  const idx = clamp(Math.floor(diffDays(old.startDate, fromDate) / 7), 0, old.weeks.length); const remaining = old.weeks.length - idx; if (remaining <= 0) return old;
+  const tmp = { ...state, plan: null, matches: state.matches };
+  generatePlan(tmp, { startDate: addDays(old.startDate, idx * 7), weeks: remaining, weekOffset: idx, totalWeeks: old.weeks.length });
+  state.plan = { startDate: old.startDate, weeks: [...old.weeks.slice(0, idx), ...tmp.plan.weeks] }; applyMatches(state); state.verify = verifyPlan(state); return state.plan;
+}
+// Resultado de las pruebas de las semanas 4/8/12: actualiza tu perfil y mide mejora real.
+export function applyRetest(state, results) {
+  const { answers: a } = sanitizeAnswers({ ...state.answers, ...Object.fromEntries(['jug', 'spr', 'vj', 'plank', 'push'].filter((k) => results && results[k] != null).map((k) => [k, results[k]])) });
+  const before = { ...state.profile.levels }; const p2 = buildProfile(a);
+  for (const k of ['tecnico', 'fisico']) state.model.lvl[k] = clamp(0.5 * state.model.lvl[k] + 0.5 * p2.levels[k], 1, 5);
+  state.answers = a; state.profile = { ...p2, levels: { ...p2.levels, ...state.model.lvl } };
+  state.retests.push({ at: Object.keys(state.checkins).sort().pop() || null, before, after: { ...state.model.lvl } }); if (state.retests.length > 20) state.retests.shift();
+  return { before, after: { ...state.model.lvl } };
+}
+// "Wrapped": resumen de tu progreso (como el de Spotify).
+export function wrapped(state) {
+  const h = state.history; const minutes = h.reduce((s, x) => s + x.minutes, 0); const xp = state.progress.xp;
+  const level = Math.floor(Math.sqrt(xp / 50)) + 1; const days = state.plan.weeks.flatMap((w) => w.days).filter((d) => d.session && d.date <= (h.at(-1)?.date || '0'));
+  let best = 0, cur = 0; for (const d of days) { cur = d.session.done ? cur + 1 : 0; best = Math.max(best, cur); }
+  return { sessions: h.length, minutes, xp, level, streak: cur, bestStreak: best, topTags: Object.entries(state.model.aff).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k), prs: { ...state.progress.pb }, levels: { ...state.model.lvl } };
 }

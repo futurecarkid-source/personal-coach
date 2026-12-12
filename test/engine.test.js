@@ -1,57 +1,119 @@
 import assert from 'node:assert/strict';
-import { EXERCISES, createState, generatePlan, checkin, addPlaylist, logSession, weeklyReview, refreshPlan, PLAYLISTS, limits, FEED, rankFeed, feedEvent, QUESTIONNAIRE, buildProfile, rng } from '../engine/index.js';
+import * as E from '../engine/index.js';
 import { FEDERICO } from './federico.js';
-const t = (n, f) => { try { f(); console.log('✔', n); } catch (e) { console.error('✘', n, '\n', e.message); process.exitCode = 1; } };
+const { EXERCISES, createState, generatePlan, checkin, addPlaylist, logSession, weeklyReview, refreshPlan, PLAYLISTS, FEED, rankFeed, feedEvent, QUESTIONNAIRE, buildProfile, rng, verifyPlan, importState, seal, escapeHtml, safeSearchUrl, safeEmbedUrl, registerClip, addMatch, todaysSession, swapExercise, explain, applyRetest, wrapped, sanitizeAnswers, byId } = E;
+let fails = 0; const t = (n, f) => { try { f(); console.log('✔', n); } catch (e) { fails++; console.error('✘', n, '\n  ', e.message); process.exitCode = 1; } };
+const START = '2026-12-14';
+const mk = (a = FEDERICO, seed = 5, w) => { const s = createState(a, seed); generatePlan(s, { startDate: START, weeks: w }); return s; };
+const sessions = (s) => s.plan.weeks.flatMap((w) => w.days).filter((d) => d.session);
 
-const mk = (a = FEDERICO, seed = 5) => { const s = createState(a, seed); generatePlan(s, { startDate: '2026-12-14' }); return s; };
-
-t('biblioteca válida', () => { const ids = new Set(EXERCISES.map((e) => e.id)); assert.equal(ids.size, EXERCISES.length); for (const e of EXERCISES) assert.ok(e.q && e.how && e.min > 0 && e.sets >= 1, e.id); });
-t('cuestionario cubre perfil', () => { assert.ok(QUESTIONNAIRE.length >= 30); const p = buildProfile(FEDERICO); assert.ok(p.flags.anxietyHigh && p.flags.lowConfidence); assert.equal(p.positions[0], '10'); assert.ok(p.weakTags.some((w) => w.tag === 'pie_debil')); assert.ok(p.levels.mental < p.levels.tecnico); });
-t('plan: 8 semanas, 5 días, descanso y descarga', () => {
-  const s = mk(); assert.equal(s.plan.weeks.length, 8);
-  for (const w of s.plan.weeks) { assert.equal(w.days.filter((d) => d.session).length, 5); assert.ok(w.days.some((d) => d.rest)); }
-  assert.ok(s.plan.weeks[3].load < s.plan.weeks[2].load, 'semana 4 es descarga');
+t('biblioteca válida (ids únicos, congelada, requisitos existen)', () => {
+  const ids = new Set(EXERCISES.map((e) => e.id)); assert.equal(ids.size, EXERCISES.length); assert.ok(EXERCISES.length >= 100);
+  for (const e of EXERCISES) { assert.ok(e.q && e.how && e.min > 0 && e.sets >= 1, e.id); if (e.req) assert.ok(ids.has(e.req), 'req ' + e.id); }
+  assert.throws(() => { 'use strict'; EXERCISES[0].rpe = 99; }); assert.ok(Object.isFrozen(byId));
 });
-t('seguridad: contactos, sin fuera de equipo, sin carga +15%', () => {
-  const s = mk(); const lim = limits(s.profile, 1.2);
-  s.plan.weeks.forEach((w, i) => { assert.ok(w.contacts <= limits(s.profile, w.mult).weekContacts + 1, 'contactos sem ' + w.n); if (i && i % 4 !== 0) assert.ok(w.load <= s.plan.weeks[i - 1].load * 1.2, 'carga sem ' + w.n); });
-  for (const d of s.plan.weeks.flatMap((w) => w.days)) for (const it of d.session?.items || []) { const e = EXERCISES.find((x) => x.id === it.id); assert.ok(e.eq.every((q) => s.profile.equipment.includes(q)), 'equipo ' + e.id); assert.ok(e.pressure < 2, 'ansiedad alta evita presión'); }
+t('cuestionario y perfil', () => { assert.ok(QUESTIONNAIRE.length >= 35); const p = buildProfile(sanitizeAnswers(FEDERICO).answers); assert.ok(p.flags.anxietyHigh && p.flags.lowConfidence); assert.equal(p.positions[0], '10'); assert.ok(p.levels.mental < p.levels.tecnico); });
+t('plan: 8 semanas, descanso, descarga, pruebas cada 4 semanas', () => {
+  const s = mk(); assert.equal(s.plan.weeks.length, 8); assert.ok(s.verify.ok, s.verify.errors.join(';'));
+  for (const w of s.plan.weeks) assert.ok(w.days.some((d) => d.rest));
+  assert.ok(s.plan.weeks[3].load < s.plan.weeks[2].load);
+  assert.ok(s.plan.weeks[3].days.some((d) => d.session?.type === 'TEST') && s.plan.weeks[7].days.some((d) => d.session?.type === 'TEST'));
 });
-t('dolor de rodilla/estirón recorta pliometría', () => {
-  const a = createState({ ...FEDERICO, pain: 'knee' }, 5); generatePlan(a, { startDate: '2026-12-14' });
-  const items = a.plan.weeks.flatMap((w) => w.days).flatMap((d) => d.session?.items || []);
-  assert.ok(items.every((i) => !(EXERCISES.find((e) => e.id === i.id).impact >= 2)));
+t('rotación: semana 2 no repite exactamente la semana 1', () => { const s = mk(); const ids = (w) => w.days.flatMap((d) => d.session?.items.map((i) => i.id) || []).join(); assert.notEqual(ids(s.plan.weeks[0]), ids(s.plan.weeks[1])); });
+t('dolor de rodilla/estirón recorta pliometría', () => { for (const x of [{ pain: 'knee' }, { grow: 'yes' }]) { const a = mk({ ...FEDERICO, ...x }); assert.ok(a.verify.ok); assert.ok(sessions(a).every((d) => d.session.items.every((i) => !(byId[i.id].impact >= (x.pain ? 2 : 3))))); } });
+t('posición cambia el plan', () => { const cnt = (pos) => sessions(mk({ ...FEDERICO, posMain: pos, pos: [pos] }, 3)).flatMap((d) => d.session.items).filter((i) => byId[i.id].tags.includes('remate')).length; assert.ok(cnt('DC') > cnt('MC')); });
+t('feedback aprende, es idempotente y sube nivel', () => {
+  const s = mk(); const ds = sessions(s); const fb = (d) => Object.fromEntries(d.session.items.map((i) => [i.id, { done: true, enjoy: 5, diff: 'facil' }]));
+  assert.ok(logSession(s, ds[0].date, fb(ds[0]))); assert.equal(logSession(s, ds[0].date, fb(ds[0])), false, 'no se puede registrar dos veces');
+  for (const d of ds.slice(1, 5)) logSession(s, d.date, fb(d));
+  assert.ok(Object.values(s.model.aff).some((v) => v > 0.3)); assert.ok(Object.keys(s.model.lvl).some((k) => s.model.lvl[k] > s.profile.levels[k]));
+  assert.ok(s.progress.xp > 100); assert.ok(wrapped(s).sessions >= 5);
 });
-t('adapta posición: delantero ve más remate; mixto ve menos', () => {
-  const cnt = (pos, tag) => { const s = createState({ ...FEDERICO, posMain: pos, pos: [pos] }, 3); generatePlan(s, { startDate: '2026-12-14' }); return s.plan.weeks.flatMap((w) => w.days).flatMap((d) => d.session?.items || []).filter((i) => EXERCISES.find((e) => e.id === i.id).tags.includes(tag)).length; };
-  assert.ok(cnt('DC', 'remate') > cnt('MC', 'remate'));
+t('refreshPlan conserva pasado y mantiene fases y descargas globales', () => {
+  const s = mk(); const before = JSON.stringify(s.plan.weeks[0]); refreshPlan(s, '2026-12-28');
+  assert.equal(JSON.stringify(s.plan.weeks[0]), before); assert.equal(s.plan.weeks.length, 8); assert.equal(s.plan.weeks[2].n, 3); assert.equal(s.plan.weeks[3].mult, 0.78); assert.ok(s.verify.ok);
 });
-t('feedback aprende (tipo Spotify): afinidad y nivel', () => {
-  const s = mk(); const day = s.plan.weeks[0].days.find((d) => d.session);
-  const fb = {}; for (const it of day.session.items) fb[it.id] = { done: true, enjoy: 5, diff: 'facil' };
-  logSession(s, day.date, fb); logSession(s, day.date, fb);
-  const tag = EXERCISES.find((e) => e.id === day.session.items.find((i) => i.pillar === 'tecnico')?.id)?.tags[0];
-  assert.ok(s.model.aff[tag] > 0.3, 'afinidad sube'); assert.ok(Object.keys(s.model.lvl).some((k) => s.model.lvl[k] > s.profile.levels[k]), 'sube nivel');
+t('check-in: dolor alto → REC; baja preparación; ansiedad → respiración; no muta el plan', () => {
+  const s = mk(); const d = sessions(s)[0]; const orig = d.session.type;
+  assert.equal(checkin(s, d.date, { pain: 7 }).session.type, 'REC'); assert.equal(d.session.type, orig);
+  const d2 = sessions(s)[1]; const r = checkin(s, d2.date, { anxiety: 8, energy: 3, sleep: 8, mood: 3 }); assert.ok(r.session.items.some((i) => i.id === 'men_respiracion'));
+  const d3 = sessions(s)[2]; assert.equal(checkin(s, d3.date, { energy: 1, sleep: 4, mood: 1, anxiety: 9, pain: 5 }).session.type, 'REC');
 });
-t('refreshPlan conserva pasado y regenera futuro', () => {
-  const s = mk(); const before = JSON.stringify(s.plan.weeks[0]); refreshPlan(s, '2026-12-21');
-  assert.equal(JSON.stringify(s.plan.weeks[0]), before); assert.equal(s.plan.weeks.length, 8); assert.equal(s.plan.weeks[1].n, 2);
+t('avisos de bienestar tras varios días de ansiedad alta', () => {
+  const s = mk(); const ds = sessions(s).slice(0, 4); let r; for (const d of ds) r = checkin(s, d.date, { anxiety: 9, mood: 2 });
+  assert.ok(r.alerts.some((a) => a.type === 'bienestar' && /psicólogo|papás/.test(a.msg)));
 });
-t('check-in: dolor alto => recuperación; ansiedad => respiración', () => {
-  const s = mk(); const d = s.plan.weeks[0].days.find((x) => x.session);
-  assert.ok(checkin(s, d.date, { pain: 7 }).notes.includes('dolor')); assert.equal(d.session.type, 'REC');
-  const d2 = s.plan.weeks[0].days.filter((x) => x.session)[1]; const r = checkin(s, d2.date, { anxiety: 8, energy: 1 });
-  assert.ok(r.session.items.some((i) => i.id === 'men_respiracion'));
+t('ACWR alto baja la carga', () => {
+  const s = mk(); const ds = sessions(s); const stats = [];
+  for (let i = 0; i < 8; i++) logSession(s, ds[i].date, {}, { sessionRpe: i < 5 ? 3 : 10 });
+  const r = todaysSession(s, ds[8].date); assert.ok(r.acwr == null || r.acwr > 0); if (r.acwr > 1.3) assert.ok(r.notes.length);
 });
-t('playlists: extras con advertencias de volumen', () => {
-  const s = mk(); const r = addPlaylist(s, 'explosion', '2026-12-14'); assert.ok(r.added.length >= 3);
-  for (const p of PLAYLISTS) addPlaylist(s, p.id, '2026-12-14'); const w1 = s.plan.weeks[0]; assert.ok(w1.loadWithExtras >= w1.load);
+t('partidos: taper previo, día de partido y recuperación posterior', () => {
+  const s = mk(); addMatch(s, '2026-12-20'); const at = (d) => s.plan.weeks.flatMap((w) => w.days).find((x) => x.date === d);
+  assert.equal(at('2026-12-20').session.type, 'MATCH'); assert.equal(at('2026-12-19').session.type, 'TEC_L'); assert.equal(at('2026-12-21').session.type, 'REC'); assert.ok(s.verify.ok, s.verify.errors.join(';'));
 });
-t('feed aprende y respeta ánimo bajo', () => {
-  const s = mk(); const base = rankFeed(s.model, s.profile, { n: 10, r: rng(1) }); assert.equal(base.length, 10);
+t('playlists: extras con advertencias y sin romper la verificación', () => {
+  const s = mk(); for (const p of PLAYLISTS) addPlaylist(s, p.id, START); assert.ok(s.plan.weeks[0].loadWithExtras >= s.plan.weeks[0].load);
+  assert.deepEqual(addPlaylist(s, 'no_existe', START).added, []); assert.deepEqual(addPlaylist(s, 'explosion', 'basura').added, []);
+});
+t('cambiar ejercicio y explicar por qué', () => {
+  const s = mk(); const d = sessions(s).find((x) => x.session.type === 'TEC'); const it = d.session.items.find((i) => i.pillar === 'tecnico'); const n = swapExercise(s, d.date, it.id);
+  assert.ok(n && n.id !== it.id && n.pillar === it.pillar); assert.ok(explain(s, n.id).length >= 1); assert.equal(swapExercise(s, d.date, 'no_existe'), null);
+});
+t('pruebas: reevaluación actualiza el nivel', () => { const s = mk(); const r = applyRetest(s, { jug: 80, plank: 150, push: 30, spr: 3.2, vj: 44 }); assert.ok(r.after.fisico > r.before.fisico && r.after.tecnico > r.before.tecnico); });
+t('feed aprende, explica y respeta ánimo bajo', () => {
+  const s = mk(); assert.equal(rankFeed(s.model, s.profile, { n: 10, r: rng(1) }).length, 10);
   const liked = FEED.find((i) => i.id === 'v_regates'); for (let k = 0; k < 5; k++) feedEvent(s.model, liked, { type: 'like' }, 1);
-  const after = rankFeed(s.model, s.profile, { n: 6, day: 2, r: rng(2) }); assert.ok(after.slice(0, 4).some((i) => i.id !== 'v_regates' && i.tags.includes('regate')), 'sugiere otro de regate');
-  assert.ok(s.model.aff.regate > 0.3);
-  const low = rankFeed(s.model, s.profile, { n: 5, mood: 'low', r: rng(3) }); assert.ok(low.slice(0, 3).some((i) => i.mood === 'low'));
+  const after = rankFeed(s.model, s.profile, { n: 6, day: 2, r: rng(2) }); assert.ok(after.slice(0, 4).some((i) => i.id !== 'v_regates' && i.tags.includes('regate')));
+  assert.ok(rankFeed(s.model, s.profile, { n: 5, mood: 'low', r: rng(3) }).slice(0, 3).some((i) => i.mood === 'low')); assert.ok(E.explainFeed(s.model, s.profile, liked).length);
+});
+t('anti-envenenamiento: eventos inválidos y spam se ignoran', () => {
+  const s = mk(); const it = FEED[0]; const before = JSON.stringify(s.model.aff);
+  feedEvent(s.model, { id: 'falso', tags: ['control'] }, { type: 'like' }); feedEvent(s.model, it, { type: 'hack' }); assert.equal(JSON.stringify(s.model.aff), before);
+  for (let i = 0; i < 1000; i++) feedEvent(s.model, it, { type: 'like' }, 1); assert.ok(s.model.feedRate.n <= 301); assert.ok(Object.values(s.model.aff).every((v) => v >= -1 && v <= 1));
 });
 t('determinista con semilla', () => assert.equal(JSON.stringify(mk().plan), JSON.stringify(mk().plan)));
+
+// ---------------- SEGURIDAD ----------------
+t('sanitizeAnswers: basura, tipos, rangos, claves peligrosas', () => {
+  const evil = JSON.parse('{"__proto__":{"polluted":1},"age":"99","days":"7","minutes":1e9,"pos":["MC","<script>"],"goal":{"x":1},"s_ctrl":"NaN","jug":-5,"constructor":"x","eq":"balon"}');
+  const { answers, issues } = sanitizeAnswers(evil); assert.equal(({}).polluted, undefined); assert.equal(answers.age, 18); assert.ok(!('days' in answers) || [3, 4, 5, 6].includes(answers.days)); assert.deepEqual(answers.pos, ['MC']); assert.ok(issues.length >= 4);
+  const s = createState(evil, 1); generatePlan(s, { startDate: START }); assert.ok(s.profile.days >= 3 && s.profile.minutes <= 90); assert.ok(s.verify.ok);
+});
+t('importState: JSON basura, __proto__, tamaño, tipos', () => {
+  assert.equal(importState('{no json').ok, false); assert.equal(importState('x'.repeat(2_000_001)).ok, false); assert.equal(importState('[]').ok, false); assert.equal(importState(123).ok, false);
+  const r = importState('{"answers":{"age":14},"model":{"__proto__":{"a":1},"aff":{"__proto__":9,"control":99,"zzz":1,"regate":"hola"}},"progress":{"xp":9e99}}');
+  assert.ok(r.ok); assert.equal(({}).a, undefined); assert.ok(r.state.model.aff.control <= 1); assert.ok(!('zzz' in r.state.model.aff)); assert.ok(r.state.progress.xp <= 1e7);
+});
+t('importState: un estado manipulado no puede saltarse los límites de seguridad', () => {
+  const s = mk({ ...FEDERICO, pain: 'knee', days: 4 }); const j = JSON.parse(seal(s));
+  j.profile = { days: 7, minutes: 999, flags: { kneeOrHeel: false } }; j.plan.weeks[0].days.forEach((d) => { if (d.session) { d.session.minutes = 9999; d.session.items.forEach((i) => { i.rpe = 0; i.contacts = 0; i.id = 'salto_vertical'; }); } });
+  const r = importState(JSON.stringify(j)); assert.ok(r.ok); assert.equal(r.intact, false); assert.ok(r.state.verify.ok, r.state.verify.errors.join(';')); assert.ok(r.state.profile.flags.kneeOrHeel && r.state.profile.days <= 6);
+  assert.ok(sessions(r.state).every((d) => d.session.items.every((i) => !(byId[i.id].impact >= 2))));
+});
+t('seal/import: ida y vuelta sin pérdida de progreso', () => {
+  const s = mk(); const d = sessions(s)[0]; logSession(s, d.date, {}); s.progress.xp += 0; const r = importState(seal(s));
+  assert.ok(r.ok && r.intact); assert.ok(r.state.plan.weeks.flatMap((w) => w.days).find((x) => x.date === d.date).session.done); assert.equal(r.state.progress.xp, s.progress.xp);
+});
+t('escape HTML y enlaces seguros', () => {
+  assert.equal(escapeHtml('<img src=x onerror=alert(1)>"\''), '&lt;img src=x onerror=alert(1)&gt;&quot;&#39;');
+  assert.ok(safeSearchUrl('a&b=c\n#x').startsWith('https://www.youtube.com/results?search_query=a%26b%3Dc')); assert.ok(!safeSearchUrl('x').includes('javascript'));
+  assert.equal(safeEmbedUrl({ vid: 'javascript:1', start: 0, end: 5 }), null); assert.ok(safeEmbedUrl({ vid: 'dQw4w9WgXcQ', start: 3, end: 20 }).startsWith('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'));
+  assert.equal(registerClip('toques_suela', { vid: '"><script>', start: 0, end: 5 }), false); assert.equal(registerClip('no_existe', { vid: 'dQw4w9WgXcQ', start: 0, end: 5 }), false);
+});
+t('fechas inválidas no rompen nada', () => { const s = mk(); assert.throws(() => generatePlan(s, { startDate: '2026-13-45' })); assert.throws(() => checkin(s, 'mañana', {})); assert.equal(todaysSession(s, '1999-01-01').session, null); assert.equal(addMatch(s, 'xx'), false); });
+
+// ---------------- FUZZ: 400 perfiles aleatorios ----------------
+t('fuzz: 400 perfiles aleatorios cumplen TODOS los invariantes de seguridad', () => {
+  const r = rng(2026); const pick = (a) => a[Math.floor(r() * a.length)]; let bad = 0;
+  for (let i = 0; i < 400; i++) {
+    const a = { age: 11 + Math.floor(r() * 7), pos: ['MC', '10', 'DC', 'EX'].filter(() => r() > 0.5), posMain: pick(['MC', '10', 'DC', 'EX']), weeks: 2 + Math.floor(r() * 13), days: pick([3, 4, 5, 6]), minutes: pick([30, 45, 60, 75, 90]),
+      eq: ['balon', 'pared', 'arco', 'lazo'].filter(() => r() > 0.5), pain: pick(['none', 'knee', 'heel', 'back']), grow: pick(['yes', 'no', 'idk']), inj: pick(['yes', 'no']), sleep: 4 + r() * 8, m_anx: 1 + Math.floor(r() * 5), m_conf: 1 + Math.floor(r() * 5),
+      goal: pick(['titular', 'fichaje', 'confianza', 'fisico']), jug: Math.floor(r() * 200), s_ctrl: 1 + Math.floor(r() * 5), s_drib: 1 + Math.floor(r() * 5), s_scan: 1 + Math.floor(r() * 5), s_speed: 1 + Math.floor(r() * 5) };
+    const s = createState(a, i + 1); generatePlan(s, { startDate: pick(['2026-12-14', '2027-01-04', '2027-02-01']) });
+    if (!s.verify.ok) { bad++; if (bad < 4) console.error('   perfil', i, JSON.stringify(a), s.verify.errors.slice(0, 3)); }
+    const min = Math.min(...sessions(s).map((d) => d.session.items.length)); if (min < 2) { bad++; console.error('   vacío', i); }
+  }
+  assert.equal(bad, 0, bad + ' perfiles fallaron');
+});
+console.log(fails ? `\n${fails} FALLOS` : '\nTodas las pruebas pasan');

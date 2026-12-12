@@ -5,7 +5,7 @@ export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 
 
 export function createModel(profile) {
   const aff = {}; for (const [k, v] of Object.entries(profile.interests || {})) aff[k] = v;
-  return { aff, n: {}, lvl: { ...profile.levels }, streak: { facil: {}, dificil: {} }, seen: {}, last: {}, N: 0, lastDecay: null };
+  return { aff, n: {}, lvl: { ...profile.levels }, streak: { facil: {}, dificil: {} }, seen: {}, last: {}, skips: {}, block: {}, N: 0, lastDecay: null };
 }
 const jaccard = (a, b) => { const A = new Set(a), B = new Set(b); let i = 0; for (const x of A) if (B.has(x)) i++; return i / (A.size + B.size - i || 1); };
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -37,7 +37,7 @@ export function scoreExercise(e, ctx) {
   if (profile.flags.anxietyHigh && e.pressure >= 2) pen += 0.6; else if (profile.flags.lowConfidence && e.pressure >= 1) pen += 0.1;
   const b = e.tags.reduce((s, t) => s + (boost[t] || 0), 0) * 0.5;
   // Cuanto más sencillo para un aprendiz, más prioridad al nivel; los ejercicios muy por debajo/por encima se descartan en fit.
-  return 1.2 * pw + 0.9 * aff + 1.0 * fit + 0.5 * posFit(e, profile.positions) + 0.9 * nov + 1.0 * need + explore + b - pen + r() * 0.06;
+  return 1.2 * pw + 0.9 * aff + 1.0 * fit + 0.9 * posFit(e, profile.positions) + 0.9 * nov + 1.0 * need + explore + b - pen + r() * 0.06;
 }
 
 // Selección con diversidad (MMR): evita repetir lo mismo en la misma sesión.

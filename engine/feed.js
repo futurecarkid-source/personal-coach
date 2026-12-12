@@ -35,14 +35,24 @@ export const FEED = [
 ];
 const WEIGHT = { like: 1, save: 1.5, view: 0.6, skip: -0.6, hide: -1.5 };
 export function feedEvent(model, item, { type = 'view', fraction = 1 } = {}, day = 0) {
+  if (!item || !Object.hasOwn(WEIGHT, type) || !FEED.some((f) => f.id === item.id)) return model;       // eventos inválidos se ignoran
+  const rt = model.feedRate = model.feedRate?.day === day ? model.feedRate : { day, n: 0 };
+  if (rt.n >= 300) return model; rt.n++;                                                                        // anti-spam: no se puede "envenenar" el modelo
+  fraction = Number.isFinite(+fraction) ? +fraction : 0;
   const w = (WEIGHT[type] ?? 0) * (type === 'view' ? clamp(fraction, 0, 1) : 1);
   model.feedSeen = model.feedSeen || {}; model.feedSeen[item.id] = day;
   for (const t of item.tags) { const c = (model.n['f_' + t] = (model.n['f_' + t] || 0) + 1); const a = Math.max(0.12, 1 / (c + 2)); model.aff[t] = (model.aff[t] || 0) + a * (clamp(w, -1, 1) - (model.aff[t] || 0)); }
   return model;
 }
 // mood: 'low' si el check-in muestra ánimo bajo o ansiedad alta: priorizamos mensajes de calma y confianza.
+export function explainFeed(model, profile, item) {
+  const out = []; const liked = item.tags.filter((t) => (model.aff[t] || 0) > 0.25); if (liked.length) out.push(`Porque te interesa ${liked[0].replace('_', ' ')}`);
+  const w = profile.weakTags.find((x) => item.tags.includes(x.tag)); if (w) out.push(`Para mejorar tu ${w.tag.replace('_', ' ')}`);
+  if (item.pos !== 'all' && item.pos.includes(profile.positions[0])) out.push(`Es de tu posición (${profile.positions[0]})`);
+  return out.length ? out : ['Descubrimiento: algo nuevo para ti'];
+}
 export function rankFeed(model, profile, { n = 10, mood = 'ok', day = 0, r = Math.random, items = FEED } = {}) {
-  const seen = model.feedSeen || {};
+  const seen = model.feedSeen || {}; n = clamp(Math.round(+n) || 10, 1, 30);
   const sc = items.map((it) => {
     const aff = it.tags.reduce((s, t) => s + (model.aff[t] || 0), 0) / it.tags.length;
     const fresh = seen[it.id] == null ? 1 : clamp((day - seen[it.id]) / 10, 0, 1);

@@ -2,13 +2,13 @@
 // pillar: prep | tecnico | tactico | fisico | mental | rec
 // impact/contacts: carga de impacto (pliometría) para proteger articulaciones en crecimiento.
 // pos: 'all' o lista de MC (volante mixto) | 10 | DC (delantero) | EX (extremo)
-// clip: {vid,start,end} se llena cuando se verifique el recorte; q = búsqueda exacta en YouTube.
+// Recortes de video: se registran con registerClip() (validado). q = búsqueda exacta en YouTube.
 const X = (id, name, pillar, sub, tags, lvl, rpe, min, o = {}) => ({
   id, name, pillar, sub, tags, lvl, rpe, min,
   eq: o.eq || ['ninguno'], pos: o.pos || 'all', impact: o.impact || 0,
   contacts: o.contacts || 0, hard: !!o.hard, pressure: o.pressure || 0,
   sets: o.sets || 3, reps: o.reps || '30 s', how: o.how || '',
-  q: o.q || name + ' ejercicio fútbol', clip: null,
+  q: o.q || name + ' ejercicio fútbol', req: null,
 });
 const B = ['balon'], BP = ['balon', 'pared'], BA = ['balon', 'arco'], L = ['lazo'];
 
@@ -100,5 +100,48 @@ export const EXERCISES = [
   X('rec_estiramiento', 'Estiramientos suaves post-entreno', 'rec', 'rec', ['movilidad', 'prevencion'], 1, 2, 8, { sets: 1, reps: '8 min', how: 'Cuádriceps, isquios, gemelos, cadera, 30 s cada uno.', q: 'estiramientos después de entrenar fútbol' }),
   X('rec_caminata', 'Caminata + respiración', 'rec', 'rec', ['movilidad', 'respiracion'], 1, 2, 12, { sets: 1, reps: '12 min', how: 'Camina suave, respira por la nariz.', q: 'recuperación activa caminata' }),
   X('rec_movilidad', 'Movilidad completa (rutina de 10 min)', 'rec', 'rec', ['movilidad', 'prevencion'], 1, 2, 10, { sets: 1, reps: '10 min', how: 'Cadera, columna, hombros, tobillos.', q: 'rutina de movilidad 10 minutos deportistas' }),
+
+  // ---------- EXTRA: técnica ----------
+  X('toques_alternos', 'Toques rápidos alternos (pies veloces)', 'tecnico', 'dominio', ['coordinacion', 'control', 'velocidad'], 1, 5, 5, { eq: B, reps: '4×20 s', how: 'Toca la parte superior del balón alternando pies lo más rápido posible, balón quieto.', q: 'toques rápidos alternos balón ejercicio' }),
+  X('giro_cruyff', 'Giro Cruyff', 'tecnico', 'regate', ['giro', 'regate', 'finta', '1v1'], 3, 6, 8, { eq: B, reps: '3×10', pos: ['EX', '10', 'MC'], how: 'Finge pase o centro, arrastra el balón detrás de la pierna de apoyo y gira.', q: 'giro cruyff tutorial paso a paso' }),
+  X('corte_interior', 'Corte hacia adentro y remate (extremo)', 'tecnico', 'remate', ['remate', 'regate', 'cambio_ritmo'], 2, 6, 8, { eq: BA, pos: ['EX'], reps: '3×8', how: 'Conduce por banda, corta hacia el centro con el exterior y remata al palo largo.', q: 'extremo corte hacia adentro y remate' }),
+  X('penales', 'Penales: rutina de 4 pasos', 'tecnico', 'remate', ['remate', 'precision', 'confianza', 'rutina'], 2, 4, 8, { eq: BA, pressure: 1, reps: '10 penales', how: 'Respira, decide el lado antes de empezar, mira el balón, golpea con decisión. Anota cuántos entran.', q: 'cómo patear un penal técnica y mentalidad' }),
+  X('tiro_libre', 'Tiro libre al arco', 'tecnico', 'remate', ['remate', 'precision', 'pase'], 3, 5, 8, { eq: BA, pos: ['10', 'MC'], reps: '10 tiros', how: 'Tres pasos atrás, apoyo firme, golpea con el empeine interior curvando.', q: 'tiro libre técnica empeine interior' }),
+  X('cabeceo', 'Cabeceo auto-lanzado', 'tecnico', 'remate', ['juego_aereo', 'coordinacion', 'remate'], 2, 5, 6, { eq: B, pos: ['DC', 'MC'], reps: '3×10', how: 'Lanza el balón suave, cabecea con la frente, ojos abiertos, cuello firme. Si molesta el cuello, para.', q: 'técnica de cabeceo para jóvenes' }),
+  X('pase_filtrado', 'Pase filtrado a un blanco', 'tecnico', 'pase', ['pase', 'precision', 'decision'], 3, 5, 8, { eq: BA, pos: ['10', 'MC'], reps: '15 pases', how: 'Coloca una botella como defensa y pasa entre dos marcas a otro blanco.', q: 'pase filtrado técnica mediapunta' }),
+  // ---------- EXTRA: táctica ----------
+  X('tac_transicion', 'Transiciones: ¿qué hago cuando pierdo o gano el balón?', 'tactico', 'lectura', ['decision', 'presion', 'posicion'], 2, 3, 8, { sets: 1, reps: '8 min', how: 'Mira 3 jugadas donde se pierde y se recupera el balón. ¿Quién reaccionó en 3 segundos?', q: 'transiciones fútbol cuando pierdes el balón' }),
+  X('tac_espacios', 'Encontrar el espacio libre (imágenes)', 'tactico', 'decision', ['escaneo', 'desmarque', 'decision'], 1, 2, 8, { sets: 1, reps: '8 min', how: 'Pausa un video y señala: ¿dónde estaba el espacio? ¿quién lo vio primero?', q: 'cómo ver espacios libres en fútbol' }),
+  X('tac_balon_parado', 'Balón parado: tu rol en córners y faltas', 'tactico', 'posicion', ['posicion', 'decision', 'juego_aereo'], 2, 2, 8, { sets: 1, reps: '8 min', how: 'Elige un equipo, mira 5 córners y copia el movimiento de un jugador.', q: 'jugadas de balón parado córners análisis' }),
+  X('tac_comunicacion', 'Comunicación: pedirla y llamar', 'tactico', 'decision', ['decision', 'confianza', 'posicion'], 1, 2, 6, { sets: 1, reps: '6 min', how: 'Practica frases cortas: "mío", "hombre", "cambio", "tiempo". Dilas en voz alta mientras haces pared.', q: 'comunicación en fútbol hablar en la cancha' }),
+  // ---------- EXTRA: físico ----------
+  X('cuesta', 'Sprints en cuesta (terreno inclinado)', 'fisico', 'speed', ['aceleracion', 'fuerza', 'velocidad'], 2, 8, 10, { impact: 1, contacts: 30, hard: true, sets: 5, reps: '8–10 s', how: 'Sube a máxima velocidad, baja caminando. Terreno firme y calzado agarrado.', q: 'sprints en cuesta fútbol aceleración' }),
+  X('saltos_tijera', 'Saltos de tijera (split jumps)', 'fisico', 'plyo', ['explosividad', 'fuerza', 'equilibrio'], 3, 7, 6, { impact: 2, contacts: 30, hard: true, sets: 3, reps: '6 por pierna', how: 'Zancada, salta y cambia de pierna en el aire. Aterriza suave.', q: 'saltos tijera split jump técnica' }),
+  X('plancha_dinamica', 'Plancha con toques de hombro', 'fisico', 'core', ['core', 'coordinacion', 'fuerza'], 2, 5, 5, { sets: 3, reps: '20 toques', how: 'En plancha alta toca el hombro opuesto sin balancear caderas.', q: 'plancha toques de hombro técnica' }),
+  X('trote_progresivo', 'Trote progresivo (3 ritmos)', 'fisico', 'endurance', ['resistencia', 'prevencion'], 1, 4, 12, { sets: 1, reps: '12 min', how: '4 min suave, 4 min medio, 4 min fuerte. Respira por la nariz el primer tramo.', q: 'trote progresivo fútbol resistencia' }),
+  X('puente_isom', 'Puente isométrico a un pie', 'fisico', 'strength', ['prevencion', 'fuerza', 'core'], 1, 3, 5, { sets: 3, reps: '20 s por lado', how: 'Sostén la cadera alta sin que caiga.', q: 'puente glúteo isométrico' }),
+  // ---------- EXTRA: mental ----------
+  X('men_metas', 'Meta de la semana (máximo 3)', 'mental', 'enfoque', ['enfoque', 'rutina', 'confianza'], 1, 1, 5, { sets: 1, reps: '5 min', how: 'Escribe 3 metas medibles. Ej.: "20 jueguitos con el pie débil".', q: 'cómo poner metas en deporte SMART' }),
+  X('men_activacion', 'Playlist de activación (3 canciones)', 'mental', 'enfoque', ['enfoque', 'rutina', 'confianza'], 1, 1, 6, { sets: 1, reps: '6 min', how: 'Elige 3 canciones que te den energía. Escúchalas antes de entrenar o jugar.', q: 'música para activarse antes de jugar' }),
+  X('men_exposicion', 'Exposición gradual: jugar con público', 'mental', 'confianza', ['confianza', 'resiliencia', 'rutina'], 3, 3, 8, { eq: B, pressure: 1, sets: 1, reps: '8 min', how: 'Haz tus jueguitos o tus penales con un familiar mirando. Sube la dificultad cada día.', q: 'cómo perder el miedo a equivocarse en público deportistas' }),
+  X('men_partido_imaginado', 'Partido imaginado: tus 3 mejores acciones', 'mental', 'visual', ['visualizacion', 'confianza', 'decision'], 2, 1, 8, { sets: 1, reps: '8 min', how: 'Imagina el partido: dónde recibes, qué miras, tu mejor pase y tu mejor jugada.', q: 'visualización de partido de fútbol guiada' }),
+  // ---------- PRUEBAS (cada 4 semanas) ----------
+  X('test_jug', 'Prueba: jueguitos seguidos', 'test', 'test', ['control', 'coordinacion'], 1, 4, 5, { eq: B, sets: 3, reps: 'mejor de 3', how: 'Anota tu mejor marca.', q: 'récord jueguitos cómo contar' }),
+  X('test_sprint', 'Prueba: sprint de 20 m', 'test', 'test', ['velocidad', 'aceleracion'], 1, 8, 6, { hard: true, sets: 3, reps: '3 intentos', how: 'Cronometra con un adulto. Calienta antes.', q: 'prueba sprint 20 metros medir tiempo' }),
+  X('test_vj', 'Prueba: salto vertical', 'test', 'test', ['salto', 'explosividad'], 1, 7, 5, { impact: 1, contacts: 8, sets: 3, reps: '3 intentos', how: 'Marca la pared con tiza y mide el salto.', q: 'medir salto vertical en casa' }),
+  X('test_plank', 'Prueba: plancha máxima', 'test', 'test', ['core', 'fuerza'], 1, 6, 4, { sets: 1, reps: '1 intento', how: 'Aguanta con buena postura hasta que se rompa.', q: 'prueba de plancha máxima técnica' }),
+  X('test_push', 'Prueba: flexiones máximas', 'test', 'test', ['fuerza'], 1, 6, 4, { sets: 1, reps: '1 intento', how: 'Cuerpo recto, pecho cerca del piso.', q: 'prueba flexiones máximas' }),
 ];
-export const byId = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
+const REQ = { malabares_2: 'malabares_1', malabares_3: 'malabares_2', elastico: 'croqueta', ruleta: 'croqueta', giro_cruyff: 'croqueta', volea_rebote: 'remate_primer_toque', bounding: 'salto_largo', salto_lazo_doble: 'salto_lazo_basico', nordic_regresion: 'puente_gluteo', sentadilla_bulgara: 'sentadilla', saltos_tijera: 'zancada', pase_filtrado: 'pared_interior', recepcion_perfil: 'control_orientado_pared' };
+for (const e of EXERCISES) e.req = REQ[e.id] || null;
+const deepFreeze = (o) => { Object.freeze(o); for (const v of Object.values(o)) if (v && typeof v === 'object' && !Object.isFrozen(v)) deepFreeze(v); return o; };
+deepFreeze(EXERCISES);
+export const byId = Object.freeze(Object.fromEntries(EXERCISES.map((e) => [e.id, e])));
+export const ALL_TAGS = Object.freeze([...new Set(EXERCISES.flatMap((e) => e.tags))]);
+// Recortes de video validados (solo IDs de 11 caracteres de YouTube y tiempos razonables).
+const CLIPS = {};
+export function registerClip(id, { vid, start = 0, end }) {
+  if (!Object.hasOwn(byId, id) || !/^[\w-]{11}$/.test(vid) || !Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end - start > 180) return false;
+  CLIPS[id] = Object.freeze({ vid, start, end }); return true;
+}
+export const clipFor = (id) => (Object.hasOwn(CLIPS, id) ? CLIPS[id] : null);
