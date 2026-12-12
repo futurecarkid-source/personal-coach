@@ -11,11 +11,11 @@ export const DIMS = {
 
 export const NEUTRAL = {
   rot: 0, trunk: 0, head: 0, sN: 4, eN: 12, sF: -4, eF: 12,
-  hN: 0, kN: 0, aN: 0, hF: 0, kF: 0, aF: 0, lift: 0, x: 0, ball: null,
+  hN: 0, kN: 0, aN: 0, hF: 0, kF: 0, aF: 0, lift: 0, x: 0, yaw: 0, ball: null,
 };
 
 const RAD = Math.PI / 180;
-const NUM_KEYS = ['rot', 'trunk', 'head', 'sN', 'eN', 'sF', 'eF', 'hN', 'kN', 'aN', 'hF', 'kF', 'aF', 'lift', 'x'];
+const NUM_KEYS = ['rot', 'trunk', 'head', 'sN', 'eN', 'sF', 'eF', 'hN', 'kN', 'aN', 'hF', 'kF', 'aF', 'lift', 'x', 'yaw'];
 
 export function fullPose(p) {
   const o = Object.assign({}, NEUTRAL);

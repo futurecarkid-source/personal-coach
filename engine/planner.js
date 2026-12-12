@@ -195,6 +195,19 @@ export function logSession(state, date, fbMap = {}, { sessionRpe } = {}) {
   state.progress.xp += Math.round(load / 10) + 20; return n > 0;
 }
 
+// ---------- Sesiones extra a demanda (mezclas, rápidas) ----------
+export function extraSession(state, date, type, minutes, boost = {}, title = null) {
+  if (!DAY_TYPES[type] || !isIso(date)) return null; const mins = clamp(Math.round(+minutes) || 20, 8, 45); const lim = limits(state.profile, 1);
+  const m = { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } };
+  const s = buildSession(state.profile, m, type, mins, { used: { week: 0, session: 0 }, lim, day: state.plan ? Math.max(0, diffDays(state.plan.startDate, date)) : 0, r: rng(state.seed + date.length * 97 + mins), boost, real: state.model });
+  if (title) s.title = title; s.extra = type; return s;
+}
+export function logExtra(state, date, session, fbMap = {}, { sessionRpe } = {}) {
+  if (!session?.items?.length || !isIso(date)) return false; const idx = state.plan ? diffDays(state.plan.startDate, date) : 0;
+  for (const it of session.items) { const e = byId[it.id]; if (!e) continue; const raw = Object.hasOwn(fbMap, it.id) ? fbMap[it.id] : {}; recordFeedback(state.model, e, { done: raw.done !== false, skipped: raw.skipped === true, enjoy: clamp(Math.round(+raw.enjoy || 3), 1, 5), diff: DIFFS.has(raw.diff) ? raw.diff : 'ok' }, idx); }
+  const rpe = Number.isFinite(+sessionRpe) ? clamp(+sessionRpe, 1, 10) : null; const load = rpe ? Math.round(session.minutes * rpe) : Math.round(session.load * 0.9);
+  state.history.push({ date, type: 'EXTRA', load, minutes: session.minutes }); state.progress.xp += Math.round(load / 12) + 10; return true;
+}
 // ---------- Playlists ----------
 export const PLAYLISTS = Object.freeze([
   { id: 'primer_toque', name: 'Primer toque', desc: 'Control orientado y velocidad de pensamiento.', boost: { primer_toque: 1, control: 0.8, escaneo: 0.6 }, days: ['TEC', null, 'TAC', null, 'TEC_L', null, null] },

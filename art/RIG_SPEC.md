@@ -15,6 +15,7 @@ Los ángulos son GRADOS. Cualquier campo ausente = pose neutral de pie.
 | `hF`,`kF`,`aF` | pierna LEJANA |
 | `lift` | altura en el aire (cm) sobre el suelo. 0 = pisando |
 | `x` | desplazamiento horizontal del cuerpo en el escenario (cm, + = adelante). Rango útil −80..80 |
+| `yaw` | (opcional, solo render) giro del cuerpo sobre su eje vertical en grados: 0 = de perfil mirando adelante, 90 = de frente (silueta comprimida), 180 = mirando atrás, 360 = vuelta completa. En motions con yaw todas las keys lo definen y el cierre de bucle puede sumar múltiplos de 360 |
 | `ball` | `{x,y,spin?}` cm respecto al punto del suelo bajo la cadera (x adelante, y arriba). `null` = sin balón |
 
 **Auto-suelo (obligatorio en el rig):** `solveGround(pose)` calcula la posición de TODAS las articulaciones (cinemática directa) y traslada el cuerpo en vertical para que el punto más bajo (pie, mano, rodilla, espalda, cabeza) toque el suelo (y=0) + `lift`. Así nunca flota ni se hunde y las planchas, puentes y sentadillas se ven bien sin calcular alturas a mano.
@@ -33,3 +34,7 @@ Los motions se registran con `export const MOTIONS = { id: motion }` en su archi
 ## Renderizado (`art/figure.js`)
 `renderFigure(pose, { kit?: { shirt, shorts, socks, boots, accent, number }, skin?, hair?, scale?, props?, showGround?, shadow? }) → string SVG` (viewBox fijo, p. ej. `0 0 480 360`, suelo en y≈300).
 Debe verse como una SILUETA HUMANA real, NO palitos: torso con hombros y cadera, cuello, cabeza con cabello, muslos/pantorrillas/brazos con volumen que se afina (cintura, rodilla, tobillo), manos y pies/guayos con tacos, camiseta con mangas y número, pantaloneta suelta, medias largas (caña) con franja, sombras sutiles para la pierna/brazo lejano (más oscuro), sombra en el suelo. Paleta por defecto: camiseta naranja (#FF7A1A), pantaloneta negra (#111), medias negras con franja naranja, guayos grises/negros, piel neutra, cabello oscuro. La pierna/brazo LEJANOS se dibujan primero (más oscuros), luego tronco, luego los CERCANOS.
+
+
+## Balón y ayudas visuales
+Balón plano: círculo #FFFFFF, contorno #D9D9D9, sombra suave en el suelo (sin paneles). `renderMotionFrame(motion, t, { guides = true, ghost = false })`: `guides` dibuja estela tenue del balón (o del pie principal) y una flecha de dirección (remates, pases, carreras, saltos); `ghost` superpone la pose siguiente al 25 % de opacidad. `view:'front'` no está implementado.

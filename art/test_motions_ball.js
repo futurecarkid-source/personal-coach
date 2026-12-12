@@ -26,7 +26,8 @@ for (const id of BALL_IDS) {
   if (ks[0].t !== 0) bad(id, 't inicial != 0');
   if (ks[ks.length - 1].t !== 1) bad(id, 't final != 1');
   const a = ks[0].pose, b = ks[ks.length - 1].pose;
-  if (JSON.stringify(a) !== JSON.stringify(b)) bad(id, 'primer y ultimo keyframe no coinciden');
+  const nb = JSON.parse(JSON.stringify(b)); if (nb.yaw !== undefined) { nb.yaw = ((nb.yaw % 360) + 360) % 360; } const na = JSON.parse(JSON.stringify(a)); if (na.yaw !== undefined) na.yaw = ((na.yaw % 360) + 360) % 360;
+  if (JSON.stringify(na) !== JSON.stringify(nb)) bad(id, 'primer y ultimo keyframe no coinciden');
   // muestreo denso: sin NaN, balón finito, el balón nunca atraviesa el suelo
   for (let i = 0; i <= 120; i++) {
     const p = samplePose(m, i / 120);

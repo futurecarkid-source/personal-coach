@@ -19,15 +19,25 @@ function Q(o = {}) {
     trunk: o.trunk ?? 0, head: o.head ?? 0, lift: o.lift ?? 0, x: o.x ?? 0,
   };
   if (o.rot !== undefined) p.rot = o.rot;
+  if (o.yaw !== undefined) p.yaw = o.yaw;
   if ('b' in o) p.ball = o.b === null ? null : Object.assign({ x: o.b[0], y: o.b[1] }, o.b[2] !== undefined ? { spin: o.b[2] } : {});
   return p;
 }
 
 // rows: [t, opts, ease?]; cierra el bucle copiando la primera pose en t=1
 function mk(id, dur, rows, extra = {}) {
-  const keys = rows.filter((r) => r[0] < 1).map((r) => { const k = { t: r[0], pose: Q(r[1]) }; if (r[2]) k.ease = r[2]; return k; });
+  // yaw (giro sobre el eje vertical): si alguna fila lo usa, todas lo definen; el cierre del bucle suma vueltas completas
+  const useYaw = rows.some((r) => r[1] && r[1].yaw !== undefined);
+  let yw = 0;
+  const keys = rows.filter((r) => r[0] < 1).map((r) => {
+    const o = Object.assign({}, r[1]);
+    if (useYaw) { if (o.yaw === undefined) o.yaw = yw; yw = o.yaw; }
+    const k = { t: r[0], pose: Q(o) }; if (r[2]) k.ease = r[2]; return k;
+  });
   const first = keys[0];
-  keys.push({ t: 1, pose: JSON.parse(JSON.stringify(first.pose)) });
+  const closing = JSON.parse(JSON.stringify(first.pose));
+  if (useYaw) closing.yaw = first.pose.yaw + 360 * Math.round((yw - first.pose.yaw) / 360);
+  keys.push({ t: 1, pose: closing });
   return Object.assign({ id, dur, loop: true, keys }, extra);
 }
 
@@ -55,7 +65,10 @@ function runKeys(N, cycles, cfgFn, ballFn, modFn, th0 = 0) {
   const rows = [];
   for (let i = 0; i < N; i++) {
     const u = i / N;
-    let q = runPose(th0 + (i / N) * cycles * 2 * PI, cfgFn(u, i));
+    // variación de zancada: la 2ª mitad de cada ciclo (la otra pierna) es algo más larga y enérgica
+    let cfg = cfgFn(u, i);
+    if ((((i / N) * cycles) % 1) >= 0.5) cfg = Object.assign({}, cfg, { ha: cfg.ha * 1.14, ka: cfg.ka * 1.08, aamp: cfg.aamp * 0.88, fl: (cfg.fl || 0) * 1.35, trunk: cfg.trunk + 2.5, hc: cfg.hc + 1 });
+    let q = runPose(th0 + (i / N) * cycles * 2 * PI, cfg);
     if (ballFn) { const b = ballFn(i, u); q.b = b; }
     if (modFn) q = modFn(q, i, u) || q;
     rows.push([u, q, 'linear']);
@@ -163,14 +176,14 @@ add(mk('toques_alternos', 0.9, [
 
 // 5. jueguitos muslo + cabeza
 add(mk('jueguitos_muslo_cabeza', 1.6, [
-  [0, { n: [78, 92, 0], f: [-2, 16, 0], a: [40, 40, 20, 40], trunk: 2, head: 14, b: [24, 104] }],
-  [0.15, { n: [40, 52, 0], f: [-2, 14, 0], a: [34, 35, 26, 35], trunk: 0, head: -12, b: [20, 190] }],
-  [0.3, { n: [0, 12, 0], f: [0, 12, 0], a: [34, 30, 34, 30], trunk: -2, head: -22, b: [14, 215] }],
-  [0.4, { n: [0, 18, 0], f: [0, 18, 0], a: [30, 30, 30, 30], trunk: -4, head: -18, b: [12, 200] }],
-  [0.5, { n: [0, 6, 0], f: [0, 6, 0], a: [30, 30, 30, 30], trunk: -6, head: -10, lift: 2, b: [7, 170] }],
-  [0.62, { n: [0, 10, 0], f: [0, 10, 0], a: [34, 30, 34, 30], trunk: -4, head: -22, b: [16, 232] }],
-  [0.72, { n: [4, 14, 0], f: [0, 12, 0], a: [34, 30, 34, 30], trunk: -2, head: -20, b: [18, 245] }],
-  [0.86, { n: [44, 62, 0], f: [-2, 14, 0], a: [40, 40, 20, 40], trunk: 0, head: 0, b: [20, 188] }],
+  [0, { n: [88, 100, 0], f: [-2, 16, 0], a: [46, 40, 24, 40], trunk: 0, head: 12, lift: 2, b: [24, 106] }],
+  [0.15, { n: [40, 52, 0], f: [-2, 14, 0], a: [34, 35, 26, 35], trunk: 0, head: -12, b: [20, 168] }],
+  [0.3, { n: [0, 12, 0], f: [0, 12, 0], a: [34, 30, 34, 30], trunk: -4, head: -26, b: [14, 202] }],
+  [0.4, { n: [0, 18, 0], f: [0, 18, 0], a: [30, 30, 30, 30], trunk: -6, head: -20, b: [12, 192] }],
+  [0.5, { n: [0, 6, 0], f: [0, 6, 0], a: [30, 30, 30, 30], trunk: -8, head: -8, lift: 4, b: [7, 177] }],
+  [0.62, { n: [0, 10, 0], f: [0, 10, 0], a: [34, 30, 34, 30], trunk: -4, head: -24, b: [16, 206] }],
+  [0.72, { n: [4, 14, 0], f: [0, 12, 0], a: [34, 30, 34, 30], trunk: -2, head: -22, b: [18, 212] }],
+  [0.86, { n: [50, 66, 0], f: [-2, 14, 0], a: [46, 40, 24, 40], trunk: 0, head: 0, b: [20, 150] }],
 ]));
 
 // 6. conducción trotando
@@ -218,13 +231,13 @@ add(mk('elastico', 1.1, [
 
 // 10. ruleta (marsella): pisa el balón, lo arrastra, gira 360° y sale
 add(mk('ruleta', 1.6, [
-  [0, { n: [14, 24, 0], f: [0, 24, 0], a: [20, 45, -10, 45], trunk: 10, head: 22, b: [32, G] }],
-  [0.14, { n: [66, 72, 6], f: [-2, 20, 0], a: [34, 45, 10, 45], trunk: 8, head: 26, b: [34, G] }],
-  [0.28, { n: [50, 66, 6], f: [-2, 24, 0], a: [60, 20, 60, 20], trunk: 6, head: 22, b: [24, G] }],
-  [0.42, { n: [20, 50, 0], f: [6, 40, 0], a: [90, 10, -40, 10], trunk: 2, head: 10, b: [10, G] }],
-  [0.56, { n: [-14, 52, 0], f: [8, 46, 0], a: [100, 10, 10, 10], trunk: -4, head: 0, b: [2, G] }],
-  [0.7, { n: [-6, 38, 0], f: [28, 28, -10], a: [50, 40, -30, 40], trunk: 12, head: 16, b: [22, G] }],
-  [0.85, { n: [-26, 44, -8], f: [10, 26, 0], a: [24, 80, -24, 80], trunk: 20, head: 10, b: [48, G] }],
+  [0, { n: [14, 24, 0], f: [0, 24, 0], a: [20, 45, -10, 45], trunk: 10, head: 22, b: [32, G], yaw: 0 }],
+  [0.14, { n: [70, 74, 8], f: [-2, 24, 0], a: [40, 45, 14, 45], trunk: 12, head: 28, b: [36, G], yaw: 0 }],
+  [0.28, { n: [52, 68, 8], f: [-2, 26, 0], a: [70, 20, 70, 20], trunk: 10, head: 24, b: [24, G], yaw: 20 }],
+  [0.42, { n: [22, 52, 0], f: [6, 42, 0], a: [100, 10, -50, 10], trunk: 6, head: 10, b: [10, G], yaw: 150 }],
+  [0.56, { n: [-14, 54, 0], f: [8, 48, 0], a: [110, 10, 14, 10], trunk: 0, head: 0, b: [2, G], yaw: 360 }],
+  [0.7, { n: [-6, 40, 0], f: [30, 30, -10], a: [50, 40, -30, 40], trunk: 14, head: 16, b: [24, G], yaw: 360 }],
+  [0.85, { n: [-26, 46, -8], f: [10, 28, 0], a: [24, 80, -24, 80], trunk: 22, head: 10, b: [52, G], yaw: 360 }],
 ]));
 
 // 11. bicicleta (paso por encima) y salida
@@ -240,14 +253,14 @@ add(mk('bicicleta_paso', 1.2, [
 
 // 12. Cruyff: amague de pase, arrastre detrás de la pierna de apoyo y giro
 add(mk('cruyff', 1.8, [
-  [0, { n: [12, 24, 0], f: [0, 24, 0], a: [20, 45, -10, 45], trunk: 12, head: 22, b: [36, G] }],
-  [0.14, { n: [-30, 76, -10], f: [4, 26, 0], a: [40, 40, -10, 40], trunk: 8, head: 22, b: [36, G] }],
-  [0.28, { n: [44, 16, -10], f: [4, 28, 0], a: [-10, 50, 50, 50], trunk: 18, head: 22, b: [36, G] }],
-  [0.4, { n: [20, 46, 0], f: [6, 34, 0], a: [16, 60, 16, 60], trunk: 20, head: 26, b: [26, G] }],
-  [0.52, { n: [-8, 62, 6], f: [6, 40, 0], a: [60, 30, 0, 30], trunk: 24, head: 20, b: [4, G] }],
-  [0.64, { n: [-4, 50, 4], f: [8, 42, 0], a: [80, 20, -20, 20], trunk: 20, head: 6, b: [-12, G] }],
-  [0.78, { n: [-12, 40, 0], f: [26, 30, -8], a: [30, 60, -20, 60], trunk: 22, head: 12, b: [18, G] }],
-  [0.9, { n: [14, 26, 0], f: [-24, 44, -8], a: [26, 70, -26, 70], trunk: 18, head: 14, b: [50, G] }],
+  [0, { n: [12, 24, 0], f: [0, 24, 0], a: [20, 45, -10, 45], trunk: 12, head: 22, b: [36, G], yaw: 0 }],
+  [0.14, { n: [-34, 80, -10], f: [4, 26, 0], a: [46, 40, -14, 40], trunk: 8, head: 22, b: [36, G], yaw: 0 }],
+  [0.28, { n: [50, 16, -10], f: [4, 28, 0], a: [-14, 50, 56, 50], trunk: 20, head: 22, b: [36, G], yaw: 0 }],
+  [0.4, { n: [22, 50, 0], f: [6, 34, 0], a: [16, 60, 16, 60], trunk: 22, head: 26, b: [24, G], yaw: 20 }],
+  [0.52, { n: [-10, 66, 6], f: [6, 40, 0], a: [70, 30, 0, 30], trunk: 26, head: 20, b: [2, G], yaw: 100 }],
+  [0.64, { n: [-4, 50, 4], f: [8, 42, 0], a: [90, 20, -20, 20], trunk: 22, head: 6, b: [-22, G], yaw: 180 }],
+  [0.78, { n: [-16, 40, 0], f: [28, 30, -8], a: [30, 60, -20, 60], trunk: 22, head: 12, b: [-46, G], yaw: 180 }],
+  [0.9, { n: [14, 26, 0], f: [-24, 44, -8], a: [26, 70, -26, 70], trunk: 18, head: 14, b: null, yaw: 360 }],
 ]));
 
 // 13. corte hacia adentro: conducción por banda, freno y corte con el exterior
@@ -328,14 +341,14 @@ MOTIONS.control_muslo = dropFlick({
 
 // 21. recibir de espaldas (el balón llega por detrás) y girar con el primer toque
 add(mk('recepcion_giro', 2.2, [
-  [0, { n: [2, 16, 0], f: [0, 18, 0], a: [30, 50, -10, 50], trunk: 12, head: -8, b: [-215, G] }, 'linear'],
-  [0.15, { n: [2, 16, 0], f: [0, 18, 0], a: [34, 50, -10, 50], trunk: 12, head: -10, b: [-150, G] }, 'linear'],
-  [0.3, { n: [-22, 14, 14], f: [4, 24, 0], a: [-20, 50, 44, 50], trunk: 16, head: -10, b: [-78, G] }, 'linear'],
-  [0.42, { n: [-22, 14, 14], f: [4, 26, 0], a: [-20, 50, 44, 50], trunk: 16, head: 4, b: [-32, G] }],
-  [0.52, { n: [-8, 24, 4], f: [6, 34, 0], a: [10, 55, 10, 55], trunk: 20, head: 20, b: [-4, G] }],
-  [0.62, { n: [0, 34, 0], f: [24, 30, -8], a: [40, 60, -20, 60], trunk: 22, head: 18, b: [18, G] }],
-  [0.74, { n: [-24, 40, -8], f: [30, 20, -10], a: [-24, 70, 30, 70], trunk: 22, head: 10, b: [50, G] }],
-  [0.88, { n: [24, 26, 0], f: [-24, 46, -6], a: [24, 80, -24, 80], trunk: 20, head: 8, b: null }],
+  [0, { n: [2, 16, 0], f: [0, 18, 0], a: [30, 50, -10, 50], trunk: 12, head: -8, b: [-215, G], yaw: 0 }, 'linear'],
+  [0.15, { n: [2, 16, 0], f: [0, 18, 0], a: [34, 50, -10, 50], trunk: 12, head: -10, b: [-150, G], yaw: 0 }, 'linear'],
+  [0.3, { n: [-22, 14, 14], f: [4, 24, 0], a: [-20, 50, 44, 50], trunk: 16, head: -14, b: [-78, G], yaw: 10 }, 'linear'],
+  [0.42, { n: [-22, 14, 14], f: [4, 26, 0], a: [-20, 50, 44, 50], trunk: 16, head: -4, b: [-32, G], yaw: 55 }],
+  [0.52, { n: [-8, 24, 4], f: [6, 34, 0], a: [10, 55, 10, 55], trunk: 20, head: 20, b: [-6, G], yaw: 125 }],
+  [0.62, { n: [6, 34, 0], f: [24, 30, -8], a: [40, 60, -20, 60], trunk: 22, head: 18, b: [-26, G], yaw: 180 }],
+  [0.74, { n: [-24, 40, -8], f: [30, 20, -10], a: [-24, 70, 30, 70], trunk: 22, head: 10, b: [-58, G], yaw: 180 }],
+  [0.88, { n: [24, 26, 0], f: [-24, 46, -6], a: [24, 80, -24, 80], trunk: 20, head: 8, b: null, yaw: 360 }],
 ]));
 
 // 22. remate potente con empeine tras carrera corta
@@ -485,15 +498,15 @@ add(mk('control_dos_toques', 2.0, [
 
 // 36. recepción + giro tipo Cruyff, jugando con la pared
 add(mk('giro_cruyff_pared', 2.8, [
-  [0, { n: [26, 12, -4], f: [0, 24, 0], a: [-14, 40, 36, 40], trunk: 8, head: 24, b: [36, G] }, 'linear'],
-  [0.08, { n: [40, 14, -4], f: [0, 24, 0], a: [-16, 40, 40, 40], trunk: 8, head: 14, b: [88, 13] }, 'linear'],
-  [0.16, { n: [10, 26, 0], f: [0, 24, 0], a: [8, 40, 8, 40], trunk: 10, head: 4, b: [139, 15] }, 'linear'],
-  [0.3, { n: [8, 24, 0], f: [0, 24, 0], a: [20, 40, -6, 40], trunk: 10, head: 18, b: [78, 12] }],
-  [0.4, { n: [58, 64, 8], f: [-2, 24, 0], a: [34, 40, 10, 40], trunk: 8, head: 26, b: [38, G] }],
-  [0.52, { n: [-12, 56, 4], f: [6, 38, 0], a: [60, 30, 0, 30], trunk: 22, head: 18, b: [10, G] }],
-  [0.64, { n: [-6, 46, 4], f: [8, 44, 0], a: [90, 20, -20, 20], trunk: 22, head: 4, b: [-10, G] }],
-  [0.78, { n: [-14, 40, 0], f: [26, 30, -8], a: [30, 60, -20, 60], trunk: 22, head: 12, b: [18, G] }],
-  [0.9, { n: [-20, 48, -6], f: [8, 28, 0], a: [26, 70, -26, 70], trunk: 12, head: 20, b: [30, G] }],
+  [0, { n: [26, 12, -4], f: [0, 24, 0], a: [-14, 40, 36, 40], trunk: 8, head: 24, b: [36, G], yaw: 0 }, 'linear'],
+  [0.08, { n: [40, 14, -4], f: [0, 24, 0], a: [-16, 40, 40, 40], trunk: 8, head: 14, b: [88, 13], yaw: 0 }, 'linear'],
+  [0.16, { n: [10, 26, 0], f: [0, 24, 0], a: [8, 40, 8, 40], trunk: 10, head: 4, b: [139, 15], yaw: 0 }, 'linear'],
+  [0.3, { n: [8, 24, 0], f: [0, 24, 0], a: [20, 40, -6, 40], trunk: 10, head: 18, b: [78, 12], yaw: 0 }],
+  [0.4, { n: [62, 66, 8], f: [-2, 24, 0], a: [40, 40, 14, 40], trunk: 10, head: 26, b: [38, G], yaw: 15 }],
+  [0.52, { n: [-12, 60, 4], f: [6, 38, 0], a: [70, 30, 0, 30], trunk: 26, head: 18, b: [10, G], yaw: 95 }],
+  [0.64, { n: [-6, 48, 4], f: [8, 44, 0], a: [90, 20, -20, 20], trunk: 22, head: 4, b: [-14, G], yaw: 180 }],
+  [0.78, { n: [-14, 40, 0], f: [26, 30, -8], a: [30, 60, -20, 60], trunk: 22, head: 12, b: [-44, G], yaw: 180 }],
+  [0.9, { n: [-20, 48, -6], f: [8, 28, 0], a: [26, 70, -26, 70], trunk: 12, head: 20, b: null, yaw: 360 }],
 ], { props: [{ type: 'wall', x: 150, w: 14, h: 200 }, { type: 'wallTarget', x: 150, h: 40 }] }));
 
 // 37. hablar/comunicar: señala con el brazo y pide el balón

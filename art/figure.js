@@ -281,34 +281,127 @@ function drawHead(S, sc, W, P) {
   return s;
 }
 
-// ---------- balón ----------
+// ---------- balón (diseño plano) ----------
 function drawBall(ball, sc, W, id) {
   if (!ball) return '';
   const c = W([ball.x, ball.y]);
   const r = ball.r * sc;
-  const spin = (ball.spin || 0);
-  let s = `<g transform="rotate(${f1(spin)} ${f1(c[0])} ${f1(c[1])})">`;
-  s += circ(c, r, `url(#${id}ball)`);
-  // paneles: pentágono central + 5 manchas del borde
-  const pent = [];
-  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; pent.push([c[0] + Math.cos(a) * r * 0.36, c[1] + Math.sin(a) * r * 0.36]); }
-  s += `<path d="${'M' + pent.map(pt).join('L') + 'Z'}" fill="#23262d"/>`;
-  for (let i = 0; i < 5; i++) {
-    const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
-    const p0 = [c[0] + Math.cos(a) * r * 0.36, c[1] + Math.sin(a) * r * 0.36];
-    const p1 = [c[0] + Math.cos(a) * r * 0.66, c[1] + Math.sin(a) * r * 0.66];
-    s += `<path d="M${pt(p0)}L${pt(p1)}" stroke="#23262d" stroke-width="${f1(0.07 * r)}" stroke-linecap="round" opacity=".8"/>`;
-    const a2 = a + Math.PI / 5;
-    const q = [c[0] + Math.cos(a2) * r * 0.86, c[1] + Math.sin(a2) * r * 0.86];
-    const q0 = [c[0] + Math.cos(a2 - 0.34) * r * 0.97, c[1] + Math.sin(a2 - 0.34) * r * 0.97];
-    const q1 = [c[0] + Math.cos(a2 + 0.34) * r * 0.97, c[1] + Math.sin(a2 + 0.34) * r * 0.97];
-    const q2 = [c[0] + Math.cos(a2) * r * 0.64, c[1] + Math.sin(a2) * r * 0.64];
-    s += `<path d="M${pt(q0)}L${pt(q2)}L${pt(q1)}Z" fill="#23262d" opacity=".92"/>`;
-    void q;
+  let s = '';
+  // sombra suave en el suelo (más tenue y pequeña cuanto más alto)
+  const g = W([ball.x, 0]);
+  const hh = Math.max(0, ball.y - ball.r);
+  const k = Math.max(0.35, 1 - hh / 160);
+  s += `<ellipse cx="${f1(g[0])}" cy="${f1(g[1] + 1.5)}" rx="${f1(r * 0.95 * k)}" ry="${f1(r * 0.17 * k)}" fill="#000" opacity="${f1(0.22 * k)}"/>`;
+  s += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(r)}" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="${f1(Math.max(1, 0.07 * r))}" data-ball="1"/>`;
+  return s;
+}
+
+// ---------- guías (estela / flecha / fantasma) ----------
+const GC = '#FFB066';
+function arrowHead(p, d, size, color, op) {
+  const n = [-d[1], d[0]];
+  const a = [p[0] - d[0] * size + n[0] * size * 0.55, p[1] - d[1] * size + n[1] * size * 0.55];
+  const b = [p[0] - d[0] * size - n[0] * size * 0.55, p[1] - d[1] * size - n[1] * size * 0.55];
+  return `<path d="M${pt(a)}L${pt(p)}L${pt(b)}" fill="none" stroke="${color}" stroke-width="${f1(size * 0.32)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+}
+// Dibuja trayecto tenue (puntos W-px) + flecha si hay dirección clara.
+function trailSVG(pts, sc, ballR = 0) {
+  if (!pts || pts.length < 2) return '';
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  if (len < 14 * sc) return '';
+  // con balón: la estela termina en el borde del balón y la flecha va delante de él
+  let ext = null;
+  if (ballR) {
+    const q0 = pts[pts.length - 1];
+    let k0 = pts.length - 2, ex = 0, ey = 0;
+    while (k0 >= 0 && Math.hypot(ex, ey) < 6 * sc) { ex = q0[0] - pts[k0][0]; ey = q0[1] - pts[k0][1]; k0--; }
+    const el = Math.hypot(ex, ey);
+    if (el < 2) return '';
+    ext = [ex / el, ey / el];
+    pts = pts.slice();
+    pts[pts.length - 1] = [q0[0] - ext[0] * ballR * 1.05, q0[1] - ext[1] * ballR * 1.05];
+    if (pts.length > 2 && Math.hypot(pts[pts.length - 1][0] - pts[pts.length - 2][0], pts[pts.length - 1][1] - pts[pts.length - 2][1]) < 1) pts.splice(pts.length - 2, 1);
+    pts.push(null);
+    pts.pop();
+    var tip = [q0[0] + ext[0] * ballR * 1.9, q0[1] + ext[1] * ballR * 1.9];
   }
-  s += '</g>';
-  s += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(r)}" fill="none" stroke="#9aa0ab" stroke-width="${f1(0.06 * r)}"/>`;
-  s += `<ellipse cx="${f1(c[0] - r * 0.35)}" cy="${f1(c[1] - r * 0.4)}" rx="${f1(r * 0.28)}" ry="${f1(r * 0.17)}" fill="#fff" opacity=".45" transform="rotate(-35 ${f1(c[0] - r * 0.35)} ${f1(c[1] - r * 0.4)})"/>`;
+  const d = 'M' + pts.map(pt).join('L');
+  let s = `<path d="${d}" fill="none" stroke="${GC}" stroke-opacity=".5" stroke-width="${f1(1.7 * sc)}" stroke-dasharray="${f1(3.2 * sc)} ${f1(3.6 * sc)}" stroke-linecap="round" stroke-linejoin="round" data-guide="trail"/>`;
+  // flecha en la punta: dirección media de los últimos tramos
+  if (ballR) {
+    s += `<g data-guide="arrow">${arrowHead(tip, ext, 5.2 * sc, GC, 0.8)}</g>`;
+    return s;
+  }
+  const q = pts[pts.length - 1];
+  let k = pts.length - 2, dx = 0, dy = 0;
+  while (k >= 0 && Math.hypot(dx, dy) < 9 * sc) { dx = q[0] - pts[k][0]; dy = q[1] - pts[k][1]; k--; }
+  const L = Math.hypot(dx, dy);
+  if (L > 3) s += `<g data-guide="arrow">${arrowHead(q, [dx / L, dy / L], 5.2 * sc, GC, 0.7)}</g>`;
+  return s;
+}
+
+const LIMBS = {
+  toeN: (J) => J.N.toe, toeF: (J) => J.F.toe, handN: (J) => J.N.arm.hand, handF: (J) => J.F.arm.hand,
+};
+const GK = new WeakMap();
+// pie/mano de mayor recorrido relativo a la cadera en el ciclo
+function mainLimb(motion) {
+  if (GK.has(motion)) return GK.get(motion);
+  let best = 'toeN', bv = -1;
+  for (const k of ['toeN', 'toeF']) {
+    let lo = [1e9, 1e9], hi = [-1e9, -1e9];
+    for (let i = 0; i < 24; i++) {
+      const J = solveGround(samplePose(motion, i / 24)).joints; const p = LIMBS[k](J);
+      const q = [p[0] - J.hip[0], p[1] - J.hip[1]];
+      lo = [Math.min(lo[0], q[0]), Math.min(lo[1], q[1])]; hi = [Math.max(hi[0], q[0]), Math.max(hi[1], q[1])];
+    }
+    const v = Math.hypot(hi[0] - lo[0], hi[1] - lo[1]);
+    if (v > bv) { bv = v; best = k; }
+  }
+  GK.set(motion, best);
+  return best;
+}
+
+// Datos de guías en cm: { pts:[[x,y]...], kind:'ball'|'limb', fwd?, jump? }
+export function guideData(motion, tNorm, opts = {}) {
+  const loop = motion.loop !== false;
+  const span = opts.trailSpan ?? 0.2, N = 12;
+  const tw = (t) => (loop ? t : Math.max(0, Math.min(1, t)));
+  const now = solveGround(samplePose(motion, tw(tNorm)));
+  const hasBall = (motion.keys || []).some((k) => k.pose && k.pose.ball);
+  const pts = [];
+  let kind = 'limb';
+  const limb = LIMBS[mainLimb(motion)];
+  for (let i = 0; i <= N; i++) {
+    const S = solveGround(samplePose(motion, tw(tNorm - span + span * (i / N))));
+    if (hasBall && S.ball) { kind = 'ball'; pts.push([S.ball.x, S.ball.y]); } else {
+      const p = limb(S.joints);
+      pts.push([p[0] - S.joints.hip[0] + now.joints.hip[0], p[1]]);
+    }
+  }
+  // el balón puede "saltar" al cerrar el bucle: se conserva solo el tramo continuo final
+  for (let i = pts.length - 1; i > 0; i--) {
+    if (Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) > 45) { pts.splice(0, i); break; }
+  }
+  // tendencia vertical (saltos) y avance (carreras)
+  const a = solveGround(samplePose(motion, tw(tNorm - 0.03))), b = solveGround(samplePose(motion, tw(tNorm + 0.03)));
+  const dLift = b.joints.hip[1] - a.joints.hip[1];
+  return { pts, kind, fwd: !!motion.scroll, jumpDir: (now.pose.lift || 0) > 8 && Math.abs(dLift) > 1.5 ? Math.sign(dLift) : 0, hip: now.joints.hip, head: now.joints.headTop };
+}
+
+function guidesSVG(g, sc, W) {
+  if (!g) return '';
+  let s = trailSVG(g.pts.map(W), sc, g.kind === 'ball' ? 11 * sc : 0);
+  if (g.fwd) {
+    const a = W([g.hip[0] + 38, 14]);
+    s += `<g data-guide="arrow"><path d="M${pt([a[0] - 16 * sc, a[1]])}L${pt(a)}" stroke="${GC}" stroke-opacity=".55" stroke-width="${f1(1.7 * sc)}" stroke-linecap="round" fill="none"/>${arrowHead(a, [1, 0], 5.2 * sc, GC, 0.7)}</g>`;
+  }
+  if (g.jumpDir) {
+    const a = W([g.hip[0] - 40, g.head[1] - 20 + (g.jumpDir > 0 ? 30 : 0)]);
+    const d = [0, -g.jumpDir];
+    s += `<g data-guide="arrow"><path d="M${pt([a[0], a[1] + g.jumpDir * 14 * sc])}L${pt(a)}" stroke="${GC}" stroke-opacity=".55" stroke-width="${f1(1.7 * sc)}" stroke-linecap="round" fill="none"/>${arrowHead(a, d, 5.2 * sc, GC, 0.7)}</g>`;
+  }
   return s;
 }
 
@@ -449,7 +542,6 @@ function defs(id, P, pose, S, sc, W) {
   void hipW;
   return `<defs>
 <linearGradient id="${id}sh" gradientUnits="userSpaceOnUse" x1="${f1(back[0])}" y1="${f1(back[1])}" x2="${f1(front[0])}" y2="${f1(front[1])}"><stop offset="0" stop-color="${dark(P.shirt, 0.16)}"/><stop offset=".55" stop-color="${P.shirt}"/><stop offset="1" stop-color="${light(P.shirt, 0.14)}"/></linearGradient>
-<radialGradient id="${id}ball" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eceef2"/><stop offset="1" stop-color="#b9bec9"/></radialGradient>
 <radialGradient id="${id}shd" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <linearGradient id="${id}gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8791a5" stop-opacity=".22"/><stop offset="1" stop-color="#8791a5" stop-opacity="0"/></linearGradient>
 <linearGradient id="${id}wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a8497"/><stop offset="1" stop-color="#5b6577"/></linearGradient>
@@ -457,6 +549,29 @@ function defs(id, P, pose, S, sc, W) {
 }
 
 // ---------- API ----------
+function bodySVG(S, opts, ctx, id) {
+  const { sc, W } = ctx;
+  const J = S.joints;
+  const Pn = palette(opts, false), Pf = palette(opts, true);
+  // yaw (opcional): giro del cuerpo sobre su eje vertical, se dibuja como compresión horizontal (con volteo > 90°)
+  const yaw = S.pose.yaw || 0;
+  let wrap = (x) => x;
+  let flipped = false;
+  if (yaw % 360 !== 0) {
+    const c = Math.cos(yaw * Math.PI / 180);
+    const sx = (c < 0 ? -1 : 1) * Math.max(0.4, Math.abs(c));
+    flipped = sx < 0;
+    const px = W(J.hip)[0];
+    wrap = (x) => `<g transform="translate(${f1(px)} 0) scale(${f1(sx * 1000) / 1000} 1) translate(${f1(-px)} 0)" data-yaw="${f1(yaw)}">${x}</g>`;
+  }
+  let body = '';
+  const PnT = flipped ? Object.assign({}, Pn, { kit: Object.assign({}, Pn.kit, { number: '' }) }) : Pn;
+  body += wrap(drawArm(J.F, Pf, sc, W, id) + drawLeg(J.F, Pf, sc, W, id) + drawTorso(S, opts, sc, W, id, PnT) + drawHead(S, sc, W, Pn));
+  if (S.ball) body += drawBall(S.ball, sc, W, id);
+  body += wrap(drawLeg(J.N, Pn, sc, W, id) + drawArm(J.N, Pn, sc, W, id));
+  return { body, defs: defs(id, Pn, null, S, sc, W) };
+}
+
 export function renderFigure(poseIn, opts = {}) {
   const id = opts.id || ('f' + (++UID).toString(36) + '_');
   const sc = VIEW.scale * (opts.scale || 1);
@@ -465,22 +580,25 @@ export function renderFigure(poseIn, opts = {}) {
   const props = opts.props || [];
   const scrollX = opts.scrollX || 0;
   const ctx = { sc, W, id, scrollX };
-  const Pn = palette(opts, false), Pf = palette(opts, true);
-  const J = S.joints;
   const hill = props.find((p) => p.type === 'hill');
   const ang = hill ? (hill.angle ?? 10) : 0;
   const showGround = opts.showGround !== false;
+  const guides = opts.guides !== false;
 
   let body = '';
   if (opts.shadow !== false) body += shadowSVG(S, ctx);
-  // lejanos primero
-  body += drawArm(J.F, Pf, sc, W, id);
-  body += drawLeg(J.F, Pf, sc, W, id);
-  body += drawTorso(S, opts, sc, W, id, Pn);
-  body += drawHead(S, sc, W, Pn);
-  if (S.ball) body += drawBall(S.ball, sc, W, id);
-  body += drawLeg(J.N, Pn, sc, W, id);
-  body += drawArm(J.N, Pn, sc, W, id);
+  let defsStr = '';
+  if (opts.ghostPose) {
+    const gid = id + 'g_';
+    const GS = solveGround(opts.ghostPose);
+    const gb = bodySVG(GS, opts, ctx, gid);
+    defsStr += gb.defs;
+    body += `<g opacity=".25" data-ghost="1">${gb.body}</g>`;
+  }
+  const main = bodySVG(S, opts, ctx, id);
+  defsStr += main.defs;
+  if (guides && opts.guideData) body += guidesSVG(opts.guideData, sc, W);
+  body += main.body;
 
   let scene = '';
   if (hill) {
@@ -496,9 +614,10 @@ export function renderFigure(poseIn, opts = {}) {
   }
   const bg = opts.bg ? `<rect width="${VIEW.w}" height="${VIEW.h}" fill="${opts.bg}"/>` : '';
   const size = opts.width ? ` width="${opts.width}"` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${opts.viewBox || `0 0 ${VIEW.w} ${VIEW.h}`}"${size} role="img" aria-label="${opts.label || 'Figura de entrenamiento'}">${bg}${defs(id, Pn, poseIn, S, sc, W)}${scene}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${opts.viewBox || `0 0 ${VIEW.w} ${VIEW.h}`}"${size} role="img" aria-label="${opts.label || 'Figura de entrenamiento'}">${bg}${defsStr}${scene}</svg>`;
 }
 
+// opts.guides (true): estela del balón/pie principal + flecha de dirección. opts.ghost (false): pose siguiente al 25 %.
 export function renderMotionFrame(motion, tNorm, opts = {}) {
   const pose = samplePose(motion, tNorm);
   const o = Object.assign({}, opts);
@@ -506,8 +625,17 @@ export function renderMotionFrame(motion, tNorm, opts = {}) {
   if (motion.scroll) o.scrollX = -((((tNorm % 1) + 1) % 1) * (motion.scrollCycles || 2) * 70) + (opts.scrollX || 0);
   const rope = (motion.props || []).find((p) => p.type === 'rope');
   if (rope) o.phase = (((tNorm % 1) + 1) % 1) * (rope.turns || 1);
+  if (opts.guides !== false) o.guideData = guideData(motion, tNorm, opts);
+  if (opts.ghost) {
+    const keys = (motion.keys || []).map((k) => k.t).sort((a, b) => a - b);
+    const t0 = ((tNorm % 1) + 1) % 1;
+    let nt = keys.find((t) => t > t0 + 0.04);
+    if (nt === undefined) nt = 1 + (keys.find((t) => t > 0.04) ?? 0.1);
+    nt = Math.min(nt, t0 + 0.3);
+    o.ghostPose = samplePose(motion, nt);
+  }
   return renderFigure(pose, o);
 }
 
-export default { renderFigure, renderMotionFrame, VIEW };
+export default { renderFigure, renderMotionFrame, guideData, VIEW };
 void DIMS;

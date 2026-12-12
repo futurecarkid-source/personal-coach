@@ -34,11 +34,14 @@ function runHalf(p) {
     [0.375, P({ trunk: q.tr, head: q.hh, lift: q.fl }, L(-q.hB * 0.85, q.kt, q.aTO), R(q.hF, q.kc + 8, q.aC), ah(-q.arm * 0.6))],
   ];
 }
-function runCycle(p) {
+// v = variación entre zancadas (la segunda es ~v más larga/enérgica): evita el ciclo "robótico"
+function runCycle(p, v = 0.12) {
   const half = runHalf(p);
+  const q = Object.assign({ hF: 30, hB: 25, kr: 105, arm: 40, fl: 6, tr: 8, kt: 45 }, p);
+  const half2 = v ? runHalf(Object.assign({}, p, { hF: q.hF * (1 + v), hB: q.hB * (1 - v * 0.6), kr: Math.min(140, q.kr * (1 + v * 0.5)), arm: q.arm * (1 - v * 0.7), fl: q.fl * (1 + v * 1.4), tr: q.tr + v * 8, kt: q.kt * (1 + v * 0.4) })) : half;
   const keys = [];
   for (const [t, pose] of half) keys.push(K(t, pose));
-  for (const [t, pose] of half) keys.push(K(t + 0.5, mirrorPose(pose)));
+  for (const [t, pose] of half2) keys.push(K(t + 0.5, mirrorPose(pose)));
   keys.push(K(1, clone(half[0][1])));
   return keys;
 }
@@ -160,20 +163,21 @@ add(mot('bounding', 1.05, runCycle({ tr: 10, hh: -6, hF: 55, hB: 40, kc: 15, kt:
   add(mot('salto_largo', 2.6, [K(0, top), K(0.22, dip, 'in'), K(0.3, take, 'out'), K(0.4, air, 'out'), K(0.48, reach, 'linear'), K(0.56, land, 'in'), K(0.74, P({ trunk: 6, x: 32 }, LL(0, 0, 0), AA(4, 12))), K(0.92, top), K(1, top)]));
 }
 add(mot('patinador_lateral', 1.4, cyc([
-  [0, P({ trunk: 24, head: -12, lift: 0 }, L(48, 62, 14), R(-28, 75, -35), A(-35, 80), B(60, 70))],
-  [0.14, P({ trunk: 18, head: -8, lift: 0 }, L(30, 38, 8), R(-35, 40, -30), A(0, 80), B(30, 75))],
-  [0.3, P({ trunk: 10, head: -4, lift: 14 }, L(8, 12, -35), R(8, 40, -20), A(40, 85), B(-30, 80))],
-  [0.4, P({ trunk: 16, head: -6, lift: 6 }, L(-30, 40, -30), R(38, 50, 5), A(55, 80), B(-45, 70))],
+  [0, P({ trunk: 30, head: -14, lift: 0, x: -26 }, L(52, 72, 18), R(-32, 86, -38), A(-45, 80), B(75, 70))],
+  [0.12, P({ trunk: 24, head: -10, lift: 0, x: -20 }, L(36, 46, 10), R(-40, 52, -32), A(-5, 80), B(35, 75))],
+  [0.26, P({ trunk: 12, head: -6, lift: 24, x: 0 }, L(6, 10, -40), R(-6, 60, -30), A(55, 85), B(-45, 80))],
+  [0.38, P({ trunk: 20, head: -8, lift: 6, x: 22 }, L(-38, 48, -35), R(44, 66, 8), A(70, 80), B(-60, 70))],
 ])));
 add(mot('skater_hop_lento', 4.0, cyc([
-  [0, P({ trunk: 22, head: -10, lift: 0 }, L(46, 60, 14), R(-26, 75, -35), A(-35, 80), B(60, 70))],
-  [0.3, P({ trunk: 18, head: -8, lift: 0 }, L(28, 36, 8), R(-34, 55, -30), A(-20, 80), B(45, 75))],
-  [0.42, P({ trunk: 10, head: -4, lift: 14 }, L(8, 20, -30), R(8, 40, -20), A(20, 85), B(0, 80))],
+  [0, P({ trunk: 28, head: -12, lift: 0, x: -24 }, L(50, 70, 16), R(-30, 84, -38), A(-45, 80), B(75, 70))],
+  [0.25, P({ trunk: 24, head: -10, lift: 0, x: -20 }, L(32, 44, 10), R(-38, 60, -32), A(-25, 80), B(55, 75))],
+  [0.38, P({ trunk: 12, head: -6, lift: 22, x: 0 }, L(6, 14, -38), R(-4, 54, -28), A(35, 85), B(-20, 80))],
+  [0.46, P({ trunk: 20, head: -8, lift: 4, x: 20 }, L(-34, 44, -34), R(42, 62, 6), A(62, 80), B(-52, 70))],
 ])));
-add(mot('pogo', 0.36, cyc([
-  [0, P({ trunk: 2, lift: 0 }, LL(4, 14, 5), AA(10, 30))],
-  [0.25, P({ trunk: 1, lift: 7 }, LL(0, 0, -38), AA(8, 28))],
-]).filter((k, i, a) => true), {}));
+add(mot('pogo', 0.4, cyc([
+  [0, P({ trunk: 4, head: -2, lift: 0 }, LL(14, 30, 14), AA(22, 40))],
+  [0.25, P({ trunk: 2, head: -2, lift: 19 }, LL(-2, 0, -58), AA(14, 30))],
+])));
 add(mot('lazo_basico', 0.5, [
   K(0, P({ trunk: 3, lift: 0 }, LL(3, 12, 6), AA(32, 78))),
   K(0.25, P({ trunk: 2, lift: 4 }, LL(0, 4, -30), AA(26, 85))),
@@ -190,10 +194,11 @@ add(mot('lazo_doble', 0.7, [
   K(1, P({ trunk: 4, lift: 0 }, LL(8, 22, 10), AA(34, 78))),
 ], { props: [{ type: 'rope', cycles: 2 }] }));
 add(mot('salto_tijera', 1.7, cyc([
-  [0, P({ trunk: 6, head: -2, lift: 0 }, L(62, 82, 20), R(-22, 85, -30), A(-40, 85), B(45, 85))],
-  [0.14, P({ trunk: 4, lift: 12 }, L(34, 22, -10), R(-30, 18, -35), A(-10, 85), B(15, 85))],
-  [0.28, P({ trunk: 2, lift: 26 }, L(6, 40, -20), R(2, 40, -20), A(40, 85), B(-40, 85))],
-  [0.4, P({ trunk: 4, lift: 10 }, L(-30, 18, -35), R(34, 22, -10), A(35, 85), B(-30, 85))],
+  [0, P({ trunk: 4, head: 0, lift: 0 }, LL(6, 12, 4), AA(6, 10))],
+  [0.1, P({ trunk: 10, head: -2, lift: 0 }, LL(30, 48, 10), AA(-10, 20))],
+  [0.2, P({ trunk: 2, head: -4, lift: 30 }, L(44, 24, -20), R(-36, 22, -40), A(158, 8), B(150, 8))],
+  [0.32, P({ trunk: 4, head: -2, lift: 3 }, L(40, 52, 8), R(-34, 44, -28), A(150, 8), B(145, 8))],
+  [0.42, P({ trunk: 2, head: 0, lift: 20 }, LL(2, 6, -30), AA(60, 10))],
 ])));
 add(mot('tuck_jump_suave', 2.2, [
   K(0, P({ trunk: 2 }, LL(0, 0, 0), AA(4, 12))),
@@ -281,13 +286,11 @@ add(mot('plancha', 4.0, [
   K(0.75, plank(76.7, 90, { trunk: 0.7, head: -0.5 })),
   K(1, plank(77, 90, { trunk: 0, head: 0 })),
 ], { props: [{ type: 'mat', x: 0 }] }));
-add(mot('plancha_lateral', 4.5, [
-  K(0, P({ rot: 84, trunk: 0, head: 0, hN: 0, kN: 0, aN: -8, hF: 0, kF: 0, aF: -8 }, A(-96, 4), B(84, 90))),
-  K(0.25, P({ rot: 83.5, trunk: 0.8, head: 0, hN: 0, kN: 0, aN: -8, hF: 1, kF: 0, aF: -8 }, A(-97, 4), B(83.5, 90))),
-  K(0.5, P({ rot: 83, trunk: 1.5, head: 0, hN: 0, kN: 0, aN: -8, hF: 2, kF: 0, aF: -8 }, A(-98, 4), B(83, 90))),
-  K(0.75, P({ rot: 83.5, trunk: 0.8, head: 0, hN: 0, kN: 0, aN: -8, hF: 1, kF: 0, aF: -8 }, A(-97, 4), B(83.5, 90))),
-  K(1, P({ rot: 84, trunk: 0, head: 0, hN: 0, kN: 0, aN: -8, hF: 0, kF: 0, aF: -8 }, A(-96, 4), B(84, 90))),
-], { props: [{ type: 'mat', x: 0 }] }));
+add(mot('plancha_lateral', 4.5, (() => {
+  // vista casi frontal: cuerpo recto sobre el antebrazo; se hunde la cadera (hN/hF<0) y se vuelve a elevar
+  const sp = (rot, h, ex = {}) => P({ rot, trunk: 0, head: 0, hN: h, kN: 0, aN: -8, hF: h, kF: 0, aF: -8 }, A(-rot - 12, 4), B(rot, 90), ex);
+  return [K(0, sp(84, 0)), K(0.28, sp(80, -18), 'inOut'), K(0.4, sp(80, -18)), K(0.66, sp(90, 6, { head: -3 }), 'inOut'), K(0.8, sp(90, 6, { head: -3 })), K(1, sp(84, 0))];
+})(), { props: [{ type: 'mat', x: 0 }] }));
 {
   const up = plank(68, 2, { aN: -10, aF: -10 });
   const down = plank(81, 130, { trunk: 0, head: -4, sN: 21, sF: 21, eN: 130, eF: 130 });
@@ -322,13 +325,11 @@ add(mot('puente_gluteo', 4.8, [
   const tapF = P(base, { sF: 108, eF: 150 });
   add(mot('plancha_hombros', 3.2, [K(0, base), K(0.2, tapN), K(0.3, tapN), K(0.5, base), K(0.7, tapF), K(0.8, tapF), K(1, base)], { props: [{ type: 'mat', x: 0 }] }));
 }
-add(mot('copenhague', 4.5, [
-  K(0, P({ rot: 96, trunk: 0, head: 0 }, { hN: 0, kN: 0, aN: -8, hF: 0, kF: 40, aF: -20, sN: -84, eN: 4, sF: 96, eF: 90 })),
-  K(0.45, P({ rot: 95, trunk: 2, head: 0 }, { hN: 0, kN: 0, aN: -8, hF: 6, kF: 4, aF: -8, sN: -86, eN: 4, sF: 95, eF: 90 })),
-  K(0.6, P({ rot: 95, trunk: 2, head: 0 }, { hN: 0, kN: 0, aN: -8, hF: 6, kF: 4, aF: -8, sN: -86, eN: 4, sF: 95, eF: 90 })),
-  K(0.8, P({ rot: 95.5, trunk: 1, head: 0 }, { hN: 0, kN: 0, aN: -8, hF: 3, kF: 20, aF: -14, sN: -85, eN: 4, sF: 95.5, eF: 90 })),
-  K(1, P({ rot: 96, trunk: 0, head: 0 }, { hN: 0, kN: 0, aN: -8, hF: 0, kF: 40, aF: -20, sN: -84, eN: 4, sF: 96, eF: 90 })),
-], { props: [{ type: 'bench', x: -88, w: 40, h: 40 }, { type: 'mat', x: 0 }] }));
+add(mot('copenhague', 4.5, (() => {
+  // pierna de arriba apoyada en el banco; la de abajo sube a tocarla (aductores) con la cadera elevada
+  const c = (rot, hF, kF, aF, h = 0) => P({ rot, trunk: 0, head: 0 }, { hN: h, kN: 0, aN: -8, hF, kF, aF, sN: -rot + 12, eN: 4, sF: rot, eF: 90 });
+  return [K(0, c(92, -4, 70, -30, -8)), K(0.3, c(96, 4, 40, -20, 0), 'inOut'), K(0.48, c(98, 10, 2, -8, 4)), K(0.64, c(98, 10, 2, -8, 4)), K(0.84, c(94, -2, 50, -24, -4), 'inOut'), K(1, c(92, -4, 70, -30, -8))];
+})(), { props: [{ type: 'bench', x: -88, w: 40, h: 40 }, { type: 'mat', x: 0 }] }));
 {
   const up = P({ rot: -112, trunk: 0, head: 4 }, { hN: 0, kN: 107, aN: -5, hF: 0, kF: 0, aF: 0, sN: -22, eN: 0, sF: -22, eF: 0 });
   const dn = P({ rot: -108, trunk: 0, head: 4 }, { hN: 0, kN: 100, aN: -8, hF: -2, kF: 0, aF: 0, sN: -20, eN: 0, sF: -20, eF: 0 });
