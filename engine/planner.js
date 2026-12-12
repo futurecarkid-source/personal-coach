@@ -1,6 +1,8 @@
 // Planificador v2: fases, descarga, límites de seguridad, rotación, check-in + ACWR + preparación,
 // partidos (taper/recuperación), pruebas cada 4 semanas, playlists, cambio de ejercicio y explicaciones.
-import { EXERCISES, byId, clipFor } from './exercises.js';
+import { ALL as EXERCISES, byId, clipFor, LADDERS } from './library.js';
+import { recordAttempt, variantFor } from './skills.js';
+import { ensureCoverage } from './coverage.js';
 import { createModel, selectDiverse, recordFeedback, decay, clamp, rng, scoreExercise } from './recommender.js';
 import { buildProfile } from './profile.js';
 import { DAY_TYPES, WEEK, HARD_TYPES, limits, eligible } from './rules.js';
@@ -17,7 +19,8 @@ const clone = (x) => structuredClone(x);
 
 export function makeItem(e, sets, min) {
   const contacts = e.contacts ? Math.round((e.contacts * sets) / e.sets) : 0;
-  return { id: e.id, name: e.name, pillar: e.pillar, sub: e.sub, sets, reps: e.reps, min, rpe: e.rpe, how: e.how, q: e.q, clip: clipFor(e.id), contacts, req: e.req };
+  const reps = e.work ? (e.work.mode === 'time' ? `${e.work.sec} s` : `${e.work.reps}${e.work.perSide ? ' por lado' : ' reps'}`) : e.reps;
+  return { id: e.id, name: e.name, pillar: e.pillar, sub: e.sub, sets, reps, min, rpe: e.rpe, how: e.how || (e.steps || []).join(' '), q: e.q, clip: clipFor(e.id), contacts, req: e.req, fam: e.fam, step: e.step, stage: e.stage, motion: e.motion, motionOpts: e.motionOpts, work: e.work, rest: e.rest, steps: e.steps, cues: e.cues, mistakes: e.mistakes, tags: e.tags, space: e.space };
 }
 // Ajusta series para respetar los límites reales de contactos (no los estimados). Devuelve null si ni con 1 serie cabe.
 function fitItem(e, sets, mins, used, lim) {
@@ -25,6 +28,7 @@ function fitItem(e, sets, mins, used, lim) {
   while (it.contacts && (used.week + it.contacts > lim.weekContacts || used.session + it.contacts > lim.sessionContacts) && sets > 1) it = makeItem(e, --sets, mins);
   return it.contacts && (used.week + it.contacts > lim.weekContacts || used.session + it.contacts > lim.sessionContacts) ? null : it;
 }
+ensureCoverage.makeItem = (e, sets, min) => makeItem(e, sets, min);
 const stats = (items) => ({ minutes: items.reduce((s, i) => s + i.min, 0), load: Math.round(items.reduce((s, i) => s + i.min * i.rpe, 0)), contacts: items.reduce((s, i) => s + i.contacts, 0) });
 const mk = (typeKey, items, extra = {}) => ({ type: typeKey, title: DAY_TYPES[typeKey].name, items, ...stats(items), done: false, ...extra });
 
@@ -76,8 +80,9 @@ export function generatePlan(state, { startDate, weeks, weekOffset = 0, totalWee
         const minutes = Math.round(clamp(profile.minutes * mult * (t === 'TEC_L' || t === 'REC' ? 0.7 : 1), 25, lim.maxMinutes));
         days.push({ date, rest: false, session: buildSession(profile, model, t, minutes, { used, lim, day: gw * 7 + d, r, real: state.model }) });
       }
-      const load = days.reduce((s, x) => s + (x.session?.load || 0), 0);
+      let load = days.reduce((s, x) => s + (x.session?.load || 0), 0);
       week = { n: gw + 1, phase: phaseOf(gw, grand), mult: +mult.toFixed(2), days, load, baseLoad: load, contacts: used.week };
+      week.coverage = ensureCoverage(state, week, lim, model, r, gw); load = week.load = week.baseLoad = days.reduce((a, x) => a + (x.session?.load || 0), 0); week.contacts = days.reduce((a, x) => a + (x.session?.contacts || 0), 0);
       if (prevLoad == null || gw % 4 === 0 || gw % 4 === 3 || load <= prevLoad * 1.15) break; mult *= 0.92;
     }
     // Pruebas cada 4 semanas (semana de descarga): en un día cuyos vecinos NO sean duros.
@@ -148,6 +153,15 @@ function rebuildItems(state, type, date, mins) {
   const m = { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } };
   return buildSession(state.profile, m, type, mins, { used: { week: 0, session: 0 }, lim: limits(state.profile, 1), day: Math.max(0, state.plan ? diffDays(state.plan.startDate, date) : 0), r: rng(state.seed + 3), real: state.model }).items;
 }
+// Dificultad adaptativa: cada ejercicio se cambia por la variante de su familia que corresponde a tu paso actual.
+export function retarget(state, session, date) {
+  const out = clone(session); const dt = DAY_TYPES[out.type]; const dnum = state.plan ? diffDays(state.plan.startDate, date) : 0;
+  out.items = out.items.map((it) => { const ladder = LADDERS.get(it.fam || it.id); if (!ladder || ladder.length < 2) return it;
+    const v = variantFor(state.model, it.fam, ladder, state.model.lvl[it.pillar] ?? 2); if (!v || v.id === it.id) return it;
+    if (!eligible(v, state.profile, { pillar: v.pillar }, dt, { model: state.model, day: dnum })) return it;
+    const n = makeItem(v, it.sets, it.min); n.retargeted = true; return n; });
+  Object.assign(out, stats(out.items)); return out;
+}
 // Sesión de hoy: combina plan + check-in + tendencia de preparación + ACWR + avisos de bienestar.
 export function todaysSession(state, date) {
   const day = dayAt(state, date); if (!day) return { session: null, reason: 'fuera del plan', alerts: wellbeingAlerts(state, date) };
@@ -155,7 +169,7 @@ export function todaysSession(state, date) {
   if (!day.session) return { session: null, rest: true, alerts };
   const c = state.checkins[date]; const rd = c ? readinessScore(c) : readinessTrend(state, date);
   const { session, notes } = adaptSession(state, day.session, { readiness: rd, ratio: acwr(state, date), pain: c?.pain ?? 0, anxiety: c?.anxiety ?? 0, mood: c?.mood ?? 3 }, date);
-  return { session, notes, readiness: rd, acwr: acwr(state, date), alerts, extras: day.extras || [] };
+  const rt = retarget(state, session, date); return { session: rt, notes, readiness: rd, acwr: acwr(state, date), alerts, extras: day.extras || [] };
 }
 export function checkin(state, date, data) {
   if (!isIso(date)) throw new Error('fecha inválida'); state.checkins[date] = sanitizeCheckin(data);
@@ -171,7 +185,7 @@ export function logSession(state, date, fbMap = {}, { sessionRpe } = {}) {
   let n = 0; for (const it of s.items) {
     const e = byId[it.id]; if (!e) continue; const raw = Object.hasOwn(fbMap, it.id) ? fbMap[it.id] : {};
     const fb = { done: raw.done !== false, skipped: raw.skipped === true, enjoy: clamp(Math.round(+raw.enjoy || 3), 1, 5), diff: DIFFS.has(raw.diff) ? raw.diff : 'ok' };
-    recordFeedback(state.model, e, fb, idx); if (fb.skipped) { state.model.skips[e.id] = (state.model.skips[e.id] || 0) + 1; if (state.model.skips[e.id] >= 3) state.model.block[e.id] = idx + 28; }
+    recordFeedback(state.model, e, fb, idx); { const ladder = LADDERS.get(e.fam); if (ladder && Number.isFinite(+raw.made) && Number.isFinite(+raw.total)) recordAttempt(state.model, e.fam, +raw.made, +raw.total, idx, ladder.at(-1).step); } if (fb.skipped) { state.model.skips[e.id] = (state.model.skips[e.id] || 0) + 1; if (state.model.skips[e.id] >= 3) state.model.block[e.id] = idx + 28; }
     if (Number.isFinite(+raw.value) && raw.value >= 0 && raw.value < 1e4) { const v = +raw.value, prev = state.progress.pb[e.id]; if (prev == null || v > prev) { state.progress.pb[e.id] = v; if (prev != null) state.progress.xp += 15; } }
     n++;
   }

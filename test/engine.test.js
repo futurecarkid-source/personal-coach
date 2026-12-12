@@ -21,7 +21,7 @@ t('plan: 8 semanas, descanso, descarga, pruebas cada 4 semanas', () => {
 });
 t('rotación: semana 2 no repite exactamente la semana 1', () => { const s = mk(); const ids = (w) => w.days.flatMap((d) => d.session?.items.map((i) => i.id) || []).join(); assert.notEqual(ids(s.plan.weeks[0]), ids(s.plan.weeks[1])); });
 t('dolor de rodilla/estirón recorta pliometría', () => { for (const x of [{ pain: 'knee' }, { grow: 'yes' }]) { const a = mk({ ...FEDERICO, ...x }); assert.ok(a.verify.ok); assert.ok(sessions(a).every((d) => d.session.items.every((i) => !(byId[i.id].impact >= (x.pain ? 2 : 3))))); } });
-t('posición cambia el plan', () => { const cnt = (pos) => sessions(mk({ ...FEDERICO, posMain: pos, pos: [pos] }, 3)).flatMap((d) => d.session.items).filter((i) => byId[i.id].tags.includes('remate')).length; assert.ok(cnt('DC') > cnt('MC')); });
+t('posición cambia el plan', () => { const cnt = (pos, tgt) => sessions(mk({ ...FEDERICO, posMain: pos, pos: [pos] }, 3)).flatMap((d) => d.session.items).filter((i) => Array.isArray(byId[i.id].pos) && byId[i.id].pos.includes(tgt)).length; assert.ok(cnt('DC', 'DC') > cnt('MC', 'DC')); assert.ok(cnt('EX', 'EX') > cnt('MC', 'EX')); });
 t('feedback aprende, es idempotente y sube nivel', () => {
   const s = mk(); const ds = sessions(s); const fb = (d) => Object.fromEntries(d.session.items.map((i) => [i.id, { done: true, enjoy: 5, diff: 'facil' }]));
   assert.ok(logSession(s, ds[0].date, fb(ds[0]))); assert.equal(logSession(s, ds[0].date, fb(ds[0])), false, 'no se puede registrar dos veces');

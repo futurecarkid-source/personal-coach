@@ -1,5 +1,5 @@
 // Verificador de invariantes: si algo (un bug, un archivo manipulado) rompe la seguridad, lo detecta.
-import { byId } from './exercises.js';
+import { byId } from './library.js';
 import { DAY_TYPES, HARD_TYPES, limits } from './rules.js';
 export function verifyPlan(state) {
   const errors = []; const { plan, profile } = state; if (!plan?.weeks?.length) return { ok: false, errors: ['sin plan'] };

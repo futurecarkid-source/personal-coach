@@ -1,4 +1,5 @@
 // Convierte respuestas + pruebas en un perfil numérico del jugador.
+import { estimateMaturity } from './maturity.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const mean = (xs) => { const v = xs.filter((x) => x != null && !Number.isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 // Mapea un valor a 1..5 interpolando entre 5 umbrales (referencias aprox. para chicos de 14 años).
@@ -42,15 +43,16 @@ export function buildProfile(a) {
   const POSTAGS = { MC: ['pase', 'resistencia', 'decision', 'presion'], 10: ['pase', 'giro', 'escaneo', 'posicion'], DC: ['remate', 'desmarque', 'precision'], EX: ['1v1', 'regate', 'centro', 'velocidad'] };
   for (const p of [a.posMain, ...(a.pos || [])].filter(Boolean).slice(0, 2)) for (const tag of POSTAGS[p] || []) interests[tag] = (interests[tag] || 0) + (p === a.posMain ? 0.2 : 0.1);
   const positions = [a.posMain, ...(a.pos || []).filter((p) => p !== a.posMain)].filter(Boolean);
+  const maturity = estimateMaturity({ age, heightCm: a.height, fatherCm: a.father, motherCm: a.mother });
   return {
-    age, years: a.years ?? 0, positions: positions.length ? positions : ['MC'], foot: a.foot || 'R',
+    maturity, age, years: a.years ?? 0, positions: positions.length ? positions : ['MC'], foot: a.foot || 'R',
     levels, weakTags, interests, goal: a.goal || 'titular', preseasonWeeks: clamp(a.weeks ?? 8, 2, 16),
     days: clamp(+(a.days ?? 4), 3, 6), minutes: clamp(+(a.minutes ?? 60), 30, 90), when: a.when || 'pm',
     equipment: (a.eq && a.eq.length ? a.eq : ['balon']).concat('ninguno'), space: a.space || 'ambos',
     flags: {
       anxietyHigh: (a.m_anx ?? 0) >= 4, lowConfidence: (a.m_conf ?? 5) <= 2.5, sleepLow: (a.sleep ?? 8) < 7.5,
       pain: a.pain && a.pain !== 'none' ? a.pain : null, kneeOrHeel: ['knee', 'heel'].includes(a.pain),
-      growthSpurt: a.grow === 'yes', injuryHistory: a.inj === 'yes', needsAdultOk: a.adult !== 'yes',
+      growthSpurt: a.grow === 'yes' || maturity.growthSpurt, injuryHistory: a.inj === 'yes', needsAdultOk: a.adult !== 'yes',
     },
     baseline: { norms: t },
   };

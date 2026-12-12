@@ -32,7 +32,7 @@ export function scoreExercise(e, ctx) {
   const fit = Math.exp(-((e.lvl - (lvl + 0.4)) ** 2) / (2 * 0.8 ** 2));
   const need = Math.min(1, e.tags.reduce((s, t) => s + (profile.weakTags.find((x) => x.tag === t)?.w || 0), 0));
   const nov = Math.min(1, daysSince(model, e.id, day) / 14);
-  const n = model.seen[e.id] || 0; const explore = 0.25 * Math.sqrt(Math.log(model.N + 2) / (n + 1));
+  const n = model.seen[e.id] || 0; const explore = (0.25 + (model.exploreBoost || 0)) * Math.sqrt(Math.log(model.N + 2) / (n + 1));
   let pen = 0;
   if (profile.flags.anxietyHigh && e.pressure >= 2) pen += 0.6; else if (profile.flags.lowConfidence && e.pressure >= 1) pen += 0.1;
   const b = e.tags.reduce((s, t) => s + (boost[t] || 0), 0) * 0.5;

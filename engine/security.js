@@ -1,7 +1,7 @@
 // Endurecimiento: importación de datos no confiables, firma anti-corrupción, escape HTML y enlaces seguros.
 // Nota honesta: es una app local; nadie puede impedir que su dueño edite su propio teléfono. Lo que sí hacemos es que
 // los datos manipulados o corruptos NUNCA rompan la app ni salten los límites de seguridad (se re-validan y reconstruyen).
-import { EXERCISES, byId, ALL_TAGS } from './exercises.js';
+import { ALL as EXERCISES, byId, ALL_TAGS } from './library.js';
 import { FEED } from './feed.js';
 import { createState, generatePlan, makeItem, limits } from './planner.js';
 import { verifyPlan } from './verify.js';
