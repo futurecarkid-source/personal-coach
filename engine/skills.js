@@ -2,11 +2,12 @@
 // el aprendizaje es máximo cuando aciertas ~70–85 %. Si aciertas >88 % sube; si <55 % baja. Estimación bayesiana (Beta) con olvido.
 import { clamp } from './recommender.js';
 export function buildLadders(lib) { const m = new Map(); for (const e of lib) { const f = e.fam || e.id; if (!m.has(f)) m.set(f, []); m.get(f).push(e); } for (const a of m.values()) a.sort((x, y) => (x.step || x.lvl) - (y.step || y.lvl)); return m; }
-export const skillOf = (model, fam) => (model.skill ??= {})[fam] ??= { a: 0, b: 0, step: null, last: -1, n: 0 };
-const key = (s) => (Object.hasOwn(s, '__proto__') ? null : s);
+const validFam = (f) => typeof f === 'string' && /^[a-z0-9_]{2,60}$/.test(f) && f !== '__proto__' && f !== 'constructor' && f !== 'prototype';
+// Mapa sin prototipo: ninguna clave puede alcanzar Object.prototype.
+export const skillOf = (model, fam) => { if (!validFam(fam)) throw new Error('familia inválida'); const m = (model.skill ??= Object.create(null)); return (m[fam] ??= { a: 0, b: 0, step: null, last: -1, n: 0 }); };
 // Registra un intento: made de total (p. ej. 7 de 10). Olvido suave 10 % para que mande lo reciente.
 export function recordAttempt(model, fam, made, total, day = 0, top = 8) {
-  if (!key(fam) || !Number.isFinite(+made) || !Number.isFinite(+total) || total <= 0 || total > 500) return null; made = clamp(+made, 0, +total);
+  if (!validFam(fam) || !Number.isFinite(+made) || !Number.isFinite(+total) || total <= 0 || total > 500) return null; made = clamp(+made, 0, +total);
   const s = skillOf(model, fam); s.a = s.a * 0.9 + made; s.b = s.b * 0.9 + (total - made); s.n += total; s.last = day; s.top = top; evaluate(s, top); return s;
 }
 function evaluate(s, top) {

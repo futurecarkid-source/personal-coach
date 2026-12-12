@@ -1,7 +1,8 @@
-# Yo+ — motor v2 (fase 1)
-`engine/`: 103 ejercicios (sin conos), cuestionario de 38 preguntas, perfil, recomendador (afinidad + necesidad + nivel + novedad + exploración + diversidad),
-planificador (fases, descarga, pruebas cada 4 semanas, partidos, playlists, check-in, ACWR, cambio de ejercicio, explicaciones), feed y seguridad.
-`npm test` → 25 pruebas incl. fuzz de 400 perfiles · `npm run demo`.
-Seguridad: entradas validadas (`sanitize.js`), importación que reconstruye y re-verifica todo (`security.js`), invariantes (`verify.js`),
-escape HTML y enlaces de YouTube seguros. Recortes de video: `registerClip()` (validado); mientras tanto cada ejercicio trae su búsqueda exacta.
+# Yo+ — motor, animaciones y datos (fase 1 completa)
+- `engine/`: **1.436 ejercicios** (`library.js` = base + `lib_tecnico.js` + `lib_fisico.js`), cuestionario de 42 preguntas, perfil + madurez, recomendador, planificador
+  (fases, descarga, pruebas cada 4 semanas, partidos, playlists, check-in, ACWR, cobertura semanal mínima), dificultad adaptativa por familia (`skills.js`),
+  repaso espaciado (`srs.js`), misiones de partido, detección de estancamiento, temporizador + voz (`timeline.js`), feed con **232 videos reales** (`videos_data.js`) y seguridad.
+- `art/`: muñeco 2D de futbolista (`rig.js`, `figure.js`) y **90 animaciones** (`motions_ball.js`, `motions_body.js`, registro en `motions.js`). Cada ejercicio apunta a una (`motion`).
+- `brand/`: propuestas de logo. `data/`: videos verificados con oEmbed (sin recortes por segundo).
+- `npm test` (≈35 pruebas incl. fuzz de 400 perfiles) · `node art/test_all.js` · `npm run demo`.
 No sustituye a médico, psicólogo ni entrenador.

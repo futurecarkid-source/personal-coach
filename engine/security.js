@@ -1,8 +1,8 @@
 // Endurecimiento: importación de datos no confiables, firma anti-corrupción, escape HTML y enlaces seguros.
 // Nota honesta: es una app local; nadie puede impedir que su dueño edite su propio teléfono. Lo que sí hacemos es que
 // los datos manipulados o corruptos NUNCA rompan la app ni salten los límites de seguridad (se re-validan y reconstruyen).
-import { ALL as EXERCISES, byId, ALL_TAGS } from './library.js';
-import { FEED } from './feed.js';
+import { ALL as EXERCISES, byId, ALL_TAGS, LADDERS } from './library.js';
+import { FEED_ALL as FEED } from './feed.js';
 import { createState, generatePlan, makeItem, limits } from './planner.js';
 import { verifyPlan } from './verify.js';
 import { sanitizeAnswers, isIso } from './sanitize.js';
@@ -11,6 +11,8 @@ import { clamp } from './recommender.js';
 const BAD = new Set(['__proto__', 'constructor', 'prototype']);
 export const escapeHtml = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
 export const safeSearchUrl = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(String(q ?? '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 120));
+export const embedUrl = (vid) => (/^[\w-]{11}$/.test(String(vid)) ? `https://www.youtube-nocookie.com/embed/${vid}?rel=0&modestbranding=1&playsinline=1` : null);
+export const watchUrl = (vid) => (/^[\w-]{11}$/.test(String(vid)) ? `https://www.youtube.com/watch?v=${vid}` : null);
 export const safeEmbedUrl = (clip) => (clip && /^[\w-]{11}$/.test(clip.vid) && Number.isInteger(clip.start) && Number.isInteger(clip.end) && clip.end > clip.start
   ? `https://www.youtube-nocookie.com/embed/${clip.vid}?start=${clip.start}&end=${clip.end}&rel=0&modestbranding=1&playsinline=1` : null);
 // cyrb53: huella rápida para detectar corrupción accidental (no es criptografía).
@@ -31,6 +33,9 @@ export function importState(text) {
   s.model.aff = { ...s.model.aff, ...numMap(m.aff, tagSet, -1, 1) };
   s.model.lvl = { ...s.model.lvl, ...numMap(m.lvl, new Set(['tecnico', 'tactico', 'fisico', 'mental']), 1, 5) };
   s.model.seen = numMap(m.seen, idSet, 0, 500); s.model.last = numMap(m.last, idSet, 0, 4000); s.model.skips = numMap(m.skips, idSet, 0, 100); s.model.block = numMap(m.block, idSet, 0, 4000);
+  s.model.skill = Object.create(null);
+  if (m.skill && typeof m.skill === 'object') for (const f of Object.keys(m.skill)) { if (BAD.has(f) || !LADDERS.has(f)) continue; const k = m.skill[f] || {}; const top = LADDERS.get(f).at(-1).step || 8;
+    s.model.skill[f] = { a: clamp(+k.a || 0, 0, 1e4), b: clamp(+k.b || 0, 0, 1e4), step: Number.isFinite(+k.step) ? clamp(Math.round(+k.step), 1, top) : null, last: clamp(Math.round(+k.last) || -1, -1, 4000), n: clamp(+k.n || 0, 0, 1e5) }; }
   s.model.N = clamp(Math.round(+m.N || 0), 0, 1e5);
   const cks = raw.checkins && typeof raw.checkins === 'object' ? raw.checkins : {};
   for (const d of Object.keys(cks).filter(isIso).slice(-120)) s.checkins[d] = { energy: clamp(+cks[d]?.energy || 3, 1, 5), sleep: clamp(+cks[d]?.sleep || 8, 0, 14), mood: clamp(+cks[d]?.mood || 3, 1, 5), anxiety: clamp(+cks[d]?.anxiety || 0, 0, 10), pain: clamp(+cks[d]?.pain || 0, 0, 10) };

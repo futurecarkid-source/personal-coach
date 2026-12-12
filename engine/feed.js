@@ -1,6 +1,7 @@
 // Feed de fútbol personalizado. Mismo motor: afinidad por etiquetas + frescura + exploración + comodín.
 // Aviso: las frases marcadas src:'atribuida' son de circulación popular; verifica antes de citarlas como textuales.
 import { clamp } from './recommender.js';
+import { VIDEOS } from './videos_data.js';
 const I = (id, type, tags, title, body, o = {}) => ({ id, type, tags, title, body, mood: o.mood || 'any', q: o.q || title, who: o.who || null, src: o.src || null, pos: o.pos || 'all' });
 export const FEED = [
   I('q_jordan', 'frase', ['resiliencia', 'confianza'], 'He fallado más de 9.000 tiros…', 'Por eso tengo éxito. — Michael Jordan (anuncio Nike, 1997)', { who: 'Michael Jordan', src: 'documentada', mood: 'low' }),
@@ -33,9 +34,13 @@ export const FEED = [
   I('r_cr7', 'historia', ['explosividad', 'enfoque', 'remate'], 'Cristiano: obsesión por el detalle', 'Preparación física, sueño y repetición. Mira su rutina de remate.', { who: 'Cristiano Ronaldo', q: 'Cristiano Ronaldo rutina entrenamiento', pos: ['DC', 'EX'] }),
   I('r_messi', 'historia', ['control', 'primer_toque', 'decision'], 'Messi: controla para decidir', 'Su primer toque ya es una decisión. Mira cómo orienta antes de cualquier regate.', { who: 'Lionel Messi', q: 'Messi análisis primer toque y movimiento', pos: ['10', 'EX', 'DC'] }),
 ];
+// Videos reales de YouTube (233) convertidos en piezas del feed.
+export const FEED_VIDEOS = VIDEOS.feed.map((v) => ({ ...v, q: v.title }));
+export const FEED_ALL = [...FEED, ...FEED_VIDEOS];
+export const videosFor = (motionId) => (Object.hasOwn(VIDEOS.exercise, motionId) ? VIDEOS.exercise[motionId] : []);
 const WEIGHT = { like: 1, save: 1.5, view: 0.6, skip: -0.6, hide: -1.5 };
 export function feedEvent(model, item, { type = 'view', fraction = 1 } = {}, day = 0) {
-  if (!item || !Object.hasOwn(WEIGHT, type) || !FEED.some((f) => f.id === item.id)) return model;       // eventos inválidos se ignoran
+  if (!item || !Object.hasOwn(WEIGHT, type) || !FEED_ALL.some((f) => f.id === item.id)) return model;       // eventos inválidos se ignoran
   const rt = model.feedRate = model.feedRate?.day === day ? model.feedRate : { day, n: 0 };
   if (rt.n >= 300) return model; rt.n++;                                                                        // anti-spam: no se puede "envenenar" el modelo
   fraction = Number.isFinite(+fraction) ? +fraction : 0;
@@ -51,7 +56,7 @@ export function explainFeed(model, profile, item) {
   if (item.pos !== 'all' && item.pos.includes(profile.positions[0])) out.push(`Es de tu posición (${profile.positions[0]})`);
   return out.length ? out : ['Descubrimiento: algo nuevo para ti'];
 }
-export function rankFeed(model, profile, { n = 10, mood = 'ok', day = 0, r = Math.random, items = FEED } = {}) {
+export function rankFeed(model, profile, { n = 10, mood = 'ok', day = 0, r = Math.random, items = FEED_ALL } = {}) {
   const seen = model.feedSeen || {}; n = clamp(Math.round(+n) || 10, 1, 30);
   const sc = items.map((it) => {
     const aff = it.tags.reduce((s, t) => s + (model.aff[t] || 0), 0) / it.tags.length;

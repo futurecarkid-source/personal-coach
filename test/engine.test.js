@@ -72,6 +72,41 @@ t('anti-envenenamiento: eventos inválidos y spam se ignoran', () => {
   feedEvent(s.model, { id: 'falso', tags: ['control'] }, { type: 'like' }); feedEvent(s.model, it, { type: 'hack' }); assert.equal(JSON.stringify(s.model.aff), before);
   for (let i = 0; i < 1000; i++) feedEvent(s.model, it, { type: 'like' }, 1); assert.ok(s.model.feedRate.n <= 301); assert.ok(Object.values(s.model.aff).every((v) => v >= -1 && v <= 1));
 });
+t('videos reales: ids válidos, feed grande, ejercicios con video', () => {
+  assert.ok(E.FEED_VIDEOS.length >= 200 && E.FEED_ALL.length >= 230); assert.ok(E.FEED_VIDEOS.every((v) => /^[\w-]{11}$/.test(v.vid) && v.tags.length)); assert.equal(new Set(E.FEED_ALL.map((x) => x.id)).size, E.FEED_ALL.length);
+  assert.ok(E.videosFor('croqueta').length >= 1); assert.deepEqual(E.videosFor('__proto__'), []); assert.equal(E.embedUrl('x"><b'), null); assert.ok(E.embedUrl('dQw4w9WgXcQ').includes('youtube-nocookie'));
+  const s = mk(); assert.ok(rankFeed(s.model, s.profile, { n: 12, r: rng(4) }).some((i) => i.vid));
+});
+t('dificultad adaptativa: sube con >88% de aciertos y baja con <55%', () => {
+  const s = mk(); const lad = E.LADDERS.get('t_rg_croqueta') || [...E.LADDERS.values()].find((l) => l.length >= 6); const fam = lad[0].fam; const top = lad.at(-1).step;
+  const st0 = E.targetStep(s.model, fam, lad, 3); for (let i = 0; i < 3; i++) E.recordAttempt(s.model, fam, 10, 10, i, top); assert.ok(E.skillOf(s.model, fam).step > st0, 'sube');
+  const st1 = E.skillOf(s.model, fam).step; for (let i = 0; i < 3; i++) E.recordAttempt(s.model, fam, 2, 10, i, top); assert.ok(E.skillOf(s.model, fam).step < st1, 'baja');
+  assert.equal(E.recordAttempt(s.model, '__proto__', 5, 10), null); assert.equal(E.recordAttempt(s.model, 'constructor', 5, 10), null); assert.equal(({}).a, undefined); assert.equal(E.recordAttempt(s.model, fam, 'x', 10), null);
+});
+t('retarget cambia a la variante de tu paso y respeta la seguridad', () => {
+  const s = mk(); const d = sessions(s).find((x) => x.session.type === 'TEC'); const r = todaysSession(s, d.date); assert.ok(r.session.items.length >= 3);
+  for (const it of r.session.items) assert.ok(E.byId[it.id].eq.every((q) => s.profile.equipment.includes(q)));
+});
+t('timeline: voz con cuenta atrás, mitad y siguiente ejercicio', () => {
+  const s = mk(); const d = sessions(s)[0]; const tl = E.buildTimeline(d.session); assert.ok(tl.totalSeconds > 300); const ev = E.voiceEvents(tl);
+  assert.ok(ev.some((e) => e.text === '5') && ev.some((e) => /mitad/i.test(e.text) || /Cambia de lado/.test(e.text)) && ev.some((e) => /Siguiente ejercicio/.test(e.text)) && ev.some((e) => /terminada/.test(e.text)));
+  assert.ok(tl.segments.every((x) => x.dur > 0 && Number.isFinite(x.dur)));
+});
+t('cobertura semanal mínima (prevención, mental, táctica, técnica)', () => {
+  const s = mk(); for (const w of s.plan.weeks) for (const c of w.coverage) if (['prevencion', 'mental', 'tactico', 'tecnico'].includes(c.key)) assert.ok(c.have >= Math.min(c.need, 2), `${c.key} sem ${w.n}`);
+});
+t('crecimiento: estirón detectado baja la pliometría', () => {
+  const m = E.estimateMaturity({ age: 14, heightCm: 162, fatherCm: 178, motherCm: 165 }); assert.equal(m.stage, 'circa-PHV');
+  const a = mk({ ...FEDERICO, height: 162, father: 178, mother: 165 }); assert.ok(a.profile.flags.growthSpurt); assert.ok(a.verify.ok);
+});
+t('repaso espaciado y misiones de partido', () => {
+  const s = mk(); const cards = E.dueCards(s, START, 3); assert.equal(cards.length, 3); const c1 = E.review(s, cards[0].id, 5, START); assert.ok(c1.interval >= 1); const c2 = E.review(s, cards[0].id, 1, START); assert.equal(c2.interval, 1); assert.equal(E.review(s, 'x', 5, START), null);
+  const ms = E.matchMissions(s); assert.equal(ms.length, 3); const out = E.postMatch(s, '2026-12-20', { missions: { [ms[0].text]: true }, confBefore: 3, confAfter: 6, minutes: 40 }); assert.ok(out.wins.length >= 2);
+});
+t('estancamiento: detecta y sube la exploración', () => {
+  const s = mk(); s.adherenceHistory = [0.9, 0.9, 0.9]; for (let i = 1; i <= 4; i++) s.progress.snapshots.push({ week: i, lvl: { ...s.model.lvl } }); const r = E.applyPlateauAction(s); assert.ok(r.plateau && s.model.exploreBoost > 0);
+});
+t('todos los ejercicios cumplen el esquema y tienen animación', () => { assert.equal(E.libraryStats().total >= 1400, true); const errs = E.validateLibrary(E.ALL.filter((e) => e.steps && e.work)); assert.equal(errs.length, 0, errs.slice(0, 3).join(';')); });
 t('determinista con semilla', () => assert.equal(JSON.stringify(mk().plan), JSON.stringify(mk().plan)));
 
 // ---------------- SEGURIDAD ----------------

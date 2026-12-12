@@ -1,0 +1,4939 @@
+{
+ "generated": "2026-12-12",
+ "exercise": {
+  "toques_suela_sitio": [
+   {
+    "vid": "ZaksEUARRp8",
+    "title": "8 Trucos Faciles y Vistosos para Futbol Sala",
+    "author": "Panchicho",
+    "sec": 322,
+    "lang": "es"
+   }
+  ],
+  "toques_interior_exterior": [
+   {
+    "vid": "QwOCiHyeooI",
+    "title": "Ejercicio de futbol 7x7+5 progresión en 3 zonas",
+    "author": "Coaching futbol - Ejercicios y tácticas de futbol",
+    "sec": 51,
+    "lang": "es"
+   }
+  ],
+  "toques_alternos": [
+   {
+    "vid": "Ry2W5Edh8M8",
+    "title": "Como FLUIR con la pelota | 5 ejercicios para tener muy buen control de pelota",
+    "author": "Panchicho",
+    "sec": 461,
+    "lang": "es"
+   }
+  ],
+  "jueguitos_pie": [
+   {
+    "vid": "-RYKwjJrkPI",
+    "title": "Como EMPEZAR a Crear Videojuegos en 2026 | Guía para PRINCIPIANTES🎮🕹️🚀",
+    "author": "LuisCanary",
+    "sec": 236,
+    "lang": "es"
+   },
+   {
+    "vid": "3TnG0lbHEco",
+    "title": "¿Por dónde empezar para crear un videojuego?",
+    "author": "Alva Majo",
+    "sec": 292,
+    "lang": "es"
+   }
+  ],
+  "jueguitos_muslo_cabeza": [
+   {
+    "vid": "6QPyelMuvhw",
+    "title": "CÓMO DOMINAR / HACER TOQUES CON LA CABEZA CORRECTAMENTE - TUTORIAL DE FÚTBOL FREESTYLE",
+    "author": "Nico Agustinoy",
+    "sec": 160,
+    "lang": "es"
+   }
+  ],
+  "conduccion_trote": [
+   {
+    "vid": "WuAGRkfY8nI",
+    "title": "EJERCICIOS para MEJORAR la VISIÓN DE JUEGO en el FUTBOL! (PARTE 1) EJERCICIOS para CENTROCAMPISTAS",
+    "author": "ANDRETI LEAL",
+    "sec": 466,
+    "lang": "es"
+   },
+   {
+    "vid": "21_OKobaKBs",
+    "title": "Aprende a Controlar Balones Aéreos en 4 minutos⚽️✈️",
+    "author": "Gabrielle Privitera | Futbol con Proposito",
+    "sec": 237,
+    "lang": "es"
+   }
+  ],
+  "conduccion_zigzag": [
+   {
+    "vid": "WKD2GtDV_T0",
+    "title": "Conducción en Zigzag con 2 piernas",
+    "author": "FENIX ACADEMY Escuela de Fútbol Infantil",
+    "sec": 32,
+    "lang": "es"
+   },
+   {
+    "vid": "ImwqM7U2JiI",
+    "title": "Tecnificación fútbol: conduccion en zig zag realizando giros",
+    "author": "Atador de Botas",
+    "sec": 90,
+    "lang": "es"
+   }
+  ],
+  "croqueta": [
+   {
+    "vid": "DH46nA2B1fo",
+    "title": "Beat every defender with this football skill | Learn La Croqueta",
+    "author": "Unisport",
+    "sec": 313,
+    "lang": "es"
+   },
+   {
+    "vid": "hlwCKecaAjk",
+    "title": "TUTORIAL LA CROQUETA DE INIESTA 🥟 REGATES FÁCILES FÚTBOL ⭐ CÓMO HACER LA CROQUETA EN FÚTBOL | L4F",
+    "author": "THE L4F PRO FOOTBALL ACADEMY",
+    "sec": 333,
+    "lang": "es"
+   }
+  ],
+  "elastico": [
+   {
+    "vid": "1_D_U-T8b_M",
+    "title": "Elastico beginner tutorial | learn the flip-flap",
+    "author": "Unisport",
+    "sec": 475,
+    "lang": "en"
+   },
+   {
+    "vid": "4H5zi_h6ZCo",
+    "title": "Air Elastico (Flip Flap) Tutorial | RJSkills",
+    "author": "RJ Skills",
+    "sec": 76,
+    "lang": "en"
+   }
+  ],
+  "ruleta": [
+   {
+    "vid": "x-0Xz3Xlxtw",
+    "title": "\"La Marsellesa de Zidane\" El Giro más Elegante - Técnica para Fútbol",
+    "author": "Dojo de Fulbo",
+    "sec": 220,
+    "lang": "es"
+   },
+   {
+    "vid": "GaDg8zQxjMk",
+    "title": "Roulette/Ruleta de Zidane & Maradona - Trucos de fútbol útiles y efectivos en la cancha",
+    "author": "GuidoFTO",
+    "sec": 154,
+    "lang": "es"
+   }
+  ],
+  "bicicleta_paso": [
+   {
+    "vid": "5wtF5MZvKU4",
+    "title": "👑 5 TÉCNICAS para SER un MAESTRO de la BICICLETA | Mejora tu Técnica Individual y Regate en Fútbol",
+    "author": "ANDRETI LEAL",
+    "sec": 305,
+    "lang": "es"
+   },
+   {
+    "vid": "0RRIcVs1M-U",
+    "title": "Como Hacer El ARCOIRIS o BICLETA En El Fútbol",
+    "author": "RISAS YT",
+    "sec": 276,
+    "lang": "es"
+   }
+  ],
+  "cruyff": [
+   {
+    "vid": "V9klCWR_nKk",
+    "title": "The Cruyff Turn | Tutorial",
+    "author": "AllAttack",
+    "sec": 207,
+    "lang": "en"
+   },
+   {
+    "vid": "SoZViLFCB74",
+    "title": "¡EL DIOS DEL FÚTBOL EUROPEO! ⚽🏆 APRENDE +3 TRUCOS de JOHAN CRUYFF para BURLAR A TU RIVAL",
+    "author": "ANDRETI LEAL",
+    "sec": 388,
+    "lang": "es"
+   }
+  ],
+  "corte_interior": [
+   {
+    "vid": "EYBROj7zN5I",
+    "title": "5 TRUCOS PARA VOLANTES EXTREMOS en el FÚTBOL! ⚽️ regates FÁCILES y EFECTIVOS para BURLAR A TU RIVAL",
+    "author": "ANDRETI LEAL",
+    "sec": 460,
+    "lang": "es"
+   },
+   {
+    "vid": "aqekdxhzjMo",
+    "title": "Se un Extremo Letal en 5 pasos⚽️⚡️#futbol #futbolistas #soccer #tutorial",
+    "author": "Gabrielle Privitera | Futbol con Proposito",
+    "sec": 29,
+    "lang": "es"
+   }
+  ],
+  "cambio_ritmo_conduccion": [
+   {
+    "vid": "Syvr7sWm3rU",
+    "title": "TÉCNICA FUTSAL - Cómo MEJORAR tus REGATES | Coordinación óculo pédica",
+    "author": "Futsal Training",
+    "sec": 200,
+    "lang": "es"
+   }
+  ],
+  "finta_cuerpo": [
+   {
+    "vid": "szaAZP2COJ8",
+    "title": "Hacer una finta o movimiento de engaño | Fútbol",
+    "author": "SIKANA Español",
+    "sec": 93,
+    "lang": "es"
+   }
+  ],
+  "pase_pared": [
+   {
+    "vid": "cxv_qN60WB8",
+    "title": "Ejercicios futbol base: Pase Pared",
+    "author": "GUSTAVO ABURTO",
+    "sec": 34,
+    "lang": "es"
+   },
+   {
+    "vid": "5Ln8RmVAGUQ",
+    "title": "RUEDA de PASES para 6 jugadores entrenamiento de paredes y 3 hombre",
+    "author": "Coaching futbol - Ejercicios y tácticas de futbol",
+    "sec": 20,
+    "lang": "es"
+   }
+  ],
+  "pase_largo": [
+   {
+    "vid": "HaQXCmEW9Jc",
+    "title": "EL SECRETO PARA HACER PASES LARGOS PERFECTOS",
+    "author": "Diegordo17",
+    "sec": 218,
+    "lang": "es"
+   },
+   {
+    "vid": "Oav9cnwm3OU",
+    "title": "Cómo dar PASES PERFECTOS en el FUTBOL | Tips Efectivos para partidos REALES ✅⚽️",
+    "author": "Tiitanes Futbol - Tips - Regates - Jugadas",
+    "sec": 352,
+    "lang": "es"
+   }
+  ],
+  "control_pecho": [
+   {
+    "vid": "9bHE4RR18HE",
+    "title": "CÓMO HACER UN CONTROL DE PECHO EN FÚTBOL (PERFECTO) ⚽ CONTROLAR UN BALÓN DE FÚTBOL EN EL AIRE | L4F",
+    "author": "THE L4F PRO FOOTBALL ACADEMY",
+    "sec": 298,
+    "lang": "es"
+   },
+   {
+    "vid": "BUCi43Su8xo",
+    "title": "Maravillosa demostración de control con el pecho de Enzo",
+    "author": "CrackSTv",
+    "sec": 182,
+    "lang": "es"
+   }
+  ],
+  "control_muslo": [
+   {
+    "vid": "StGAObvFRYA",
+    "title": "AUTO INSTRUCCIONAL Dominio del Balón de Fútbol con el muslo.",
+    "author": "Prof Henry Castillo Molina",
+    "sec": 396,
+    "lang": "es"
+   },
+   {
+    "vid": "NnxjjWEM6C0",
+    "title": "#Control técnica de fútbol, recepción con el muslo",
+    "author": "Margarita Riva",
+    "sec": 112,
+    "lang": "es"
+   }
+  ],
+  "control_orientado": [
+   {
+    "vid": "izouPpfI6J8",
+    "title": "Ejercicios de Control orientado, Desmarque y toque de balon a primera intencion.",
+    "author": "Futbol Pasion Sport",
+    "sec": 429,
+    "lang": "es"
+   },
+   {
+    "vid": "2RGr8h-DAKs",
+    "title": "CÓMO HACER UN CONTROL ORIENTADO · TUTORIAL",
+    "author": "Fútbol Emotion",
+    "sec": 161,
+    "lang": "es"
+   }
+  ],
+  "recepcion_giro": [
+   {
+    "vid": "TWAIE1AOKg8",
+    "title": "COMO GIRAR CUANDO ESTAS DE ESPALDAS 🔥 #futbol #soccer #tutorial",
+    "author": "P17  Trainer",
+    "sec": 47,
+    "lang": "es"
+   },
+   {
+    "vid": "V_fxOV_wN1A",
+    "title": "COMO RECIBIR DE ESPALDAS SIENDO DELANTERO  #futbol #tutorial #soccer",
+    "author": "P17  Trainer",
+    "sec": 48,
+    "lang": "es"
+   }
+  ],
+  "remate_empeine": [
+   {
+    "vid": "jc6UuxxD4Uk",
+    "title": "Cómo TIRAR con EMPEINE en Fútbol 💣  CLAVES para DISPARAR con POTENCIA (Como PATEAR mas FUERTE)",
+    "author": "THE L4F PRO FOOTBALL ACADEMY",
+    "sec": 394,
+    "lang": "es"
+   },
+   {
+    "vid": "JQxJnxSrMY4",
+    "title": "MEJORA TU FUERZA PARA PATEAR EL BALON!! EMPIEZA A REMATAR RIFLAZOS!!",
+    "author": "Alejandro Cruz",
+    "sec": 54,
+    "lang": "es"
+   }
+  ],
+  "remate_colocado": [
+   {
+    "vid": "cCBGs2m0t_s",
+    "title": "🎯 Ejercicio de centros y remates con definición y ritmo",
+    "author": "TOPLIDERCOACH",
+    "sec": 33,
+    "lang": "es"
+   },
+   {
+    "vid": "VzN0lcoR_t0",
+    "title": "✅ TIPS para MEJORAR la DEFINICIÓN ⚽🥅",
+    "author": "ANDRETI LEAL",
+    "sec": 32,
+    "lang": "es"
+   }
+  ],
+  "volea": [
+   {
+    "vid": "2ViV7Nc6_Q0",
+    "title": "CÓMO SACAR de VOLEA en 3 PASOS· TUTORIAL PORTERO, ARQUERO, GUARDAMETA",
+    "author": "Fútbol Emotion",
+    "sec": 287,
+    "lang": "es"
+   },
+   {
+    "vid": "yXVBlf-ZciQ",
+    "title": "COMO PEGARLE de VOLEA en el FUTBOL | Utiliza este RECURSO y ANOTA MUCHOS GOLES 🥅⚽",
+    "author": "Tiitanes Futbol - Tips - Regates - Jugadas",
+    "sec": 360,
+    "lang": "es"
+   }
+  ],
+  "cabeceo": [
+   {
+    "vid": "baRzkiEKkdk",
+    "title": "Como Cabecear el Balón/Pelota - Jugadas de fútbol, skills, trucos y ejercicios fundamentales",
+    "author": "GuidoFTO",
+    "sec": 240,
+    "lang": "es"
+   },
+   {
+    "vid": "cmFGhry_9Hk",
+    "title": "Las Cuatro CLAVES del CABEZAZO - The Four Keys to Heading",
+    "author": "Dojo de Fulbo",
+    "sec": 422,
+    "lang": "es"
+   }
+  ],
+  "tiro_libre": [
+   {
+    "vid": "U-IBzNEuFRY",
+    "title": "Cómo TIRAR las FALTAS con EFECTO",
+    "author": "NicFut",
+    "sec": 219,
+    "lang": "es"
+   },
+   {
+    "vid": "6_PARC6RDCI",
+    "title": "COMO COBRAR UN TIRO LIBRE 🔥 #futbol #tutorial #entrenamientodefutbol",
+    "author": "P17  Trainer",
+    "sec": 25,
+    "lang": "es"
+   }
+  ],
+  "penal": [
+   {
+    "vid": "iL0GSw-qDr8",
+    "title": "6 técnicas para COBRAR PENALES como un PROFESIONAL ¡NUNCA MÁS LOS FALLARÁS!",
+    "author": "La Gambeta",
+    "sec": 217,
+    "lang": "es"
+   },
+   {
+    "vid": "AbOzPZs3P5U",
+    "title": "La TÉCNICA para ATAJAR un PENAL y saber la dirección del balón",
+    "author": "ocampinos",
+    "sec": 158,
+    "lang": "es"
+   }
+  ],
+  "centro": [
+   {
+    "vid": "xASfucb16sI",
+    "title": "CÓMO PONER un CENTRO al ÁREA · REAL MADRID - ODRIOZOLA",
+    "author": "Fútbol Emotion",
+    "sec": 363,
+    "lang": "es"
+   },
+   {
+    "vid": "m_LSX0Zt4q8",
+    "title": "TUTORIAL COMO CENTRAR  EN EL FUTBOL 🔥  #futbol #entrenamientodefutbol #soccer",
+    "author": "P17  Trainer",
+    "sec": 43,
+    "lang": "es"
+   }
+  ],
+  "escaneo_cabeza": [
+   {
+    "vid": "Mg_g3WW-CXI",
+    "title": "⚽ ¡ESTE ENTRENAMIENTO CAMBIARÁ tu forma de JUGAR al FÚTBOL! 🧠 MEJORA TU VISIÓN y VELOCIDAD",
+    "author": "ANDRETI LEAL",
+    "sec": 298,
+    "lang": "es"
+   },
+   {
+    "vid": "4LErwod_oDg",
+    "title": "Mejora tu VISIÓN de juego + Mayor VELOCIDAD de juego y mejores DECISIONES - Protips para futbolistas",
+    "author": "NicFut",
+    "sec": 369,
+    "lang": "es"
+   }
+  ],
+  "desmarque_carrera": [
+   {
+    "vid": "xz3Kp8Nw7V8",
+    "title": "Desmarque de ruptura a espaldas 2",
+    "author": "Javier Moncayo Carcavilla",
+    "sec": 25,
+    "lang": "es"
+   }
+  ],
+  "pressing_carrera_curva": [
+   {
+    "vid": "6EB7712f4TI",
+    "title": "CERRAR LÍNEAS DE PASE",
+    "author": "TOPLIDERCOACH",
+    "sec": 48,
+    "lang": "es"
+   }
+  ],
+  "tijera_amague": [
+   {
+    "vid": "NGksO-Egv_c",
+    "title": "⭐ SECRETOS para REGATEAR COMO PRO ⚽ TIPS CLAVE + EJERCICIOS para MEJORAR TU REGATE en el FÚTBOL",
+    "author": "ANDRETI LEAL",
+    "sec": 257,
+    "lang": "es"
+   }
+  ],
+  "rabona": [
+   {
+    "vid": "j6qCvUC2NC8",
+    "title": "CÓMO HACER UNA RABONA · TUTORIAL",
+    "author": "Fútbol Emotion",
+    "sec": 270,
+    "lang": "es"
+   },
+   {
+    "vid": "JCtKbbHioIw",
+    "title": "COMO HACER LA RABONA 🔥 #futbol #soccer #tutorial",
+    "author": "P17  Trainer",
+    "sec": 28,
+    "lang": "es"
+   }
+  ],
+  "conduccion_pie_debil": [
+   {
+    "vid": "SwwxyjNOB2M",
+    "title": "DOMINA TU PIERNA MALA🦵📈 (SOLO USANDO UNA PARED)",
+    "author": "ANDRETI LEAL",
+    "sec": 228,
+    "lang": "es"
+   }
+  ],
+  "control_dos_toques": [
+   {
+    "vid": "QpLZ2VbBN0o",
+    "title": "▶️ 7 EJERCICIOS de PASES y CONTROLES ORIENTADOS para futsal base | Futbol sala benjamín, alevín...",
+    "author": "Futsal Training",
+    "sec": 358,
+    "lang": "es"
+   }
+  ],
+  "giro_cruyff_pared": [
+   {
+    "vid": "LRSUw7mgqAY",
+    "title": "HOW TO DO THE CRUYFF TURN | Learn this simple but deadly football skill",
+    "author": "Unisport",
+    "sec": 246,
+    "lang": "en"
+   }
+  ],
+  "hablar_comunicar": [
+   {
+    "vid": "q12UNSZsNyY",
+    "title": "La importancia de la comunicación en el fútbol 🔥🔥🍫",
+    "author": "Full Training",
+    "sec": 113,
+    "lang": "es"
+   }
+  ],
+  "sprint_salida": [
+   {
+    "vid": "Wc_tEyHWtRA",
+    "title": "LA SALIDA DE VELOCIDAD (sin tacos) | TÉCNICA y consejos para opositores (Crouch start)",
+    "author": "Raúl Ortega (TKI)",
+    "sec": 199,
+    "lang": "es"
+   },
+   {
+    "vid": "E-Ov9RRW4zE",
+    "title": "Circuito de Fuerza Explosiva y Velocidad",
+    "author": "Rubens Valenzuela",
+    "sec": 73,
+    "lang": "es"
+   }
+  ],
+  "trote": [
+   {
+    "vid": "-4zalB-7Jg8",
+    "title": "Como calentar antes de un partido - Ejercicios de Entrenamiento de Fútbol",
+    "author": "Habemus Fútbol",
+    "sec": 309,
+    "lang": "es"
+   }
+  ],
+  "skipping": [
+   {
+    "vid": "pBhcWdCu9xQ",
+    "title": "¿CÓMO HACER SKIPPING? | ABC DE CARRERA",
+    "author": "Raúl Ortega (TKI)",
+    "sec": 131,
+    "lang": "es"
+   }
+  ],
+  "talones_gluteo": [
+   {
+    "vid": "av_jtoC6kLQ",
+    "title": "talones al glúteo 720p",
+    "author": "eurotriatlon",
+    "sec": 87,
+    "lang": "es"
+   }
+  ],
+  "zancada_caminando": [
+   {
+    "vid": "OOoMo14FPmM",
+    "title": "Técnica correcta de las ZANCADAS 🙌🏻 No cometas este error ❌",
+    "author": "Alejandra Murcia",
+    "sec": 26,
+    "lang": "es"
+   }
+  ],
+  "sentadilla": [
+   {
+    "vid": "BjixzWEw4EY",
+    "title": "¿Cómo hacer sentadillas correctamente? Sentadillas bien y mal hechas",
+    "author": "FisioOnline",
+    "sec": 296,
+    "lang": "es"
+   },
+   {
+    "vid": "RoyfbpR5nmA",
+    "title": "Como realizar la sentadilla correctamente en menos de 5 minutos",
+    "author": "Fitness by Vivi",
+    "sec": 277,
+    "lang": "es"
+   }
+  ],
+  "sentadilla_salto": [
+   {
+    "vid": "IiHH0EWo8-k",
+    "title": "Sentadillas Con Salto",
+    "author": "Strong Runner",
+    "sec": 22,
+    "lang": "es"
+   }
+  ],
+  "salto_vertical": [
+   {
+    "vid": "G-hWEAO2xlc",
+    "title": "Salto Vertical - Pruebas Físicas Oposiciones",
+    "author": "MasterD",
+    "sec": 20,
+    "lang": "es"
+   },
+   {
+    "vid": "Y29CF2cmfI4",
+    "title": "Como fazer o Salto Vertical",
+    "author": "DiogoGuerreiroTV",
+    "sec": 20,
+    "lang": "es"
+   }
+  ],
+  "salto_largo": [
+   {
+    "vid": "cY2c9pr2NAk",
+    "title": "SALTO A PIES JUNTOS 280 CM-TUTORIAL TÉCNICA",
+    "author": "AFJ777 Sport Videos",
+    "sec": 79,
+    "lang": "es"
+   }
+  ],
+  "bounding": [
+   {
+    "vid": "uIBKKT9yrkQ",
+    "title": "9 ejercicios de PLIOMETRÍA para mejorar en carrera | Básico, intermedio y avanzado",
+    "author": "Susafly",
+    "sec": 473,
+    "lang": "es"
+   }
+  ],
+  "patinador_lateral": [
+   {
+    "vid": "9_jLW6VkU8A",
+    "title": "Speed Skaters Exercise (Skater Hops): Proper Form",
+    "author": "BuiltLean®",
+    "sec": 69,
+    "lang": "en"
+   }
+  ],
+  "pogo": [
+   {
+    "vid": "Lexne5f-h4c",
+    "title": "Pogo Jumps: Pliometría Extensiva Reactiva para Potencia y Velocidad en Tobillos",
+    "author": "Hernán Diaz",
+    "sec": 20,
+    "lang": "es"
+   }
+  ],
+  "lazo_basico": [
+   {
+    "vid": "1J1v6wdIVqY",
+    "title": "TUTORIAL - SALTAR LA CUERDA (RINCIPIANTE A EXPERTO)",
+    "author": "Tony Jeffries Español",
+    "sec": 408,
+    "lang": "es"
+   }
+  ],
+  "lazo_doble": [
+   {
+    "vid": "p0Y6IknabT8",
+    "title": "EL SECRETO para DOMINAR los Saltos Dobles (Double Unders) 🏋️‍♂️",
+    "author": "Jump and Roll",
+    "sec": 380,
+    "lang": "es"
+   }
+  ],
+  "shuttle_cambio_direccion": [
+   {
+    "vid": "QbLUziOJMgQ",
+    "title": "CAMBIO DE DIRECCION Drills FUTBOL AMERICANO , AGILIDAD #FOOTWORK mejora tu VELOCIDAD y EXPLOSIVIDAD",
+    "author": "ArmyLatinoPro",
+    "sec": 437,
+    "lang": "es"
+   }
+  ],
+  "plancha": [
+   {
+    "vid": "d0atctiI7Vw",
+    "title": "Cómo hacer la 𝗣𝗟𝗔𝗡𝗖𝗛𝗔 𝗣𝗘𝗥𝗙𝗘𝗖𝗧𝗔 por PRIMERA VEZ",
+    "author": "DeportesUncomo",
+    "sec": 177,
+    "lang": "es"
+   },
+   {
+    "vid": "hAqEhJb9oDs",
+    "title": "Plancha abdominal técnica correcta.",
+    "author": "Coach Bruno Reyes",
+    "sec": 27,
+    "lang": "es"
+   }
+  ],
+  "plancha_lateral": [
+   {
+    "vid": "45t3tTcRcKE",
+    "title": "PLANCHA LATERAL ISOMÉTRICA para ABDOMINALES | CÓMO SE HACE",
+    "author": "APTA Vital Sport",
+    "sec": 34,
+    "lang": "es"
+   }
+  ],
+  "flexion": [
+   {
+    "vid": "b2UagYWNErY",
+    "title": "Cómo Hacer Flexiones (¡DEJA de Cometer Estos 5 Errores!)",
+    "author": "Blue Man",
+    "sec": 136,
+    "lang": "es"
+   }
+  ],
+  "puente_gluteo": [
+   {
+    "vid": "NUFvi-gPojg",
+    "title": "Puente de Glúteos",
+    "author": "Fisioterapia Osfivel",
+    "sec": 47,
+    "lang": "es"
+   }
+  ],
+  "dead_bug": [
+   {
+    "vid": "6VQZ2JokRtc",
+    "title": "🎥 Roots #videotips - Dead bug - función real del abdomen ✅",
+    "author": "Roots Health Center",
+    "sec": 45,
+    "lang": "es"
+   }
+  ],
+  "bird_dog": [
+   {
+    "vid": "QABW99qPiNM",
+    "title": "Bird Dog Exercise | Improve Your Core and Balance",
+    "author": "Muscle & Motion",
+    "sec": 79,
+    "lang": "en"
+   }
+  ],
+  "nordic": [
+   {
+    "vid": "j1kAFXsQucw",
+    "title": "¿Curl nórdico efectivo para prevenir lesiones de isquiotibiales en sprint?",
+    "author": "Antonio Isla Tu Entrenador",
+    "sec": 154,
+    "lang": "es"
+   }
+  ],
+  "elevacion_talones": [
+   {
+    "vid": "6tqRg_tsi3o",
+    "title": "Elevacion de talones - Ejercicios para  Pantorrillas Gemelos / Tobillo",
+    "author": "P4P WORKOUTS ",
+    "sec": 20,
+    "lang": "es"
+   }
+  ],
+  "sentadilla_bulgara": [
+   {
+    "vid": "Xfa3Ql_NwmE",
+    "title": "Para de J*&ER La Sentadilla Búlgara ¡FORMA CORRECTA!",
+    "author": "ATHLEAN-X Español",
+    "sec": 288,
+    "lang": "es"
+   }
+  ],
+  "burpee_suave": [
+   {
+    "vid": "ojiK-zPu09I",
+    "title": "(Cámara lenta) Cómo hacer un burpee correctamente  - Besttraining",
+    "author": "Bestcycling",
+    "sec": 52,
+    "lang": "es"
+   }
+  ],
+  "escalera_pies": [
+   {
+    "vid": "6Rku0OK6Zpk",
+    "title": "13 ejercicios de coordinación en escalera",
+    "author": "Gabriela Gamarra Fit Life",
+    "sec": 106,
+    "lang": "es"
+   },
+   {
+    "vid": "O8VL43I9Zy8",
+    "title": "16 EJERCICIOS EN ESCALERA DE AGILIDAD.",
+    "author": "PORTEROS LOBO",
+    "sec": 191,
+    "lang": "es"
+   }
+  ],
+  "aterrizaje_controlado": [
+   {
+    "vid": "izTUhKYulSQ",
+    "title": "Cómo caer en el Salto y no dejar las rodillas en el intento| Capítulo 4: Mecánica de Salto +BONO PDF",
+    "author": "Cayu Vegas Performance",
+    "sec": 448,
+    "lang": "es"
+   }
+  ],
+  "copenhague": [
+   {
+    "vid": "9AWrSO_F0aE",
+    "title": "ADUCTORES - PLANCHA COPENHAGUE DINÁMICA",
+    "author": "Entrena con Paula",
+    "sec": 48,
+    "lang": "es"
+   }
+  ],
+  "puente_isometrico": [
+   {
+    "vid": "B8p9B_ZUpOU",
+    "title": "Puente de glúteos - Isométrico mantenido (Glute Bridge Iso Hold)",
+    "author": "Argos Performance",
+    "sec": 22,
+    "lang": "es"
+   }
+  ],
+  "jumping_jacks": [
+   {
+    "vid": "Omk6XKk-BZg",
+    "title": "(Cámara lenta) Cómo hacer jumping jacks correctamente - Besttraining",
+    "author": "Bestcycling",
+    "sec": 35,
+    "lang": "es"
+   }
+  ],
+  "mountain_climbers": [
+   {
+    "vid": "FPLXxBxYcmE",
+    "title": "Como hacer Mountain Climbers",
+    "author": "Zonapablo",
+    "sec": 52,
+    "lang": "es"
+   }
+  ],
+  "respiracion_sentado": [
+   {
+    "vid": "0VCwZPC6ixQ",
+    "title": "Cómo reducir estrés y ansiedad con la Técnica de Respiración Cuadrada",
+    "author": "Achs",
+    "sec": 48,
+    "lang": "es"
+   },
+   {
+    "vid": "EGO5m_DBzF8",
+    "title": "RESPIRACIÓN para REDUCIR la ANSIEDAD 🌱 Técnica 478  @GabrielaLitschi",
+    "author": "Gabriela Litschi",
+    "sec": 427,
+    "lang": "es"
+   }
+  ],
+  "visualizacion_sentado": [
+   {
+    "vid": "iydl7nbF4wM",
+    "title": "Mental Training: Visualización - Fernando Alonso F1",
+    "author": "Coach Memo Cardenas",
+    "sec": 307,
+    "lang": "es"
+   }
+  ],
+  "escribir_diario": [
+   {
+    "vid": "DQlp0DvPBwU",
+    "title": "¡Superfórmula! para redactar OBJETIVOS / Objetivos generales / objetivos específicos",
+    "author": "LA PROFE MÓNICA",
+    "sec": 445,
+    "lang": "es"
+   }
+  ],
+  "estiramiento_cuadriceps": [
+   {
+    "vid": "imnEsfrd8tM",
+    "title": "¿Cómo hacer un Estiramiento de Cuádriceps? Truco para reducir el dolor de rodilla y de cadera!!",
+    "author": "Fisio andTherapies",
+    "sec": 97,
+    "lang": "es"
+   }
+  ],
+  "estiramiento_isquios": [
+   {
+    "vid": "t19U1wN2mHE",
+    "title": "Estiramientos isquiotibiales, como hacerlo correctamente",
+    "author": "Marcos Sacristán | Fisioterapia a tu alcance",
+    "sec": 416,
+    "lang": "es"
+   }
+  ],
+  "movilidad_cadera_90_90": [
+   {
+    "vid": "SzEJ5ubXTQc",
+    "title": "🔝🔝 ROTACIÓN de CADERA sentado, 90/90 | SPORT LIFE",
+    "author": "Sport Life España",
+    "sec": 52,
+    "lang": "es"
+   }
+  ],
+  "caminata": [
+   {
+    "vid": "JbY_CK5DC7k",
+    "title": "Cómo aliviar el dolor muscular y recuperarte RÁPIDO (4 tips basados en la ciencia)",
+    "author": "Jeremy Ethier en Español",
+    "sec": 413,
+    "lang": "es"
+   }
+  ],
+  "ver_video": [
+   {
+    "vid": "9iS13c6Hdk4",
+    "title": "Aprende a analizar el fútbol como un PROFESIONAL - Nivel 1",
+    "author": "Desarrollo Élite",
+    "sec": 308,
+    "lang": "es"
+   }
+  ],
+  "gato_camello": [
+   {
+    "vid": "J99uL4J5khE",
+    "title": "Dolor lumbar: Ejercicio del gato camello",
+    "author": "SEReumatologia",
+    "sec": 82,
+    "lang": "es"
+   }
+  ],
+  "rotacion_toracica": [
+   {
+    "vid": "IUoI2t2INl8",
+    "title": "Rotación torácica",
+    "author": "Northwest Paterna",
+    "sec": 45,
+    "lang": "es"
+   }
+  ],
+  "circulos_cadera": [
+   {
+    "vid": "vK5p7UP9E2M",
+    "title": "Círculos de cadera",
+    "author": "Northwest Paterna",
+    "sec": 79,
+    "lang": "es"
+   }
+  ],
+  "equilibrio_unipodal": [
+   {
+    "vid": "2w7PR6DuaP4",
+    "title": "EJERCICIOS DE PROPIOCEPCIÓN SIN MATERIAL",
+    "author": "Lobas Maternity. Entrenamiento Embarazo y Posparto",
+    "sec": 104,
+    "lang": "es"
+   }
+  ],
+  "paso_lateral_banda": [
+   {
+    "vid": "HgUZkJs1qeM",
+    "title": "Pasos laterales con BANDA elástica 🔥 | Activa el glúteo medio",
+    "author": "Vitar Club",
+    "sec": 68,
+    "lang": "es"
+   }
+  ],
+  "skater_hop_lento": [
+   {
+    "vid": "P9IAAME-1zw",
+    "title": "How To Do Skater Hops",
+    "author": "The Runner's Flat",
+    "sec": 66,
+    "lang": "en"
+   }
+  ],
+  "carrera_progresiva": [
+   {
+    "vid": "BKjI0TgwBQ4",
+    "title": "Entrenamiento de ACELERACIÓN para Deportistas de ÉLITE | Entrena como un PROFESIONAL",
+    "author": "Overtime Athletes Español",
+    "sec": 288,
+    "lang": "es"
+   }
+  ],
+  "tuck_jump_suave": [
+   {
+    "vid": "1XYeIUTmBc8",
+    "title": "Tuck Jump | Olympic Weightlifting Exercise Library",
+    "author": "Catalyst Athletics",
+    "sec": 62,
+    "lang": "en"
+   }
+  ],
+  "saltos_cajon_bajo": [
+   {
+    "vid": "Y7oZdwP-mcY",
+    "title": "SALTOS AL CAJON - ¿CÓMO HACERLO CORRECTAMENTE?",
+    "author": "Facu neyra ",
+    "sec": 104,
+    "lang": "es"
+   }
+  ],
+  "balanceo_piernas": [
+   {
+    "vid": "xY8GZWV5fXo",
+    "title": "CALENTAMIENTO para tu día de pierna (Ejercicios de Movibilidad)",
+    "author": "Fitbypily",
+    "sec": 298,
+    "lang": "es"
+   }
+  ],
+  "sentadilla_pared": [
+   {
+    "vid": "xLpqXW2We-A",
+    "title": "Paso a paso para hacer sentadillas, paso 1, sentadilla isométrica en pared, la silla invisible",
+    "author": "Supera tu dolor de espalda - HERNIA DISCAL",
+    "sec": 55,
+    "lang": "es"
+   }
+  ]
+ },
+ "feed": [
+  {
+   "id": "v_qpjgi27kihs",
+   "vid": "QpJGi27KIhs",
+   "title": "\"SOY EL MEJOR\" La MENTALIDAD de CRISTIANO RONALDO | Discurso Motivacional",
+   "author": "Warrior - Motivación",
+   "sec": 1273,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "confianza",
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "CR7 explica su disciplina y mentalidad de trabajo."
+  },
+  {
+   "id": "v_c4zgyd8epvg",
+   "vid": "C4Zgyd8ePvg",
+   "title": "LA MENTALIDAD DE CRISTIANO RONALDO || 🐐🇵🇹",
+   "author": "CR7Mentality",
+   "sec": 385,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "confianza",
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "CR7 explica su disciplina y mentalidad de trabajo."
+  },
+  {
+   "id": "v_mhrj9jsyigi",
+   "vid": "mhrJ9JsYigI",
+   "title": "“LA JUVENTUD NO TIENE HAMBRE” - La MENTALIDAD de CRISTIANO RONALDO | Discurso Motivacional",
+   "author": "Warrior - Motivación",
+   "sec": 1335,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Consejos de Cristiano para quien empieza."
+  },
+  {
+   "id": "v_wsd9gzmkm5u",
+   "vid": "wSd9gzMkm5U",
+   "title": "4 HÁBITOS Que Hace CR7 Para Mejorar En El Futbol",
+   "author": "Thefutbol",
+   "sec": 278,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Consejos de Cristiano para quien empieza."
+  },
+  {
+   "id": "v_fafgywhqtn4",
+   "vid": "fAfGYWHqTN4",
+   "title": "LIONEL MESSI ABRIÓ SU CORAZÓN Y HABLÓ DE SU DIFÍCIL 2026 EN UN MANO A MANO CON ESPN",
+   "author": "ESPN Fans",
+   "sec": 1125,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "escaneo",
+    "decision"
+   ],
+   "pos": [
+    "10",
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Messi habla de leer el juego y decidir."
+  },
+  {
+   "id": "v_x6m7vaxjp28",
+   "vid": "X6m7vaXJp28",
+   "title": "EL llanto de emoción de Pablo Giralt al entrevistar a Lionel Messi",
+   "author": "Messi D10S del Fútbol",
+   "sec": 127,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "escaneo",
+    "decision"
+   ],
+   "pos": [
+    "10",
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Messi habla de leer el juego y decidir."
+  },
+  {
+   "id": "v_aukyclnbp8o",
+   "vid": "AUkYclnBp8o",
+   "title": "MESSI da 10 CONSEJOS para MEJORAR en el FÚTBOL | LOS MEJORES TRUCOS para ser COMO MESSI",
+   "author": "AlonShow10",
+   "sec": 483,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Mensaje de Messi sobre esfuerzo y disfrute."
+  },
+  {
+   "id": "v_5auq2prrndk",
+   "vid": "5AUq2pRrnDk",
+   "title": "Clases de Lionel Messi para eludir al rival",
+   "author": "Sports 3600",
+   "sec": 540,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Mensaje de Messi sobre esfuerzo y disfrute."
+  },
+  {
+   "id": "v_4pwo5rb8bbe",
+   "vid": "4PWO5Rb8BBE",
+   "title": "Aprende a Jugar Como Luka Modrić: Visión, Técnica y Decisión.",
+   "author": "FutHistoriasES",
+   "sec": 824,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "escaneo",
+    "pase",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Cómo Modrić se orienta y reparte el juego."
+  },
+  {
+   "id": "v_qp3tvhwi1ya",
+   "vid": "qP3TVhwI1YA",
+   "title": "¿Por qué LUKA MODRIC es tan BUENO? | ANÁLISIS TÁCTICO",
+   "author": "Raúl Martínez",
+   "sec": 470,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "escaneo",
+    "pase",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Cómo Modrić se orienta y reparte el juego."
+  },
+  {
+   "id": "v_csyizj3i4o0",
+   "vid": "csYiZJ3I4o0",
+   "title": "DE BRUYNE: \"EL CITY VA MÁS ALLÁ DEL FUTBOL\" | MAN. CITY VS NAPOLI | CHAMPIONS LEAGUE | ENTREVISTA",
+   "author": "TNT Sports México",
+   "sec": 202,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "decision",
+    "pase"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "De Bruyne explica su lectura y pase."
+  },
+  {
+   "id": "v_wwve1ksj2py",
+   "vid": "WWvE1kSj2PY",
+   "title": "¡DOMINA EL MEDIO CAMPO! El Método Kevin De Bruyne Paso a Paso.",
+   "author": "FutHistoriasES",
+   "sec": 1311,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "decision",
+    "pase"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "De Bruyne explica su lectura y pase."
+  },
+  {
+   "id": "v_y8jjrfwxp9m",
+   "vid": "y8jjrFwxP9M",
+   "title": "El TRUCO de De Bruyne para dar pases IMPOSIBLES.",
+   "author": "FutHistoriasES",
+   "sec": 513,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "pase",
+    "decision",
+    "posicion"
+   ],
+   "pos": [
+    "10",
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Cómo crea juego un mediapunta moderno."
+  },
+  {
+   "id": "v_ijxassmjsuu",
+   "vid": "IJXasSmjSuU",
+   "title": "Player Analysis | Learn To Play Like Kevin De Bruyne",
+   "author": "The Intelligent Footballer",
+   "sec": 319,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "pase",
+    "decision",
+    "posicion"
+   ],
+   "pos": [
+    "10",
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Cómo crea juego un mediapunta moderno."
+  },
+  {
+   "id": "v_ss315j2rzxm",
+   "vid": "sS315j2rZxM",
+   "title": "RACISMO | El momento en el que Vinicius rompe a llorar en plena rueda de prensa | EL PAÍS",
+   "author": "EL PAÍS",
+   "sec": 58,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Vinícius y cómo afronta la presión y las críticas."
+  },
+  {
+   "id": "v_ysqtecphrb4",
+   "vid": "ysQTecphrB4",
+   "title": "Vini Jr: 10 objetos sin los que no puede vivir | 10 Esenciales | GQ España",
+   "author": "GQSpain",
+   "sec": 590,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Vinícius y cómo afronta la presión y las críticas."
+  },
+  {
+   "id": "v_51pi3qbikbq",
+   "vid": "51pi3qBIkbQ",
+   "title": "Así ROMPE a Todos Vinícius Jr. | El Secreto Que Nadie Te Explicó.",
+   "author": "FutHistoriasES",
+   "sec": 972,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "regate",
+    "1v1"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Cómo desborda un extremo de élite."
+  },
+  {
+   "id": "v_97ludspsoq",
+   "vid": "_97ludsPsOQ",
+   "title": "LOS REGATES MÁS TOP de VINICIUS Jr 🇧🇷 BURLA a tú RIVAL en el FUTBOL ⚽️🔝",
+   "author": "Tiitanes Futbol - Tips - Regates - Jugadas",
+   "sec": 593,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "regate",
+    "1v1"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Cómo desborda un extremo de élite."
+  },
+  {
+   "id": "v_j77fhvi2aso",
+   "vid": "J77fHvI2Aso",
+   "title": "ENTREVISTA JAMES RODRÍGUEZ | Orgullo e historia Nacional",
+   "author": "Atlético Nacional TV",
+   "sec": 235,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "pase",
+    "confianza"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "low",
+   "why": "James habla de su carrera como enganche."
+  },
+  {
+   "id": "v_vhpbqq54tku",
+   "vid": "vHPBQq54TkU",
+   "title": "Broma de James Rodriguez con la periodista Andrea Guerrero",
+   "author": "Penaleros News",
+   "sec": 46,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "pase",
+    "confianza"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "low",
+   "why": "James habla de su carrera como enganche."
+  },
+  {
+   "id": "v_b3zaa33djw4",
+   "vid": "B3ZaA33djW4",
+   "title": "TODAS LAS 6 ASISTENCIAS DE JAMES RODRÍGUEZ | CONMEBOL COPA AMÉRICA USA 2024™",
+   "author": "Copa América",
+   "sec": 141,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "pase",
+    "precision"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Pases y control de James para inspirarte."
+  },
+  {
+   "id": "v_nzs6a64zph4",
+   "vid": "nZS6a64zPH4",
+   "title": "7 GOLAZOS IMPRESIONANTES de JAMES RODRIGUEZ con la selección colombiana",
+   "author": "MRC24",
+   "sec": 262,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "pase",
+    "precision"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Pases y control de James para inspirarte."
+  },
+  {
+   "id": "v_ksr5t2hptu",
+   "vid": "Ksr5t2_hPTU",
+   "title": "Andrés Iniesta: Máxima Eficiencia, Mínimo Esfuerzo - Técnica y Táctica para Fútbol",
+   "author": "Dojo de Fulbo",
+   "sec": 938,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "escaneo",
+    "control"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Iniesta sobre control y visión del juego."
+  },
+  {
+   "id": "v_us0ksrii9pi",
+   "vid": "uS0KsRIi9pI",
+   "title": "Entrevista con Andrés Iniesta para explicar sus jugadas en el campo",
+   "author": "RTVE Play",
+   "sec": 362,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "escaneo",
+    "control"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Iniesta sobre control y visión del juego."
+  },
+  {
+   "id": "v_9p1v9hhnlm",
+   "vid": "-9p1v9HhnLM",
+   "title": "Guardiola da una lección sobre como recibir un pase",
+   "author": "Alexander Vidal Avalos",
+   "sec": 68,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "escaneo",
+    "decision"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Xavi y la importancia de mirar antes de recibir."
+  },
+  {
+   "id": "v_osqucrtbhgc",
+   "vid": "OSqucRTbhgc",
+   "title": "Las \"4 Ps\" de Xavi: \"La percepción es clave para un futbolísta\" #shorts",
+   "author": "Maestros del Deporte",
+   "sec": 77,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "escaneo",
+    "decision"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Xavi y la importancia de mirar antes de recibir."
+  },
+  {
+   "id": "v_c5tuajgbsbc",
+   "vid": "c5TuAjgbSBc",
+   "title": "Así fue la CHARLA de ZIDANE a sus jugadores en el DESCANSO de la FINAL DE CARDIFF",
+   "author": "Deportes Atresmedia",
+   "sec": 144,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "control",
+    "confianza"
+   ],
+   "pos": [
+    "10",
+    "MC"
+   ],
+   "mood": "low",
+   "why": "Zidane sobre calma y elegancia."
+  },
+  {
+   "id": "v_vfrwtgbl6a",
+   "vid": "vfRWTgBL6_A",
+   "title": "La CHARLA de Zidane a sus jugadores en Turín... ¡AL DESCUBIERTO!",
+   "author": "Deportes Atresmedia",
+   "sec": 179,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "control",
+    "confianza"
+   ],
+   "pos": [
+    "10",
+    "MC"
+   ],
+   "mood": "low",
+   "why": "Zidane sobre calma y elegancia."
+  },
+  {
+   "id": "v_umnmqgxjcki",
+   "vid": "UmNmqGxJCkI",
+   "title": "Entrevista Ronaldinho 1 (revista Simplemente Fútbol Noviembre 2014)",
+   "author": "Simplemente Fútbol",
+   "sec": 476,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "confianza",
+    "regate"
+   ],
+   "pos": [
+    "10",
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Disfrutar el fútbol es clave para rendir."
+  },
+  {
+   "id": "v_h1tjz5bsbi",
+   "vid": "h1Tjz5bsb-I",
+   "title": "RONALDINHO GAUCHO \"EL MEJOR DEL MUNDO ES LEO MESSI\"",
+   "author": "Music & Movies",
+   "sec": 123,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "confianza",
+    "regate"
+   ],
+   "pos": [
+    "10",
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Disfrutar el fútbol es clave para rendir."
+  },
+  {
+   "id": "v_acppxuj2pwk",
+   "vid": "aCpPXuj2PWk",
+   "title": "NEYMAR JR REGRESA A LA CASA DONDE VIVIÓ SU INFANCIA Y ROMPE EN LLANTO",
+   "author": "Asombra2",
+   "sec": 103,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "regate",
+    "confianza"
+   ],
+   "pos": [
+    "EX",
+    "10"
+   ],
+   "mood": "low",
+   "why": "Neymar y el origen de su creatividad."
+  },
+  {
+   "id": "v_pc1fkesqvo",
+   "vid": "pc1FkeSQ-vo",
+   "title": "Neymar: \"Messi y Suárez son dos genios\"",
+   "author": "LALIGA EA SPORTS",
+   "sec": 81,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "regate",
+    "confianza"
+   ],
+   "pos": [
+    "EX",
+    "10"
+   ],
+   "mood": "low",
+   "why": "Neymar y el origen de su creatividad."
+  },
+  {
+   "id": "v_7nqg2mpcl8",
+   "vid": "7NqG2M-pCl8",
+   "title": "Entrené como Futbolista Profesional Durante 7 Dias",
+   "author": "Rulas 47",
+   "sec": 1251,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "rutina",
+    "remate"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "any",
+   "why": "La rutina de un delantero goleador."
+  },
+  {
+   "id": "v_uqw2xhrh38",
+   "vid": "uQW2xHRh-38",
+   "title": "ERLING HAALAND: La rutina ANCESTRAL que lo hizo IMPARABLE",
+   "author": "Tribuna Azteca",
+   "sec": 241,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "rutina",
+    "remate"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "any",
+   "why": "La rutina de un delantero goleador."
+  },
+  {
+   "id": "v_v2g7nwwyua8",
+   "vid": "v2G7nwWyuA8",
+   "title": "😳🏆 EXCLUSIVA | “Estoy tranquilo, porque tengo la experiencia” Kylian Mbappé | Total Sports",
+   "author": "Fox Deportes",
+   "sec": 168,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "velocidad",
+    "confianza"
+   ],
+   "pos": [
+    "DC",
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Mbappé habla de mentalidad y velocidad."
+  },
+  {
+   "id": "v_lm5yhga1kh8",
+   "vid": "lM5yHGa1kH8",
+   "title": "Si Tu Sueño Es Ser Futbolista Mira Este Vídeo | Kylian Mbappé | Motivación | 2018 ᴴᴰ",
+   "author": "ᴄʀɪꜱꜱɢᴀʟᴀ",
+   "sec": 194,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "velocidad",
+    "confianza"
+   ],
+   "pos": [
+    "DC",
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Mbappé habla de mentalidad y velocidad."
+  },
+  {
+   "id": "v_uvfza7brzoi",
+   "vid": "uVFzA7bRZOI",
+   "title": "Entrevista a Lamine Yamal: \"Voy a ganar el Mundial este año\" | El Partidazo de COPE",
+   "author": "El Partidazo de COPE",
+   "sec": 1133,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "confianza",
+    "regate"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Un jugador joven que triunfa a tu edad."
+  },
+  {
+   "id": "v_vqwn3v0lbq",
+   "vid": "vqWn3v0-LBQ",
+   "title": "Le Ballon d’Or, la Coupe du monde 2026, la rivalité contre la France… L'interview de Lamine Yamal",
+   "author": "L'ÉQUIPE",
+   "sec": 1128,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "confianza",
+    "regate"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Un jugador joven que triunfa a tu edad."
+  },
+  {
+   "id": "v_xoj9sr2bby0",
+   "vid": "xOj9Sr2BBy0",
+   "title": "Así Juega PEDRI: Su Estilo, su Visión y Cómo IMITARLO.",
+   "author": "FutHistoriasES",
+   "sec": 553,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "escaneo",
+    "control"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Pedri y su forma de mirar y jugar de primeras."
+  },
+  {
+   "id": "v_ckqck5uhle",
+   "vid": "_CKqcK5uhLE",
+   "title": "PEDRI: El ARTE de ser CENTROCAMPISTA 🪄",
+   "author": "LALIGA EA SPORTS",
+   "sec": 1291,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "escaneo",
+    "control"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Pedri y su forma de mirar y jugar de primeras."
+  },
+  {
+   "id": "v_3unss0fway",
+   "vid": "3unss_0fWaY",
+   "title": "BELLINGHAM interview in SPANISH! | Return to REAL MADRID",
+   "author": "Real Madrid",
+   "sec": 111,
+   "lang": "en",
+   "type": "entrevista",
+   "tags": [
+    "confianza",
+    "decision"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "low",
+   "why": "Bellingham sobre ambición y trabajo."
+  },
+  {
+   "id": "v_crqc4xvjsvi",
+   "vid": "CrqC4xvjsvI",
+   "title": "PRIMERA ENTREVISTA EN ESPAÑOL DE JUDE BELLINGHAM! #bellingham #hablandoespañol",
+   "author": "Delmer ",
+   "sec": 72,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "confianza",
+    "decision"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "low",
+   "why": "Bellingham sobre ambición y trabajo."
+  },
+  {
+   "id": "v_o0saks3w7g0",
+   "vid": "O0sAks3W7g0",
+   "title": "Cómo METER MÁS GOLES de DELANTERO ⚡ Análisis Lewandowski 🔥 Movimientos LETALES para DELANTEROS | L4F",
+   "author": "THE L4F PRO FOOTBALL ACADEMY",
+   "sec": 508,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "remate",
+    "posicion"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "any",
+   "why": "Lewandowski sobre el remate y la posición."
+  },
+  {
+   "id": "v_iwpqivgcngy",
+   "vid": "IWpqiVGCnGY",
+   "title": "La Guía para Ser un DELANTERO Letal: Así Juega Lewandowski.",
+   "author": "FutHistoriasES",
+   "sec": 890,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "remate",
+    "posicion"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "any",
+   "why": "Lewandowski sobre el remate y la posición."
+  },
+  {
+   "id": "v_9212nxrqb4",
+   "vid": "9212nxRqB-4",
+   "title": "Casemiro: \"CRISTIANO y MESSI cambiaron el fútbol\"",
+   "author": "NicoSarante",
+   "sec": 296,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "resiliencia",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Casemiro sobre el rol del volante."
+  },
+  {
+   "id": "v_ewwfuqiod7s",
+   "vid": "ewwfuQiod7s",
+   "title": "CASEMIRO se rinde a LEO MESSI: “Siempre soñé con jugar con él”",
+   "author": "Diario AS",
+   "sec": 53,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "resiliencia",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Casemiro sobre el rol del volante."
+  },
+  {
+   "id": "v_epxgrdahqm",
+   "vid": "E_PXgrDAHqM",
+   "title": "Rodri desvela quién es, para él, el mejor futbolista de la historia - El Hormiguero",
+   "author": "Antena 3",
+   "sec": 127,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "posicion",
+    "decision"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Rodri y la inteligencia posicional."
+  },
+  {
+   "id": "v_n12aup3oe3i",
+   "vid": "N12aUP3OE3I",
+   "title": "RODRI y su respuesta que ALIMENTA los RUMORES con el REAL MADRID",
+   "author": "Diario AS",
+   "sec": 33,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "posicion",
+    "decision"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Rodri y la inteligencia posicional."
+  },
+  {
+   "id": "v_bvwn5x3duug",
+   "vid": "bvWN5x3DuUg",
+   "title": "Superando Barreras: La Inspiradora Historia de Luis Díaz 💪✨",
+   "author": "JosephDC Futbol",
+   "sec": 955,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "De La Guajira al mundo."
+  },
+  {
+   "id": "v_e4xmafht0zk",
+   "vid": "e4XMAFHT0Zk",
+   "title": "Luis Díaz: de Barrancas a Múnich",
+   "author": "DW Español",
+   "sec": 385,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "De La Guajira al mundo."
+  },
+  {
+   "id": "v_jog2fnej2dm",
+   "vid": "joG2FNEj2dM",
+   "title": "Falcao: \"Han sido los mejores años de mi carrera\"",
+   "author": "Atlético de Madrid",
+   "sec": 311,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "resiliencia",
+    "remate"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "low",
+   "why": "Falcao sobre perseverar tras las lesiones."
+  },
+  {
+   "id": "v_ty8z2ck98v4",
+   "vid": "TY8z2ck98v4",
+   "title": "Entrevista Radamel Falcao Garcia 09/05/2012",
+   "author": "CristianMusic",
+   "sec": 145,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "resiliencia",
+    "remate"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "low",
+   "why": "Falcao sobre perseverar tras las lesiones."
+  },
+  {
+   "id": "v_tdufxsmezf4",
+   "vid": "TDUFXsMEZf4",
+   "title": " “Juan Cuadrado lo cuenta todo. La entrevista que nadie esperaba”.",
+   "author": "LA MÁQUINA 287",
+   "sec": 788,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "velocidad"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Historia de un extremo trabajador."
+  },
+  {
+   "id": "v_os4adi4dulu",
+   "vid": "Os4ADi4duLU",
+   "title": "El Ronaldinho COLOMBIANO que dormía en las Calles de Argentina | CUADRADO 🇨🇴 HISTORIA",
+   "author": "EmmaHavokOscuro",
+   "sec": 854,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "velocidad"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Historia de un extremo trabajador."
+  },
+  {
+   "id": "v_a0ozn5nibdm",
+   "vid": "A0OZN5nIBdM",
+   "title": "La Desgarradora Historia de KANTÉ | El jugador mas HUMILDE del FÚTBOL",
+   "author": "EmmaHavokOscuro",
+   "sec": 662,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Historia real de perseverancia."
+  },
+  {
+   "id": "v_1ldre2hipqy",
+   "vid": "1LDrE2HiPqY",
+   "title": "¡SOÑABA con el AMÉRICA… y lo LOGRÓ! | La Historia de SUPERACIÓN de ERICK ‘Chiquito’ SÁNCHEZ",
+   "author": "AndrewSports",
+   "sec": 774,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Historia real de perseverancia."
+  },
+  {
+   "id": "v_qseaqvjnms",
+   "vid": "Q-SEaqvjNms",
+   "title": "¡NO TE RINDAS, TÚ PUEDES! - Video Motivacional - Facing the Giants 【HD 60FPS】",
+   "author": "Best5Rip",
+   "sec": 289,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Motivación con historias reales."
+  },
+  {
+   "id": "v_wwuxbkdeui0",
+   "vid": "wWUxbKdEuI0",
+   "title": "El Mejor Video De MOTIVACION De Fútbol ❤️ | Que es el Fútbol ? Mi Viejo ⚽️❤️",
+   "author": "MotivacionFutbolera",
+   "sec": 91,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Motivación con historias reales."
+  },
+  {
+   "id": "v_5ji3x25nizq",
+   "vid": "5JI3x25nIzQ",
+   "title": "Kanté es tan humilde que le da vergüenza hasta que le canten el cumpleaños feliz I MARCA",
+   "author": "MARCA",
+   "sec": 46,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "low",
+   "why": "Humildad y trabajo de un volante campeón."
+  },
+  {
+   "id": "v_y29skh3rhvo",
+   "vid": "y29sKH3rHvo",
+   "title": "Como un NIÑO POBRE se CONVIRTIO en el MEJOR MEDIOCAMPISTA del MUNDO - NGOLO KANTE",
+   "author": "Balon Millonario",
+   "sec": 749,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "low",
+   "why": "Humildad y trabajo de un volante campeón."
+  },
+  {
+   "id": "v_0gt06kp14a",
+   "vid": "0Gt_06kp14A",
+   "title": "Cómo recuperar la confianza en fútbol tras un error | Psicología deportiva",
+   "author": "THE L4F PRO FOOTBALL ACADEMY",
+   "sec": 581,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Aprender a soltar el error y seguir."
+  },
+  {
+   "id": "v_qpcn2cgrboy",
+   "vid": "qPcn2cGRbOY",
+   "title": "Los mejores trucos de los psicólogos deportivos para mejorar el rendimiento de los deportistas",
+   "author": "Psicoactiva",
+   "sec": 881,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Aprender a soltar el error y seguir."
+  },
+  {
+   "id": "v_th7zm1iur9q",
+   "vid": "th7Zm1Iur9Q",
+   "title": "😱 Cómo VENCER la ANSIEDAD y el NERVIOSISMO antes de una competición",
+   "author": "Leonardo Mourglia",
+   "sec": 478,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "respiracion",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Herramientas para los nervios pre-partido."
+  },
+  {
+   "id": "v_yhd3lbxceru",
+   "vid": "Yhd3LBXCerU",
+   "title": "¿Qué es la Ansiedad Pre competitiva? Todo lo que Necesitas Saber para Controlarla",
+   "author": "Entrenamiento Mental",
+   "sec": 511,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "respiracion",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Herramientas para los nervios pre-partido."
+  },
+  {
+   "id": "v_ntesratlyc",
+   "vid": "NTeSRAtLY-c",
+   "title": "Pierde el MIEDO en la cancha con estos 4 pasos! || Guía para recuperar confianza como futbolista",
+   "author": "LS14",
+   "sec": 581,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Cómo construir confianza."
+  },
+  {
+   "id": "v_ytmzw1m0e7s",
+   "vid": "YTMzW1m0e7s",
+   "title": "“La confianza en el fútbol” - Jugador Consciente - N°12",
+   "author": "Futbolista Consciente",
+   "sec": 1096,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Cómo construir confianza."
+  },
+  {
+   "id": "v_7m6fmkihbbq",
+   "vid": "7m6FmKiHBbQ",
+   "title": "La RUTINA MENTAL que debes hacer antes de un partido de futbol",
+   "author": "Joaco_Fut18",
+   "sec": 331,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "rutina",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Rutina mental antes de jugar."
+  },
+  {
+   "id": "v_vy47mpo2pjy",
+   "vid": "Vy47MPO2pjY",
+   "title": "Mi Rutina Pre-Partido: Movilidad y Fuerza para Futbolistas",
+   "author": "Panchicho",
+   "sec": 470,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "rutina",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Rutina mental antes de jugar."
+  },
+  {
+   "id": "v_cyfcyndavr0",
+   "vid": "cYFcyNdaVR0",
+   "title": "Visualización para Futbolistas: Mejora tu Confianza y tu Rendimiento Mental",
+   "author": "Psicólogo Deportivo Fabián Sierra",
+   "sec": 456,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "visualizacion",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Visualiza antes de jugar."
+  },
+  {
+   "id": "v_u9a7mv4qple",
+   "vid": "U9A7Mv4QpLE",
+   "title": "¿Cómo vizualizar para jugar mejor al fútbol? Psicología deportiva con Lewandowski",
+   "author": "Teoría Táctica Fútbol",
+   "sec": 71,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "visualizacion",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Visualiza antes de jugar."
+  },
+  {
+   "id": "v_ehzmcdf7qqq",
+   "vid": "EHzMCDF7qqQ",
+   "title": "Elimina el miedo en el fútbol - Jugador Consciente - N°7",
+   "author": "Futbolista Consciente",
+   "sec": 1217,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Cómo perder el miedo a fallar."
+  },
+  {
+   "id": "v_tzwlrmbfgni",
+   "vid": "tzWlRMbfGNI",
+   "title": "🧠 ¿ESTÁS EXIGIÉNDOLE MUCHO A TU HIJO? · PSCICOLOGÍA DEPORTIVA . Bernardo Stamateas",
+   "author": "Tikibol",
+   "sec": 66,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Cómo perder el miedo a fallar."
+  },
+  {
+   "id": "v_sowg4gyqcs",
+   "vid": "sowG4gyq-cs",
+   "title": "Aprende a combatir el estrés en competencia",
+   "author": "Clínica MEDS",
+   "sec": 219,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Mantén el foco en el juego."
+  },
+  {
+   "id": "v_1yo992mbvs",
+   "vid": "1Yo992MB-Vs",
+   "title": "Cómo entrenar tu concentración para competir mejor | Psicología deportiva aplicada",
+   "author": "Más Que Vatios",
+   "sec": 474,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Mantén el foco en el juego."
+  },
+  {
+   "id": "v_uq1rvchnl3w",
+   "vid": "uQ1RvchNl3w",
+   "title": "David Llopis - Cómo mejorar la confianza de los deportistas",
+   "author": "Psicología Deportiva",
+   "sec": 436,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Charla sobre confianza en la adolescencia."
+  },
+  {
+   "id": "v_mt8qvzehiea",
+   "vid": "mT8qVzEhiEA",
+   "title": "Cuatro pilares para una buena autoestima. A Mi Yo Adolescente. T2. Ep 5: La autoestima.",
+   "author": "AprendemosJuntos",
+   "sec": 379,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Charla sobre confianza en la adolescencia."
+  },
+  {
+   "id": "v_16akmm0uoc8",
+   "vid": "16aKMM0uoc8",
+   "title": "David Llopis - Recomendaciones para padres de jóvenes deportistas",
+   "author": "Psicología Deportiva",
+   "sec": 540,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Gestionar la presión externa."
+  },
+  {
+   "id": "v_xanwrbljlm",
+   "vid": "XAnwRBLjl_M",
+   "title": "Psicología en el deporte, la presión los padres y madres sobre sus hijo/as",
+   "author": "Señal U",
+   "sec": 840,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Gestionar la presión externa."
+  },
+  {
+   "id": "v_czyhuzqu29c",
+   "vid": "czyHUzqU29c",
+   "title": "ES HORA DE DARLO TODO - Charla Motivacional (Tim Grover, Entrenador de Kobe Bryant y Michael Jordan)",
+   "author": "Motiversity en Español",
+   "sec": 516,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Motivación para entrenar a diario."
+  },
+  {
+   "id": "v_ftzm8x8jzzq",
+   "vid": "Ftzm8X8JZZQ",
+   "title": "LA MENTALIDAD DE UN GANADOR | Kobe Bryant Consejo de Campeones",
+   "author": "Motiversity en Español",
+   "sec": 684,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Motivación para entrenar a diario."
+  },
+  {
+   "id": "v_y337sld6esc",
+   "vid": "Y337Sld6ESc",
+   "title": "Como RECUPERARTE mejor después de partidos y entrenamientos DUROS - Las BASES de la RECUPERACIÓN",
+   "author": "NicFut",
+   "sec": 496,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Pasa página tras un mal partido."
+  },
+  {
+   "id": "v_cms0gaeelm",
+   "vid": "cMs0gaE-elM",
+   "title": "La GUÍA de RECUPERACIÓN y DESCANSO que todo ATLETA necesita.",
+   "author": "Facundo Mansilla",
+   "sec": 460,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Pasa página tras un mal partido."
+  },
+  {
+   "id": "v_7xvlzyohy0u",
+   "vid": "7xvlZYoHy0U",
+   "title": "AUTODIALOGO DEPORTIVO - Entrando en la zona (Joe Hart)",
+   "author": "Reto Personal",
+   "sec": 88,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Habla contigo con respeto."
+  },
+  {
+   "id": "v_dlgivqcrwn4",
+   "vid": "dlGivQCRwn4",
+   "title": "¿Cuál es la importancia de nuestro diálogo interno? Con Mara Jiménez | Desafíos",
+   "author": "AprendemosJuntos",
+   "sec": 352,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Habla contigo con respeto."
+  },
+  {
+   "id": "v_tzcnpb8gizg",
+   "vid": "TzcNPB8gIzg",
+   "title": "Cómo ser un buen Volante de Fútbol ⚽️",
+   "author": "Every Fútbol",
+   "sec": 413,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "decision"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Funciones del mediocentro."
+  },
+  {
+   "id": "v_k2ax2zvp9mo",
+   "vid": "k2Ax2zVp9Mo",
+   "title": "Consejos para ser un buen Volante 10 de Futbol ⚽️",
+   "author": "Every Fútbol",
+   "sec": 307,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "decision"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Funciones del mediocentro."
+  },
+  {
+   "id": "v_5gvrh9stnus",
+   "vid": "5gvRh9Stnus",
+   "title": "Como jugar de PIVOTE en futbol | Análisis técnico-táctico mediocentro defensivo",
+   "author": "AL9 Performance | Análisis táctico",
+   "sec": 492,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "escaneo"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Dónde colocarte para recibir."
+  },
+  {
+   "id": "v_bnshj7dxxjw",
+   "vid": "bNshJ7dxxjw",
+   "title": "LOS MOVIMIENTOS CLAVES de un VOLANTE 5 en FUTBOL",
+   "author": "La pizarra del profe",
+   "sec": 583,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "escaneo"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Dónde colocarte para recibir."
+  },
+  {
+   "id": "v_x00yhavftfo",
+   "vid": "x00YhavFTFo",
+   "title": "Cómo jugar de MEDIAPUNTA? | Análisis técnico-táctico",
+   "author": "AL9 Performance | Análisis táctico",
+   "sec": 329,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "desmarque"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Recibir entre líneas."
+  },
+  {
+   "id": "v_yx9vapah5cc",
+   "vid": "YX9vapAH5Cc",
+   "title": "MOVIMIENTOS CLAVES de un MEDIAPUNTA en FUTBOL",
+   "author": "La pizarra del profe",
+   "sec": 573,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "desmarque"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Recibir entre líneas."
+  },
+  {
+   "id": "v_yxnbtkrr1o4",
+   "vid": "yXNbTkRR1O4",
+   "title": "ASÍ JUEGA EL NÚMERO \"10\" - MEDIA PUNTA EN EL FÚTBOL",
+   "author": "Daniel Centeno DT",
+   "sec": 293,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "pase"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Rol del 10 explicado."
+  },
+  {
+   "id": "v_aq5k8vthm1q",
+   "vid": "AQ5k8vTHm1Q",
+   "title": "Cholo Simeone sobre cómo perfilarse para dar continuidad al ataque",
+   "author": "Teoría Táctica Fútbol",
+   "sec": 35,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "pase"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Rol del 10 explicado."
+  },
+  {
+   "id": "v_ugaxpeo3yjy",
+   "vid": "UGaXPEO3yJY",
+   "title": "🧠 CÓMO HACER DESMARQUES INTELIGENTES de DELANTEROS CENTRO en FÚTBOL #1⚽ TÁCTICA DELANTERO (OFENSIVA)",
+   "author": "THE L4F PRO FOOTBALL ACADEMY",
+   "sec": 323,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "desmarque",
+    "posicion"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "any",
+   "why": "Movimientos del 9."
+  },
+  {
+   "id": "v_fg7d63pprhg",
+   "vid": "Fg7d63PPRHg",
+   "title": "DESMARQUES que TODO DELANTERO debe DOMINAR",
+   "author": "ocampinos",
+   "sec": 292,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "desmarque",
+    "posicion"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "any",
+   "why": "Movimientos del 9."
+  },
+  {
+   "id": "v_egiovsxcdcq",
+   "vid": "EgiOvSxCDCQ",
+   "title": "Como Ganar todos los 1VS1 en el Fútbol!! (Guía Completa)",
+   "author": "El Arte del Fútbol",
+   "sec": 998,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "1v1",
+    "regate"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Desborde de extremo."
+  },
+  {
+   "id": "v_fdljml4eq8y",
+   "vid": "FDLJML4EQ8Y",
+   "title": "MOVIMIENTOS CLAVES DE UN EXTREMO EN FUTBOL",
+   "author": "La pizarra del profe",
+   "sec": 230,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "1v1",
+    "regate"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Desborde de extremo."
+  },
+  {
+   "id": "v_smkhjfuvous",
+   "vid": "sMKhJFuVous",
+   "title": "Domina el Juego Entre Líneas: Claves, Ejemplos y Ejercicio",
+   "author": "Coach Corner Tactics",
+   "sec": 603,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "primer_toque"
+   ],
+   "pos": [
+    "10",
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Recibir en zonas peligrosas."
+  },
+  {
+   "id": "v_psuj3dqzxgm",
+   "vid": "psUj3DQZXGM",
+   "title": "FUTBOLISTA APRENDE COMO DEFENDER EL 1 VS 1 🔥 #futbol #soccer #tutorial",
+   "author": "P17  Trainer",
+   "sec": 206,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "primer_toque"
+   ],
+   "pos": [
+    "10",
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Recibir en zonas peligrosas."
+  },
+  {
+   "id": "v_dsratbd4pnm",
+   "vid": "dSRATBD4PnM",
+   "title": "3 Tareas de PRESIÓN TRAS PÉRDIDA: Domina el Gegenpressing (Regla de los 3-5 segundos)",
+   "author": "Fútbol Secrets | Táctica y Entrenamiento",
+   "sec": 274,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "presion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Cómo se presiona en equipo."
+  },
+  {
+   "id": "v_06rfvugwus",
+   "vid": "06RFVUgw-Us",
+   "title": "✅ CÓMO PRESIONAR EN FÚTBOL | Presión ALTA y Presión TRAS PÉRDIDA",
+   "author": "Fútbol Secrets | Táctica y Entrenamiento",
+   "sec": 675,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "presion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Cómo se presiona en equipo."
+  },
+  {
+   "id": "v_frmefio4js",
+   "vid": "fRM-EfIO4Js",
+   "title": "Triángulos, la geometría del fútbol",
+   "author": "FÚLBO",
+   "sec": 604,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "pase",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Crear líneas de pase."
+  },
+  {
+   "id": "v_cx7twkvwusc",
+   "vid": "cx7Twkvwusc",
+   "title": "Triangulaciones y el Tercer Hombre: Aprende de Xavi Hernández",
+   "author": "Virtual Football DT",
+   "sec": 267,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "pase",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Crear líneas de pase."
+  },
+  {
+   "id": "v_9jkaz3zatgy",
+   "vid": "9JKAz3ZaTgY",
+   "title": "Como entrenar la Toma de decisiones en el Fútbol",
+   "author": "Sergio Guevara Landinez",
+   "sec": 138,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "decision",
+    "escaneo"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Decide más rápido."
+  },
+  {
+   "id": "v_hjourjbozn4",
+   "vid": "HjOuRjbOZN4",
+   "title": "Toma DECISIONES mejores y más RÁPIDO - Secretos 🤫",
+   "author": "NicFut",
+   "sec": 325,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "decision",
+    "escaneo"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Decide más rápido."
+  },
+  {
+   "id": "v_i24qrmfupku",
+   "vid": "I24qrMFuPKU",
+   "title": "🧠 TODO LO QUE DEBES SABER COMO MEDIO-CENTRO #futbol #entrenamientodefutbol #tutorial",
+   "author": "P17  Trainer",
+   "sec": 119,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "pase",
+    "decision"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Pases que rompen líneas."
+  },
+  {
+   "id": "v_af8h1klmetw",
+   "vid": "AF8h1KlmETw",
+   "title": "Como sacar el balón jugado siendo DEFENSA CENTRAL en fútbol",
+   "author": "AL9 Performance | Análisis táctico",
+   "sec": 453,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "pase",
+    "decision"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Pases que rompen líneas."
+  },
+  {
+   "id": "v_yrkgbsuwpgu",
+   "vid": "yrKGBSuwpGU",
+   "title": "🔪JUEGO DEL ASESINO👉🏻el mejor juego para MIRAR ANTES DE RECIBIR👀Cómo enseñar a ESCANEAR en FÚTBOL⚽️",
+   "author": "La pizarra de Toque",
+   "sec": 200,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "escaneo",
+    "primer_toque"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Entrena el escaneo."
+  },
+  {
+   "id": "v_1hxrn4aw4m",
+   "vid": "1hxrN4AW4-M",
+   "title": "ESCANEO y visión de JUEGO: Cómo mejorar la toma de decisiones y la anticipación en fútbol ",
+   "author": "Futbol Studio",
+   "sec": 638,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "escaneo",
+    "primer_toque"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Entrena el escaneo."
+  },
+  {
+   "id": "v_otc7cxddf0g",
+   "vid": "Otc7cXDDF0g",
+   "title": "TODO LO QUE NECESITAS SABER PARA CONTROLAR ORIENTADO #futbol #entrenamientodefutbol #tutorial",
+   "author": "P17  Trainer",
+   "sec": 203,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "primer_toque",
+    "control"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Mejora tu primer toque."
+  },
+  {
+   "id": "v_3zntviri8ca",
+   "vid": "3ZnTVIri8CA",
+   "title": "⚽️5 ejercicios para el primer toque⚽️ | Mejora tu toque |",
+   "author": "Joner Football Español",
+   "sec": 1431,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "primer_toque",
+    "control"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Mejora tu primer toque."
+  },
+  {
+   "id": "v_ie73lvr12qk",
+   "vid": "Ie73lVR12Qk",
+   "title": "5 Individual Drills To Improve First Touch | Individual First Touch Training Session For Footballers",
+   "author": "7mlc",
+   "sec": 519,
+   "lang": "en",
+   "type": "entreno",
+   "tags": [
+    "primer_toque",
+    "control"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Rutina para el primer toque."
+  },
+  {
+   "id": "v_ud84rp3vphs",
+   "vid": "ud84rp3Vphs",
+   "title": "10 Exercises To Master Your First Touch | Improve Your Ball Control",
+   "author": "7mlc",
+   "sec": 603,
+   "lang": "en",
+   "type": "entreno",
+   "tags": [
+    "primer_toque",
+    "control"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Rutina para el primer toque."
+  },
+  {
+   "id": "v_j6o8zcmmtvq",
+   "vid": "j6o8zCMmtvQ",
+   "title": "¡NUNCA MÁS FALLES UN PASE! RUTINA COMPLETA de 20 MINUTOS con la PARED ⚽🔥",
+   "author": "ANDRETI LEAL",
+   "sec": 1287,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "control",
+    "pase",
+    "pared"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Ejercicio con pared."
+  },
+  {
+   "id": "v_ub3ov92oymw",
+   "vid": "UB3oV92oYmw",
+   "title": "Solo Necesitas Una PARED para MEJORAR en el FUTBOL",
+   "author": "Panchicho",
+   "sec": 506,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "control",
+    "pase",
+    "pared"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Ejercicio con pared."
+  },
+  {
+   "id": "v_9t9gkgnew",
+   "vid": "9T9-g_KgNEw",
+   "title": "LOS REGATES MÁS FACILES DEL MUNDO 🌎 que los DEFENSAS MÁS TOP NO PUEDEN FRENAR 😱⚽️",
+   "author": "Tiitanes Futbol - Tips - Regates - Jugadas",
+   "sec": 464,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "regate",
+    "finta"
+   ],
+   "pos": [
+    "EX",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Regates sencillos."
+  },
+  {
+   "id": "v_nn8ywdzklxs",
+   "vid": "NN8yWdzklXs",
+   "title": "Los TRUCOS BRASILEÑOS que TODO JUGADOR quiere DOMINAR ⚽🇧🇷",
+   "author": "ANDRETI LEAL",
+   "sec": 263,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "regate",
+    "finta"
+   ],
+   "pos": [
+    "EX",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Regates sencillos."
+  },
+  {
+   "id": "v_refblknnqpc",
+   "vid": "refBLKnNQPc",
+   "title": "Como Mejorar tu 1 vs 1 (La Única Guía que Necesitas)",
+   "author": "Hoops ",
+   "sec": 381,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "1v1",
+    "regate"
+   ],
+   "pos": [
+    "EX",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Tips de 1 contra 1."
+  },
+  {
+   "id": "v_joqsnxevu1s",
+   "vid": "JOqsNxevu1s",
+   "title": "Como ser una p*ta PESADILLA en el 1 contra 1.",
+   "author": "FutHistoriasES",
+   "sec": 530,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "1v1",
+    "regate"
+   ],
+   "pos": [
+    "EX",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Tips de 1 contra 1."
+  },
+  {
+   "id": "v_youc2bum",
+   "vid": "_YOu_-c2BUM",
+   "title": "⭐ 5 TRUCOS para BURLAR A TU RIVAL con 1 TOQUE ⚽ JUEGA MEJOR y MÁS RÁPIDO al FÚTBOL TIPS y CONSEJOS⚽",
+   "author": "ANDRETI LEAL",
+   "sec": 233,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "finta",
+    "regate"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Amagues para engañar."
+  },
+  {
+   "id": "v_r5abgukg1re",
+   "vid": "R5aBgUKG1rE",
+   "title": "💥 DOMINA la TÉCNICA de MESSI 🐐🇦🇷 APRENDE sus MEJORES TÉCNICAS, REGATES y MOVIMIENTOS | Tutorial",
+   "author": "ANDRETI LEAL",
+   "sec": 244,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "finta",
+    "regate"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Amagues para engañar."
+  },
+  {
+   "id": "v_fmlyy3dticw",
+   "vid": "fMlYy3DtiCw",
+   "title": "TOP 5 EJERCICIOS para MEJORAR tu DEFINCION en el FUTBOL y meter GOLES FACILMENTE 🥅⚽",
+   "author": "Tiitanes Futbol - Tips - Regates - Jugadas",
+   "sec": 492,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "remate",
+    "precision"
+   ],
+   "pos": [
+    "DC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Definir mejor."
+  },
+  {
+   "id": "v_7yptu2rjgli",
+   "vid": "7ypTu2rJGLI",
+   "title": "Experto en delanteros: ¿Cómo marcar más de 20 goles por temporada?",
+   "author": "Academia Solodelanteros",
+   "sec": 444,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "remate",
+    "precision"
+   ],
+   "pos": [
+    "DC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Definir mejor."
+  },
+  {
+   "id": "v_1r3j2wu0so",
+   "vid": "1r3_J2wu0so",
+   "title": "Entrenamiento del pase corto y el remate a media distancia.",
+   "author": "FútbolyPsicología",
+   "sec": 53,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "remate",
+    "precision"
+   ],
+   "pos": [
+    "10",
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Tiro desde fuera del área."
+  },
+  {
+   "id": "v_zay5ohe7dge",
+   "vid": "zaY5OHE7DGE",
+   "title": "Los 4 tipos de Remates en el Fútbol - Técnica para Fútbol",
+   "author": "Dojo de Fulbo",
+   "sec": 348,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "remate",
+    "precision"
+   ],
+   "pos": [
+    "10",
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Tiro desde fuera del área."
+  },
+  {
+   "id": "v_nm265mkcbzq",
+   "vid": "Nm265mKCbzQ",
+   "title": "Cómo cabecear el balón en el fútbol PERFECTAMENTE ⭐ | Consejos y ejercicios para tu juego aéreo",
+   "author": "THE L4F PRO FOOTBALL ACADEMY",
+   "sec": 374,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "juego_aereo"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "any",
+   "why": "Mejorar cabezazos."
+  },
+  {
+   "id": "v_frjuxofwsnq",
+   "vid": "FRjuXofWsnQ",
+   "title": "¡ANOTA MÁS GOLES de CABEZA! ⚽️ 5 EJERCICIOS con la PARED ",
+   "author": "ANDRETI LEAL",
+   "sec": 301,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "juego_aereo"
+   ],
+   "pos": [
+    "DC"
+   ],
+   "mood": "any",
+   "why": "Mejorar cabezazos."
+  },
+  {
+   "id": "v_hvwcmm7rfkg",
+   "vid": "HVWCMM7RFkg",
+   "title": "LOS 3 MEJORES EJERCICIOS de VOLEA Y BANDEJA de ELI AMATRIAIN ( Eng Sub)",
+   "author": "Mejora Tu Padel",
+   "sec": 550,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "volea",
+    "remate"
+   ],
+   "pos": [
+    "DC",
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Rematar de primera."
+  },
+  {
+   "id": "v_tdyhtbr8ti",
+   "vid": "TDYHtBR8-tI",
+   "title": "La Volea Perfecta: Elimina Estos 5 Errores Comunes",
+   "author": "Tenis Moderno",
+   "sec": 565,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "volea",
+    "remate"
+   ],
+   "pos": [
+    "DC",
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Rematar de primera."
+  },
+  {
+   "id": "v_0uxw4fheume",
+   "vid": "0uXW4FhEUmE",
+   "title": "CÓMO HACER CENTROS en el FUTBOL con MAYOR PRECISIÓN | 3 FORMAS DIFERENTES MUY EFECTIVAS",
+   "author": "Tiitanes Futbol - Tips - Regates - Jugadas",
+   "sec": 397,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "centro",
+    "precision"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Centros al área."
+  },
+  {
+   "id": "v_qhi1iwhqb7w",
+   "vid": "QHi1IwHqb7w",
+   "title": "EJERCICIO AUTOMATISMOS OFENSIVOS | PSG",
+   "author": "Joan Iglesias",
+   "sec": 43,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "centro",
+    "precision"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "any",
+   "why": "Centros al área."
+  },
+  {
+   "id": "v_6yueqeozkae",
+   "vid": "6yUeQeOZkAE",
+   "title": "LA MEJOR RUTINA de FÚTBOL en CASA! 🏆 LOS 5 MEJORES EJERCICIOS para ENTRENAR en CASA (SIN MATERIAL)",
+   "author": "ANDRETI LEAL",
+   "sec": 495,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "control",
+    "coordinacion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Entrena en poco espacio."
+  },
+  {
+   "id": "v_rffnw8exhi",
+   "vid": "RffNW8e_xHI",
+   "title": "Como Entrenar SOLO y Mejorar MUCHO",
+   "author": "Panchicho",
+   "sec": 565,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "control",
+    "coordinacion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Entrena en poco espacio."
+  },
+  {
+   "id": "v_37gmiivuau",
+   "vid": "37GmiIV_UaU",
+   "title": "El Mejor Entrenamiento de Futbol en Casa",
+   "author": "Panchicho",
+   "sec": 508,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "control",
+    "regate"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Sin material."
+  },
+  {
+   "id": "v_mcrt6hn4bc",
+   "vid": "Mcrt6hN4_Bc",
+   "title": "LA Rutina DEFINITIVA de Técnica en CASA ⚽ (10 Minutos)",
+   "author": "Panchicho",
+   "sec": 752,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "control",
+    "regate"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Sin material."
+  },
+  {
+   "id": "v_fhs3bxbj0ds",
+   "vid": "FHS3bxbJ0ds",
+   "title": "✅ ENTRENAMIENTO de TÉCNICA INDIVIDUAL (COMPLETO) ⚽ Mejora el Regate, Técnica y Agilidad para Fútbol",
+   "author": "ANDRETI LEAL",
+   "sec": 962,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "control",
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Rutina rápida."
+  },
+  {
+   "id": "v_kzkwu7acgk",
+   "vid": "KzkwU7_aCgk",
+   "title": "💪 MEJORA la TÉCNICA INDIVIDUAL y RESISTENCIA en el FÚTBOL ⏱️ENTRENAMIENTO COMPLETO FÚTBOL 20 min.",
+   "author": "ANDRETI LEAL",
+   "sec": 1302,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "control",
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Rutina rápida."
+  },
+  {
+   "id": "v_prdbq75ttm4",
+   "vid": "prdbQ75ttm4",
+   "title": "EJERCICIO PEP GUARDIOLA // PASE Y TERCER HOMBRE",
+   "author": "La pizarra del profe",
+   "sec": 223,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "pase",
+    "pared"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Entrena solo."
+  },
+  {
+   "id": "v_zapkhrsyzg",
+   "vid": "ZAPKHRsYz-g",
+   "title": "Voleibol en casa: Trabajar ejercicios de control de balón con una pared",
+   "author": "Voley por el mundo",
+   "sec": 44,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "pase",
+    "pared"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Entrena solo."
+  },
+  {
+   "id": "v_ccjieuggnn4",
+   "vid": "CcJiEUGGNn4",
+   "title": "Repara Pies Débiles RÁPIDO [Los 5 Mejores Ejercicios para Fuerza y Estabilidad]",
+   "author": "Squat University Español",
+   "sec": 320,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "pie_debil"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Equilibra tus dos pies."
+  },
+  {
+   "id": "v_l4nxciruqnk",
+   "vid": "L4nXciRUqnk",
+   "title": "10 TRUCOS para MEJORAR el PIE NO DOMINANTE 🦶❌ | Tips para jugar con las dos piernas al fútbol",
+   "author": "ANDRETI LEAL",
+   "sec": 579,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "pie_debil"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Equilibra tus dos pies."
+  },
+  {
+   "id": "v_gppya23qqfq",
+   "vid": "gPpYA23qqFQ",
+   "title": "Fútbol base: circuito técnico para la mejora de la conducción",
+   "author": "BaseFútbol",
+   "sec": 119,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "regate",
+    "control"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Conducción con conos."
+  },
+  {
+   "id": "v_iwpxrrybj4",
+   "vid": "_IwpXrRyBj4",
+   "title": "Tips y ejercicios para Conducción de Balón ​| Fútbol S",
+   "author": "Futbol S",
+   "sec": 340,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "regate",
+    "control"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Conducción con conos."
+  },
+  {
+   "id": "v_bybcdld7ds",
+   "vid": "Byb_CdlD7ds",
+   "title": "Coordinación con balón / Coordination using a ball",
+   "author": "Profe Bazan",
+   "sec": 616,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "coordinacion",
+    "agilidad"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Coordinación con balón."
+  },
+  {
+   "id": "v_jycczggals",
+   "vid": "jyCcZg_GALs",
+   "title": "Entrenamiento de fútbol - Coordinación, Agilidad, Velocidad, Definición.",
+   "author": "FÚTBOL TÁCTICO 58",
+   "sec": 245,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "coordinacion",
+    "agilidad"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Coordinación con balón."
+  },
+  {
+   "id": "v_lotyy0lgge",
+   "vid": "LotYY0Lg-GE",
+   "title": "10 EJERCICIOS de PLIOMETRÍA para FÚTBOL: Tipos, Ejercicios y Cómo Mejorar tu Potencia y Velocidad.",
+   "author": "PREPARACIÓN FÍSICA FÚTBOL. Álvaro Molinos",
+   "sec": 519,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "explosividad",
+    "salto"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Pliometría segura."
+  },
+  {
+   "id": "v_h0ztjawtog",
+   "vid": "h0-ztjaWtOg",
+   "title": "10 EJERCICIOS de PLIOMETRÍA para aumentar FUERZA y VELOCIDAD en el FÚTBOL",
+   "author": "Entrenamiento Simple | Mati Trainer",
+   "sec": 206,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "explosividad",
+    "salto"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Pliometría segura."
+  },
+  {
+   "id": "v_cj9h5uf9w",
+   "vid": "c-J9H5u_F9w",
+   "title": "Cómo Mejorar la ACELERACIÓN y la VELOCIDAD MÁXIMA (las 3 fases)",
+   "author": "Daniel Escario. PREPARACIÓN FÍSICA FÚTBOL",
+   "sec": 1033,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "velocidad",
+    "aceleracion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Mejora la aceleración."
+  },
+  {
+   "id": "v_0ivb4audcka",
+   "vid": "0IVB4aUdCkA",
+   "title": "💪⚽ EJERCICIOS DE VELOCIDAD PARA FUTBOLISTAS · Mariano Gorosito",
+   "author": "Tikibol",
+   "sec": 78,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "velocidad",
+    "aceleracion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Mejora la aceleración."
+  },
+  {
+   "id": "v_5h7jl8bdgeu",
+   "vid": "5h7JL8bDgeU",
+   "title": "5 Ejercicios De Coordinación y Agilidad Con Escalera (Para Fútbol)",
+   "author": "Tony Show Me",
+   "sec": 556,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "agilidad",
+    "coordinacion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Pies rápidos."
+  },
+  {
+   "id": "v_mnat7q2zwq",
+   "vid": "MnaT7q2zw-Q",
+   "title": "¡AUMENTA TU VELOCIDAD Y DESTREZA! ⚽⚡10 EJERCICIOS con ESCALERA de AGILIDAD para MEJORAR en FÚTBOL",
+   "author": "ANDRETI LEAL",
+   "sec": 385,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "agilidad",
+    "coordinacion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Pies rápidos."
+  },
+  {
+   "id": "v_t6wmz3l1i5g",
+   "vid": "t6wmz3L1I5g",
+   "title": "ENTRENAMIENTO BÁSICO de FUERZA para FUTBOLISTAS (solo PESO CORPORAL) 💪",
+   "author": "THE L4F PRO FOOTBALL ACADEMY",
+   "sec": 318,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "fuerza",
+    "core"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Fuerza sin pesas."
+  },
+  {
+   "id": "v_tpig2kkhg",
+   "vid": "_tpiG2kKH-g",
+   "title": "Trabajo físico: fuerza - pliométrico básico, categoría Sub 17 🔥💪⚽🏃",
+   "author": "LABRANZA JUNTO A LA VIDA SANA",
+   "sec": 307,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "fuerza",
+    "core"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Fuerza sin pesas."
+  },
+  {
+   "id": "v_abtihnle1zs",
+   "vid": "AbtiHnLe1Zs",
+   "title": "Cómo entrenar el CORE si eres FUTBOLISTA | No es solo hacer abdominales",
+   "author": "Rendimiento para futbolistas",
+   "sec": 218,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "core"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Core estable."
+  },
+  {
+   "id": "v_4rsgtzimtfe",
+   "vid": "4rsgTZimtFE",
+   "title": "Los 10 MEJORES EJERCICIOS de ABDOMEN para FÚTBOL | CORE para FUTBOLISTAS",
+   "author": "Tony Show Me",
+   "sec": 237,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "core"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Core estable."
+  },
+  {
+   "id": "v_kdtfylvtezy",
+   "vid": "KDTfYlVteZY",
+   "title": "↪️Entrenamiento de RESISTENCIA AERÓBICA en fútbol⚽️Ejercicio CON BALÓN (Ideal PRETEMPORADA)✏️",
+   "author": "La pizarra de Toque",
+   "sec": 269,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "resistencia"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Más resistencia."
+  },
+  {
+   "id": "v_kcpatly0kvg",
+   "vid": "kcpAtly0kVg",
+   "title": "Preparación Física Aplicada al Fútbol (Resistencia Anaeróbica Láctica)",
+   "author": "Guillermo E T",
+   "sec": 142,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "resistencia"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Más resistencia."
+  },
+  {
+   "id": "v_kilodhiozle",
+   "vid": "kILOdHiOZlE",
+   "title": "Rutina de MOVILIDAD para FUTBOLISTAS",
+   "author": "Tano_Coach",
+   "sec": 617,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "movilidad"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Movilidad diaria."
+  },
+  {
+   "id": "v_6e21cznekww",
+   "vid": "6E21CZNEkWw",
+   "title": "Rutina de MOVILIDAD para FUTBOLISTAS",
+   "author": "NicFut",
+   "sec": 626,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "movilidad"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Movilidad diaria."
+  },
+  {
+   "id": "v_klhjstjvcue",
+   "vid": "kLHJstJvcUE",
+   "title": "¡NO TE LESIONES! 🚨 RUTINA COMPLETA de CALENTAMIENTO para JUGAR FÚTBOL | Ejercicios Dinámicos",
+   "author": "ANDRETI LEAL",
+   "sec": 850,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "movilidad",
+    "prevencion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Calienta bien."
+  },
+  {
+   "id": "v_zpgjlhgwxmq",
+   "vid": "ZpGjLHGwXmQ",
+   "title": "El Mejor CALENTAMIENTO Dinámico que TODO Deportista debe CONOCER| Activa tu Cuerpo y Rinde al Máximo",
+   "author": "Overtime Athletes Español",
+   "sec": 308,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "movilidad",
+    "prevencion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Calienta bien."
+  },
+  {
+   "id": "v_t8h12fy3aaw",
+   "vid": "t8h12fy3aAw",
+   "title": "Programa de prevención de lesiones FIFA 11+. Parte 1",
+   "author": "DeporteUNAM",
+   "sec": 262,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "prevencion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Programa preventivo."
+  },
+  {
+   "id": "v_x5yyunlzzbc",
+   "vid": "X5YyunLZzBc",
+   "title": "FIFA 11+ Injury Prevention Program (Plus FREE Handouts)",
+   "author": "E3 Rehab",
+   "sec": 694,
+   "lang": "en",
+   "type": "entreno",
+   "tags": [
+    "prevencion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Programa preventivo."
+  },
+  {
+   "id": "v_ut8m4ykke",
+   "vid": "_Ut-8M4YkKE",
+   "title": "¡PROTEGE TUS TOBILLOS! 💪 +15 EJERCICIOS para FORTALECER los TOBILLOS y PREVENIR LESIONES en FÚTBOL",
+   "author": "ANDRETI LEAL",
+   "sec": 593,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "prevencion",
+    "equilibrio"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Cuida rodillas y tobillos."
+  },
+  {
+   "id": "v_wn5zwb1wsri",
+   "vid": "Wn5zwb1wSrI",
+   "title": "Principales lesiones del fútbol | Aprende a prevenirlas y tratarlas | Sport Health Solutions",
+   "author": "SHS sport health solutions",
+   "sec": 309,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "prevencion",
+    "equilibrio"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Cuida rodillas y tobillos."
+  },
+  {
+   "id": "v_wtunmlmz9iy",
+   "vid": "wTunMlmz9iY",
+   "title": "Como prevenir las lesiones de los isquiotibiales en el futbol",
+   "author": "Marcos Sacristán | Fisioterapia a tu alcance",
+   "sec": 394,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "prevencion",
+    "fuerza"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Isquios fuertes."
+  },
+  {
+   "id": "v_6p3htzrpi2c",
+   "vid": "6P3hTZrpi2c",
+   "title": "¿Cómo prevenir lesiones de isquios en el fútbol? 3 CONSEJOS PARA FUTBOLISTAS",
+   "author": "Josevi Piris - Millennial Fisio",
+   "sec": 202,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "prevencion",
+    "fuerza"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Isquios fuertes."
+  },
+  {
+   "id": "v_mn9pswvwlw0",
+   "vid": "Mn9psWvWlW0",
+   "title": "5 EJERCICIOS DE PROPIOCEPCIÓN que mejorarán tu estado físico 🤸🏻‍♂️",
+   "author": "Rekovery Clinic",
+   "sec": 933,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "equilibrio",
+    "prevencion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Equilibrio."
+  },
+  {
+   "id": "v_s9xgi7obfqc",
+   "vid": "S9xGi7OBfqc",
+   "title": "+7 EJERCICIOS de PROPIOCEPCIÓN para FÚTBOL",
+   "author": "PREPARACIÓN FÍSICA FÚTBOL. Álvaro Molinos",
+   "sec": 496,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "equilibrio",
+    "prevencion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Equilibrio."
+  },
+  {
+   "id": "v_efztdg1yoy",
+   "vid": "EfzTD-g1yoY",
+   "title": "La GUÍA de NUTRICIÓN que todo ATLETA necesita.",
+   "author": "Facundo Mansilla",
+   "sec": 458,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Comer para rendir."
+  },
+  {
+   "id": "v_zicgcy6qg4",
+   "vid": "ZIcgCy6_qG4",
+   "title": "10 MEJORES ALIMENTOS PARA FUTBOLISTAS | ¿Qué Comen?",
+   "author": "CharlyGang",
+   "sec": 399,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Comer para rendir."
+  },
+  {
+   "id": "v_zmd1h3m7fcs",
+   "vid": "Zmd1h3M7fCs",
+   "title": "¿Qué comer ANTES, durante y DESPUÉS de ENTRENAR? optimizar músculo, pérdida de grasa y rendimiento",
+   "author": "Lara Ibarra",
+   "sec": 785,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Qué comer el día del partido."
+  },
+  {
+   "id": "v_epyakpyzsqg",
+   "vid": "EPYakPyZSqg",
+   "title": "La GUÍA de NUTRICIÓN que Todo Futbolista Necesita",
+   "author": "Antón Kopa | Nutrición para Futbolistas ",
+   "sec": 732,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Qué comer el día del partido."
+  },
+  {
+   "id": "v_2ky6y5xmnhu",
+   "vid": "2kY6y5xmnhU",
+   "title": "DORMIR un entrenamiento más para el deportista - descanso y rendimiento deportivo",
+   "author": "APECED FORMACION",
+   "sec": 187,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Dormir mejor para rendir."
+  },
+  {
+   "id": "v_retsig5jb18",
+   "vid": "REtsig5jB18",
+   "title": "DEBES SABER como afecta SUEÑO al RENDIMIENTO | Descanso nocturno | Nutrición deportiva",
+   "author": "xNutricion Deportiva",
+   "sec": 908,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Dormir mejor para rendir."
+  },
+  {
+   "id": "v_rzpj1r5xw8",
+   "vid": "_RZpJ1r5xW8",
+   "title": "Nutricionista habla de lo IMPORTANTE que es la HIDRATACIÓN en FÚTBOL | Cómo hidratarse correctamente",
+   "author": "THE L4F PRO FOOTBALL ACADEMY",
+   "sec": 408,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Hidratación."
+  },
+  {
+   "id": "v_ckybcwvvuv4",
+   "vid": "cKyBcWVVuv4",
+   "title": "Hidratación en futbolistas jóvenes: comparativa entre glicerol y bebidas deportivas. Revisión",
+   "author": "REDALAC",
+   "sec": 730,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Hidratación."
+  },
+  {
+   "id": "v_wyjadiwhlja",
+   "vid": "WyJadIwHlJA",
+   "title": "¿Levantar pesas realmente detiene el crecimiento en niños y adolescentes? Evidencia científica",
+   "author": "Marcos Sacristán | Fisioterapia a tu alcance",
+   "sec": 282,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "prevencion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Cuidarse en el estirón."
+  },
+  {
+   "id": "v_d0dfsqfoi",
+   "vid": "d0_dfsqFO-I",
+   "title": "¿Cómo hacer para qué tu hijo crezca más rápido? 👦🏻🧒🏽  | DR. RAWDY",
+   "author": "Dr. Rawdy",
+   "sec": 319,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "prevencion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Cuidarse en el estirón."
+  },
+  {
+   "id": "v_h6cuoyklmbs",
+   "vid": "h6CUOYKlmBs",
+   "title": "Cómo volverte Exageradamente bueno jugando al fútbol",
+   "author": "Panchicho",
+   "sec": 532,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Consejos de entrenador."
+  },
+  {
+   "id": "v_84tnde3r8vq",
+   "vid": "84tNdE3r8VQ",
+   "title": "💥5 HÁBITOS CLAVES para MEJORAR en el FÚTBOL | Tips, Consejos y Trucos para ser mejor jugador",
+   "author": "ANDRETI LEAL",
+   "sec": 253,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Consejos de entrenador."
+  },
+  {
+   "id": "v_nenkiidnj8",
+   "vid": "Ne-NKIiDnj8",
+   "title": "5 HÁBITOS para ser un futbolista de élite",
+   "author": "Thefutbol",
+   "sec": 258,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Hábitos de pros."
+  },
+  {
+   "id": "v_cnzwnlonu0a",
+   "vid": "CNzwnLONu0A",
+   "title": "5 HÁBITOS que todo FUTBOLISTA debe tener en 2026",
+   "author": "Manu Vila - Preparador Físico de Futbolistas ",
+   "sec": 568,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "rutina",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Hábitos de pros."
+  },
+  {
+   "id": "v_c5xf7u7gex4",
+   "vid": "c5xf7U7GeX4",
+   "title": "ORIENTARSE Y PERFILARSE - EXPLICACIÓN PEP GUARDIOLA",
+   "author": "Carlos Marcos - Coach & Match Analyst",
+   "sec": 269,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "decision"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Juego de posición."
+  },
+  {
+   "id": "v_kmdxos7don4",
+   "vid": "KMdxoS7don4",
+   "title": "Juego de posición - Barcelona de Pep Guardiola",
+   "author": "Matías Ezequiel Navarro García",
+   "sec": 93,
+   "lang": "es",
+   "type": "tactica",
+   "tags": [
+    "posicion",
+    "decision"
+   ],
+   "pos": [
+    "MC",
+    "10"
+   ],
+   "mood": "any",
+   "why": "Juego de posición."
+  },
+  {
+   "id": "v_tpgbbhmj08",
+   "vid": "tpg_BbHMJ08",
+   "title": "El fútbol segun Johan Cruyff. Defender atacando. Atacar para ganar",
+   "author": "Fut Bol",
+   "sec": 208,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "decision",
+    "posicion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Filosofía de Cruyff."
+  },
+  {
+   "id": "v_ibmhghxhmrq",
+   "vid": "IbmhGhXhMRQ",
+   "title": "Las mejores FRASES y MOMENTOS de CRUYFF | Diario AS",
+   "author": "Diario AS",
+   "sec": 314,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "decision",
+    "posicion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Filosofía de Cruyff."
+  },
+  {
+   "id": "v_i5xslbbcg2w",
+   "vid": "i5xsLBBCG2w",
+   "title": "Valdano y los 11 poderes del líder del s. XXI",
+   "author": "Thinking Heads",
+   "sec": 265,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "decision"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Pensar el juego."
+  },
+  {
+   "id": "v_ev70k3phfza",
+   "vid": "Ev70K3phFZA",
+   "title": "Valdano le dice a Xavi que Messi “no debería volver nunca al Barça”: miren su reacción | AS América",
+   "author": "AS México",
+   "sec": 51,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "decision"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Pensar el juego."
+  },
+  {
+   "id": "v_8tgyugupmvk",
+   "vid": "8TGyUgUpmvk",
+   "title": "Charla motivacional de Marcelo Bielsa ¡INCREÍBLE!",
+   "author": "Francesco Zucconi",
+   "sec": 92,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "decision",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Ideas de Bielsa."
+  },
+  {
+   "id": "v_euwtex6rog8",
+   "vid": "eUWTeX6ROg8",
+   "title": "Marcelo Bielsa - Valores y convicciones",
+   "author": "Nacho Elbal Extremera",
+   "sec": 486,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "decision",
+    "enfoque"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Ideas de Bielsa."
+  },
+  {
+   "id": "v_3lxzum5hag8",
+   "vid": "3lxzuM5hAG8",
+   "title": "Rumbita pa'l enganche - Juan Román Riquelme",
+   "author": "gonzaaa911",
+   "sec": 234,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "pase",
+    "posicion"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Riquelme y el 10 clásico."
+  },
+  {
+   "id": "v_legii79vtum",
+   "vid": "LegII79VtUM",
+   "title": "Juan Román Riquelme: Momentos Mágicos... 😱😈",
+   "author": "JUGADAS MÁGICAS 2",
+   "sec": 538,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "pase",
+    "posicion"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Riquelme y el 10 clásico."
+  },
+  {
+   "id": "v_38oiw1nn2r8",
+   "vid": "38OIW1nn2r8",
+   "title": "☀️De NIÑO vendía CARBÓN y se convirtió en HÉROE ARGENTINO | Angel Di María La Historia🇦🇷",
+   "author": "Leo Salinas - Fútbol",
+   "sec": 468,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "velocidad"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Di María y su carrera."
+  },
+  {
+   "id": "v_a9xiyecyse",
+   "vid": "a9x_IyecySE",
+   "title": "EL PROBLEMA DE ÁNGEL DI MARÍA EN EL FÚTBOL ARGENTINO",
+   "author": "Diego Yudcovsky",
+   "sec": 1470,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "velocidad"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Di María y su carrera."
+  },
+  {
+   "id": "v_hzle2venvq",
+   "vid": "hZLE2-VeNvQ",
+   "title": "FALCAO ADMIRA A MARADONA Y RONALDO",
+   "author": "elambito",
+   "sec": 148,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Consejos de leyendas."
+  },
+  {
+   "id": "v_gjxbiitd1te",
+   "vid": "GjxBiITd1TE",
+   "title": "ZIDANE HABLA DE RONALDO NAZARIO",
+   "author": "Julio Cesar Diaz Quesada",
+   "sec": 69,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza",
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Consejos de leyendas."
+  },
+  {
+   "id": "v_klujmnc2np0",
+   "vid": "KlujmNc2Np0",
+   "title": "APRENDE a PASAR COMO TONI KROOS - Tutorial de pase con Toni Kroos",
+   "author": "Fútbol Emotion",
+   "sec": 535,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "pase",
+    "control",
+    "escaneo"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Kroos y el pase."
+  },
+  {
+   "id": "v_spa5ddldrm4",
+   "vid": "sPA5DDldrm4",
+   "title": "Entrevista MARCA con Toni Kroos: \"La gente ha visto que tengo palabra\" I MARCA",
+   "author": "MARCA",
+   "sec": 501,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "pase",
+    "control",
+    "escaneo"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Kroos y el pase."
+  },
+  {
+   "id": "v_ztodev84gg8",
+   "vid": "ZtOdEV84gG8",
+   "title": "PREGUNTAS Y RESPUESTAS ESPECIAL con ANTOINE GRIEZMANN - #188",
+   "author": "Fútbol Emotion",
+   "sec": 487,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "decision",
+    "posicion"
+   ],
+   "pos": [
+    "10",
+    "DC"
+   ],
+   "mood": "any",
+   "why": "Griezmann y el juego inteligente."
+  },
+  {
+   "id": "v_lxc75vqe12a",
+   "vid": "lXc75VQE12A",
+   "title": "GRIEZMANN, ENTREVISTA EXCLUSIVA COMPLETA: CHAMPIONS REAL MADRID, JULIÁN ÁLVAREZ, ATLÉTICO MADRID",
+   "author": "Diario AS",
+   "sec": 293,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "decision",
+    "posicion"
+   ],
+   "pos": [
+    "10",
+    "DC"
+   ],
+   "mood": "any",
+   "why": "Griezmann y el juego inteligente."
+  },
+  {
+   "id": "v_dc2pmsv2e4o",
+   "vid": "dC2PmSv2E4o",
+   "title": "Así de INTENSO es Mohamed Salah en los entrenamientos del Liverpool FC",
+   "author": "TJ Sports",
+   "sec": 463,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "resiliencia",
+    "velocidad"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Salah y el trabajo diario."
+  },
+  {
+   "id": "v_yvx1p4njehc",
+   "vid": "yVX1p4nJehc",
+   "title": "El duro ENTRENAMIENTO de Darwin Núñez, Mohamed Salah y el RESTO del Liverpool FC",
+   "author": "TJ Sports",
+   "sec": 114,
+   "lang": "es",
+   "type": "entrevista",
+   "tags": [
+    "resiliencia",
+    "velocidad"
+   ],
+   "pos": [
+    "EX"
+   ],
+   "mood": "low",
+   "why": "Salah y el trabajo diario."
+  },
+  {
+   "id": "v_e24kiidi0g",
+   "vid": "E2-4KiiDI0g",
+   "title": "JUDE BELLINGHAM vs. PEDRI GONZALEZ - ¿QUIEN ES MEJOR?",
+   "author": "Davoo Xeneize Plus",
+   "sec": 1372,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Jóvenes que triunfan."
+  },
+  {
+   "id": "v_9ukrstsm25i",
+   "vid": "9UkrSTsM25I",
+   "title": "5 CLAVES para llegar a FUTBOLISTA PROFESIONAL",
+   "author": "Fútbol Emotion",
+   "sec": 97,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Consejos de profesionales."
+  },
+  {
+   "id": "v_tle1nc3zk4",
+   "vid": "Tle1_Nc3zK4",
+   "title": "Joven peruano estrella del deporte en Alemania: \"Mi sueño es ser profesional en el fútbol\"",
+   "author": "Latina Noticias",
+   "sec": 157,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Consejos de profesionales."
+  },
+  {
+   "id": "v_7rmlmvt087m",
+   "vid": "7RmLMVt087M",
+   "title": "Valderrama da consejos a jóvenes que quieren ser futbolistas",
+   "author": "Los Angeles Times En Español",
+   "sec": 421,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Consejos de profesionales."
+  },
+  {
+   "id": "v_ahw0oozdbeu",
+   "vid": "ahw0oOZdbeU",
+   "title": "Cómo entreno a los centrocampistas para que piensen más rápido | Ejercicios de fútbol",
+   "author": "Joner Football Español",
+   "sec": 1026,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "pase",
+    "escaneo",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Trabajo específico de volante."
+  },
+  {
+   "id": "v_bpkntxgmfog",
+   "vid": "bpKNtxgmFog",
+   "title": "Ejercicio de entrenamiento de la línea defensiva | AS Roma",
+   "author": "Concept Fútbol Academia",
+   "sec": 35,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "pase",
+    "escaneo",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Trabajo específico de volante."
+  },
+  {
+   "id": "v_c2n3b87dte",
+   "vid": "C2N3B87_dTE",
+   "title": "5 EJERCICIOS para MEDIOCAMPISTAS desde CASA ⚽ + 5 TÉCNICAS de FÚTBOL para MEJORAR EL NIVEL DE JUEGO",
+   "author": "ANDRETI LEAL",
+   "sec": 489,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "pase",
+    "escaneo",
+    "posicion"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "any",
+   "why": "Trabajo específico de volante."
+  },
+  {
+   "id": "v_emvgiodjwu",
+   "vid": "eM_VgIoDJwU",
+   "title": "3 EJERCICIOS CLAVE de CONTROL y PASE con BUSQUETS.",
+   "author": "Fútbol Emotion",
+   "sec": 410,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "giro",
+    "pase",
+    "primer_toque"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Trabajo específico de mediapunta."
+  },
+  {
+   "id": "v_7bjdvrj7pe",
+   "vid": "7bjdvRj7P-E",
+   "title": "Enlace de pases (perfiles, controles dirigidos y cambios de sentidos)",
+   "author": "Patricio Cornejo",
+   "sec": 32,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "giro",
+    "pase",
+    "primer_toque"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Trabajo específico de mediapunta."
+  },
+  {
+   "id": "v_vunlalrjorg",
+   "vid": "VuNLALRjOrg",
+   "title": "Ejercicio de transiciones, velocidad con centro, finalizacion y 3x2",
+   "author": "Coaching futbol - Ejercicios y tácticas de futbol",
+   "sec": 40,
+   "lang": "es",
+   "type": "entreno",
+   "tags": [
+    "giro",
+    "pase",
+    "primer_toque"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "any",
+   "why": "Trabajo específico de mediapunta."
+  },
+  {
+   "id": "v_kkwsybofuku",
+   "vid": "KkwsyBOfUkU",
+   "title": "5 TÉCNICAS para CONTROLAR MEJOR el BALÓN ⚽🥇 Entrenamientos y Ejercicios de Coordinación en Fútbol",
+   "author": "ANDRETI LEAL",
+   "sec": 411,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "control",
+    "coordinacion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Dominio de balón básico."
+  },
+  {
+   "id": "v_qcajtopajpy",
+   "vid": "qcAjTOpaJPY",
+   "title": "CÓMO DOMINAR  / HACER TOQUES CON LA PELOTA CORRECTAMENTE - TUTORIAL DE FÚTBOL FREESTYLE",
+   "author": "Nico Agustinoy",
+   "sec": 192,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "control",
+    "coordinacion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Dominio de balón básico."
+  },
+  {
+   "id": "v_imex57k7uay",
+   "vid": "iMeX57K7UAY",
+   "title": "Aprende a hacer TOQUES / DOMINAR el BALÓN - Freestyle Football (Tutorial)",
+   "author": "Adrián Nieto",
+   "sec": 73,
+   "lang": "es",
+   "type": "video",
+   "tags": [
+    "control",
+    "coordinacion"
+   ],
+   "pos": "all",
+   "mood": "any",
+   "why": "Dominio de balón básico."
+  },
+  {
+   "id": "v_ktdbnb3xy8",
+   "vid": "_KTDBnb3Xy8",
+   "title": "No podía CRECER, un día se convirtió en el MEJOR JUGADOR DEL MUNDO, Messi | Qué Gran Historia",
+   "author": "Qué Gran Historia",
+   "sec": 718,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "De niño pequeño a leyenda."
+  },
+  {
+   "id": "v_if52eo2twak",
+   "vid": "IF52eo2twAk",
+   "title": "Lionel Messi | Biografía en cuento para niños | Shackleton Kids",
+   "author": "Shackleton Kids",
+   "sec": 343,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "De niño pequeño a leyenda."
+  },
+  {
+   "id": "v_pje8r3lmvuu",
+   "vid": "pJe8r3LMvuU",
+   "title": "Messi y las hormonas",
+   "author": "Jose Luis PG",
+   "sec": 64,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "De niño pequeño a leyenda."
+  },
+  {
+   "id": "v_jgwknxltca",
+   "vid": "jgW-KnxltcA",
+   "title": "JAMES RODRÍGUEZ, del NIÑO TÍMIDO con TARTAMUDEZ de BANFIELD a BRILLAR en EUROPA. Su HISTORIA.",
+   "author": "Fulbo Al Instante",
+   "sec": 483,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "low",
+   "why": "Un colombiano que llegó a lo más alto."
+  },
+  {
+   "id": "v_re2howkb2rw",
+   "vid": "re2hoWKB2rw",
+   "title": "El futbolista que RESUCITÓ por su PAÍS | James Rodríguez HISTORIA Completa",
+   "author": "EmmaHavokOscuro",
+   "sec": 1287,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "low",
+   "why": "Un colombiano que llegó a lo más alto."
+  },
+  {
+   "id": "v_hjchhrqrg8",
+   "vid": "hjchhrqRg_8",
+   "title": "¡La INCREÍBLE HISTORIA de JAMES! De ser ABANDONADO y TARTAMUDEAR a convertirse en un CRACK MUNDIAL",
+   "author": "La Gambeta",
+   "sec": 487,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia",
+    "confianza"
+   ],
+   "pos": [
+    "10"
+   ],
+   "mood": "low",
+   "why": "Un colombiano que llegó a lo más alto."
+  },
+  {
+   "id": "v_yz4esn0g3qg",
+   "vid": "yz4EsN0G3Qg",
+   "title": "Cristiano Ronaldo de la POBREZA a la GLORIA",
+   "author": "El Chiri Hn",
+   "sec": 419,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "De Madeira al mundo."
+  },
+  {
+   "id": "v_jqjhzck5pu4",
+   "vid": "JQjHzCK5Pu4",
+   "title": "La Historia Conmovedora de Cristiano Ronaldo: De la Pobreza a la Gloria",
+   "author": "Aficiona2 ",
+   "sec": 329,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "De Madeira al mundo."
+  },
+  {
+   "id": "v_1azgepf2jyo",
+   "vid": "1AzGEpf2jyo",
+   "title": "Cristiano Ronaldo: el niño que dejó Madeira (su historia)",
+   "author": "Detrás de la Fama",
+   "sec": 324,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "De Madeira al mundo."
+  },
+  {
+   "id": "v_nrdyvqzkfq",
+   "vid": "nRDyVQ-ZkFQ",
+   "title": "El NIÑO que sobrevivió a una GUERRA y terminó siendo el MEJOR del MUNDO | Luka Modrić",
+   "author": "The home of Footballz",
+   "sec": 840,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "low",
+   "why": "Modrić superó una infancia difícil."
+  },
+  {
+   "id": "v_rc53dnt9obo",
+   "vid": "Rc53dNT9oBo",
+   "title": "Modrić's LAST Real Madrid interview",
+   "author": "Real Madrid",
+   "sec": 407,
+   "lang": "en",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "low",
+   "why": "Modrić superó una infancia difícil."
+  },
+  {
+   "id": "v_ue27ijjaeuw",
+   "vid": "uE27IjJaeUw",
+   "title": "🥉 Nadie apostaba por él... terminó siendo una LEYENDA: Luka Modrić",
+   "author": "5 minutos de leyenda",
+   "sec": 289,
+   "lang": "es",
+   "type": "historia",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": [
+    "MC"
+   ],
+   "mood": "low",
+   "why": "Modrić superó una infancia difícil."
+  },
+  {
+   "id": "v_tg0qx2ykpg",
+   "vid": "t_G0qX2YKpg",
+   "title": "Si tu Sueño es ser Futbolista Profesional Mira este Video | Lio Messi - Motivación",
+   "author": "Edson FDB",
+   "sec": 185,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Constancia para llegar lejos."
+  },
+  {
+   "id": "v_ipjpryd56s",
+   "vid": "iPJPR_Yd56s",
+   "title": "Antes De Cada Partido Mira Este Video -2 Minutos De Motivación Fútbol 🔥",
+   "author": "MotivacionFutbolera",
+   "sec": 106,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Constancia para llegar lejos."
+  },
+  {
+   "id": "v_8irnaoqdd2g",
+   "vid": "8iRnaoqdD2g",
+   "title": "No te RINDAS ¿Por Que Quieres Ser Futbolista Profesional? | Motivación FUTBOL",
+   "author": "jprumbo",
+   "sec": 142,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "resiliencia"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Constancia para llegar lejos."
+  },
+  {
+   "id": "v_ulrykktrlv8",
+   "vid": "ulrYkkTRlV8",
+   "title": "ENTRENAMIENTO MENTAL 🧠 para DEPORTISTAS 💪 POTENCIA tu inmunidad y rendimiento",
+   "author": "Regenera Health",
+   "sec": 893,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "enfoque",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Entrena la mente."
+  },
+  {
+   "id": "v_hlha8fa8mzw",
+   "vid": "HlHA8fA8mzw",
+   "title": "La Psicóloga de Carlos Alcaraz revela las 3 Claves de su Fortaleza Mental",
+   "author": "Inspira Podcast",
+   "sec": 1356,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "enfoque",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Entrena la mente."
+  },
+  {
+   "id": "v_whawc7szd0",
+   "vid": "WhAwc7-sZD0",
+   "title": "Como Tener una Buena MENTALIDAD en el FÚTBOL",
+   "author": "Joaco_Fut18",
+   "sec": 404,
+   "lang": "es",
+   "type": "mentalidad",
+   "tags": [
+    "enfoque",
+    "confianza"
+   ],
+   "pos": "all",
+   "mood": "low",
+   "why": "Entrena la mente."
+  }
+ ]
+}
