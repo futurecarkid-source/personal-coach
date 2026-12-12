@@ -600,3 +600,369 @@ fam('fartlek', { p: 'fisico', sub: 'resistencia', m: 'carrera_progresiva', t: ['
   ['Fartlek de 12 minutos con aceleraciones de 20 m', 'Cada 90 segundos acelera 20 metros al 80% y vuelve al trote.', { w: T(720), c: 110 }],
   ['Fartlek de 12 minutos con balón', 'Conduce el balón al trote y acelera con toques largos en los puntos de referencia.', { eq: ['balon'], w: T(720), c: 110, rpe: 6 }],
   ['Fartlek de 15 minutos al ritmo del juego', 'Combina trote, cambios de dirección y 6 aceleraciones de 10 m al 80%, como en un partido.', { w: T(900), c: 140, rpe: 7 }]]);
+
+// ===================== MENTAL =====================
+const M = (sub, m, t, extra = {}) => ({ p: 'mental', sub, m, t: ['mental', ...t], space: 'small', imp: 0, r0: 1, dr: 0.25, w: T(180), s: 1, rest: 0, ...extra });
+const CUE_R = ['Respira por la nariz', 'Hombros sueltos', 'Sin prisa'];
+const MIS_R = ['Respirar con el pecho y muy rápido', 'Forzar la respiración'];
+
+fam('resp_cuadrada', M('respiracion', 'respiracion_sentado', ['respiracion', 'calma', 'pre_partido'], { cues: CUE_R, mis: MIS_R, qs: 'respiración cuadrada box breathing', disc: true,
+  pre: ['Siéntate con la espalda recta, pies apoyados en el suelo y manos sobre las rodillas.'], post: ['Termina con una respiración normal y nota cómo se sienten el cuerpo y la mente.'] }), [
+  ['Respiración cuadrada 4-4-4-4: tres ciclos', 'Inhala 4 segundos, sostén 4, exhala 4 y sostén 4 sin vacío; repite 3 ciclos.', { w: T(90) }],
+  ['Respiración cuadrada 4-4-4-4: seis ciclos', 'Completa 6 ciclos de inhala-sostén-exhala-sostén contando 4 segundos cada fase.', { w: T(150) }],
+  ['Respiración cuadrada con ojos cerrados', 'Cierra los ojos y realiza 6 ciclos; imagina un cuadrado que dibujas con la mirada.', { w: T(150) }],
+  ['Respiración cuadrada de pie antes de entrar al campo', 'De pie, hombros sueltos, haz 4 ciclos de respiración cuadrada como parte de tu rutina antes de jugar.', { w: T(120) }],
+  ['Respiración cuadrada con conteo y palabra clave', 'Haz 6 ciclos y al exhalar piensa tu palabra clave (calma, listo); termina con una sonrisa suave.', { w: T(180) }]]);
+
+fam('resp_46', M('respiracion', 'respiracion_sentado', ['respiracion', 'calma', 'exhalacion_larga'], { cues: CUE_R, mis: MIS_R, qs: 'respiración 4-6 exhalación larga calma', disc: true,
+  pre: ['Siéntate cómodo con la espalda recta y apoya una mano sobre el abdomen.'], post: ['Termina notando la pausa tranquila después de cada exhalación.'] }), [
+  ['Respiración 4-6 sentado: dos minutos', 'Inhala por la nariz 4 segundos y exhala por la boca 6 segundos suave; repite durante 2 minutos.', { w: T(120) }],
+  ['Respiración 4-6 acostado', 'Acostado boca arriba con las rodillas dobladas, repite inhalación de 4 y exhalación de 6 durante 3 minutos.', { w: T(180) }],
+  ['Respiración 4-6 con mano en el abdomen', 'Siente el abdomen subir al inhalar y bajar al exhalar; 3 minutos con ritmo tranquilo.', { w: T(180) }],
+  ['Respiración 4-6 caminando despacio', 'Camina lento coordinando 4 pasos al inhalar y 6 al exhalar durante 3 minutos.', { w: T(180), m: 'caminata' }],
+  ['Respiración 4-6 durante el calentamiento', 'Mientras haces movilidad suave, sigue el ritmo 4-6 durante 3 minutos para llegar tranquilo al entrenamiento.', { w: T(180), m: 'caminata' }]]);
+
+fam('resp_diafragma', M('respiracion', 'respiracion_sentado', ['respiracion', 'diafragma', 'relajacion'], { cues: ['El abdomen sube primero', 'Pecho casi quieto', 'Exhala despacio'], mis: ['Subir los hombros al inhalar', 'Respirar demasiado fuerte'], qs: 'respiración diafragmática cómo hacerla', disc: true,
+  pre: ['Busca un lugar tranquilo y ponte cómodo; apoya una mano en el pecho y otra en el abdomen.'], post: ['Anota en una palabra cómo te sientes al terminar.'] }), [
+  ['Respiración diafragmática con manos en pecho y abdomen', 'Inhala por la nariz dirigiendo el aire al abdomen sin mover el pecho; 5 respiraciones lentas, descansa y repite.', { w: T(150) }],
+  ['Respiración diafragmática acostado con rodillas dobladas', 'Acuéstate y respira hacia el abdomen durante 4 minutos con ritmo cómodo.', { w: T(240) }],
+  ['Respiración diafragmática sentado con la espalda recta', 'Sentado, haz 5 minutos de respiración abdominal con exhalaciones largas.', { w: T(300) }],
+  ['Respiración diafragmática de pie', 'De pie, relajando hombros, respira hacia el abdomen durante 3 minutos; ideal antes de entrenar.', { w: T(180) }],
+  ['Respiración diafragmática mientras trotas muy suave', 'Trota muy lento y respira profundo hacia el abdomen, sin acelerar; 4 minutos.', { w: T(240), m: 'trote' }]]);
+
+fam('resp_suspiro', M('respiracion', 'respiracion_sentado', ['respiracion', 'calma', 'suspiro'], { cues: ['Dos entradas de aire cortas por la nariz', 'Exhala largo por la boca', 'Suéltate'], mis: ['Hacerlo muy rápido', 'Hiperventilar'], qs: 'suspiro fisiológico técnica', disc: true,
+  pre: ['Párate o siéntate cómodo; hazlo suave, sin forzar.'], post: ['Después de cada ciclo, deja que tu respiración vuelva a su ritmo normal.'] }), [
+  ['Suspiro fisiológico: tres ciclos', 'Inhala por la nariz, haz una segunda inhalación corta para llenar y exhala largo por la boca; 3 ciclos.', { w: T(60) }],
+  ['Suspiro fisiológico: cinco ciclos', 'Repite 5 ciclos con pausa de 5 segundos entre cada uno.', { w: T(100) }],
+  ['Suspiro fisiológico en el vestuario', 'Hazlo 3 veces antes de salir al campo para bajar la tensión; ojos suaves y hombros sueltos.', { w: T(60) }],
+  ['Suspiro fisiológico entre series de ejercicio', 'Después de cada serie intensa, haz 2 ciclos para recuperar el ritmo y la calma.', { w: T(45) }]]);
+
+fam('relaj_muscular', M('respiracion', 'respiracion_sentado', ['relajacion', 'tension', 'cuerpo'], { cues: ['Aprieta 5 segundos', 'Suelta y siente la diferencia', 'Respira mientras sueltas'], mis: ['Apretar con dolor', 'Aguantar la respiración'], qs: 'relajación muscular progresiva guía corta', disc: true,
+  pre: ['Siéntate o acuéstate en un lugar tranquilo; aprieta cada zona 5 segundos y suéltala 10, sin dolor.'], post: ['Cierra con 3 respiraciones lentas notando el cuerpo flojo y tranquilo.'] }), [
+  ['Relajación muscular: manos y antebrazos', 'Cierra los puños 5 segundos y suelta; repite 3 veces y siente la diferencia.', { w: T(120) }],
+  ['Relajación muscular: brazos y hombros', 'Aprieta brazos y sube los hombros 5 segundos y suelta; 3 repeticiones.', { w: T(150) }],
+  ['Relajación muscular: piernas y pies', 'Aprieta muslos, pantorrillas y dedos de los pies 5 segundos y suelta; 3 repeticiones por zona.', { w: T(180) }],
+  ['Relajación muscular: cara y cuello', 'Arruga suavemente la cara 5 segundos y suelta, baja la mandíbula; 3 repeticiones.', { w: T(120) }],
+  ['Relajación muscular de cuerpo completo en 8 minutos', 'Recorre manos, brazos, hombros, cara, abdomen, piernas y pies, apretando y soltando cada zona.', { w: T(480) }],
+  ['Relajación muscular corta de 3 minutos antes de dormir', 'En la cama, aprieta y suelta piernas, abdomen y manos, y termina con respiración lenta.', { w: T(180) }]]);
+
+fam('anclaje_54321', M('reset', 'respiracion_sentado', ['ansiedad', 'anclaje', 'presente', 'grounding'], { cues: ['Nombra en voz baja', 'Un sentido a la vez', 'Respira entre cada paso'], mis: ['Hacerlo con prisa', 'Sentirse mal por no sentirse mejor al instante'], qs: 'técnica 5-4-3-2-1 anclaje ansiedad', disc: true,
+  pre: ['Busca un lugar donde estés seguro y cómodo; esto te ayuda a volver al presente.'], post: ['Termina con una respiración lenta y pregúntate: qué necesito ahora.'] }), [
+  ['Anclaje 5-4-3-2-1 en casa', 'Nombra 5 cosas que ves, 4 que tocas, 3 que oyes, 2 que hueles y 1 que saboreas, con calma.', { w: T(150) }],
+  ['Anclaje 5-4-3-2-1 en la cancha antes del calentamiento', 'En la cancha, repite los 5 sentidos mirando lo que te rodea: pasto, balón, aire, voces.', { w: T(150) }],
+  ['Anclaje 5-4-3-2-1 en la banca', 'En la banca, haz la secuencia en silencio, enfocándote en el entorno y no en el marcador.', { w: T(120) }],
+  ['Anclaje 5-4-3-2-1 versión silenciosa de 30 segundos', 'Reduce el ejercicio: 3 cosas que ves, 2 que oyes y 1 que sientes, para cuando necesites calmarte rápido.', { w: T(45) }]]);
+
+fam('rutina_prepartido', M('enfoque', 'visualizacion_sentado', ['rutina', 'pre_partido', 'ansiedad', 'confianza'], { cues: ['Siempre el mismo orden', 'Tranquilo, no apurado', 'Una cosa a la vez'], mis: ['Saltarse pasos cuando estás nervioso', 'Cambiar la rutina el día del partido'], qs: 'rutina pre-partido futbolistas jóvenes ansiedad', disc: true,
+  pre: ['Escribe tu rutina en un papel para repetirla igual cada partido; así tu mente sabe qué viene.'], post: ['Practica la rutina también en entrenamientos para que se vuelva automática.'] }), [
+  ['Rutina la noche antes del partido', 'Prepara el equipo, hidratación y ropa, repasa tu plan en 3 frases y haz respiración 4-6 antes de dormir.', { w: T(300) }],
+  ['Rutina de la mañana del partido', 'Desayuna ligero, estira 5 minutos, escucha música tranquila y repite tu palabra clave.', { w: T(420), m: 'caminata' }],
+  ['Rutina una hora antes del partido', 'Revisa el equipo, camina 5 minutos, haz 3 suspiros fisiológicos y visualiza tu primer toque.', { w: T(420), m: 'caminata' }],
+  ['Rutina 15 minutos antes de salir', 'Calienta, haz 4 ciclos de respiración cuadrada y repite una frase positiva.', { w: T(300) }],
+  ['Rutina de 5 minutos justo antes del pitazo', 'Respira, ata tus botines con calma, toca el pasto y di tu palabra clave.', { w: T(240) }],
+  ['Rutina de camino al partido', 'En el trayecto, respira 4-6, repasa 2 objetivos simples y piensa en disfrutar.', { w: T(240), m: 'caminata' }]]);
+
+fam('palabra_clave', M('enfoque', 'visualizacion_sentado', ['palabra_clave', 'ancla', 'ansiedad', 'confianza'], { cues: ['Corta y tuya', 'Respira al decirla', 'Siempre la misma'], mis: ['Cambiarla cada día', 'Elegir una palabra negativa'], qs: 'palabra clave deportiva ancla mental', disc: true,
+  pre: ['Escribe 3 palabras que te hagan sentir tranquilo y fuerte, por ejemplo calma, listo o confío.'], post: ['Repítela en voz baja cuando te sientas nervioso, sin forzarla.'] }), [
+  ['Elegir tu palabra clave', 'De tu lista de 3 palabras, elige la que más te sirva y escríbela en tu cuaderno con un dibujo.', { w: T(180), m: 'escribir_diario' }],
+  ['Unir la palabra clave a una respiración', 'Haz 5 respiraciones lentas y piensa la palabra en cada exhalación, tomando un gesto como apretar el pulgar.', { w: T(150) }],
+  ['Usar la palabra clave después de un error', 'Tras un error en un entrenamiento, respira una vez, di tu palabra clave y pasa a la siguiente jugada.', { w: T(60), pr: 1, m: 'caminata' }],
+  ['Usar la palabra clave en un momento de tensión', 'Cuando sientas nervios antes de un saque o un tiro importante, respira, di tu palabra y concéntrate en el siguiente toque.', { w: T(60), pr: 1, m: 'caminata' }]]);
+
+// ----- Visualización -----
+const VIS = (t, extra = {}) => M('visual', 'visualizacion_sentado', ['visualizacion', ...t], { cues: ['Usa todos los sentidos', 'Hazlo como si ocurriera ahora', 'Termina con un buen resultado'], mis: ['Distraerte con pensamientos', 'Imaginar solo el resultado, no el proceso'], disc: false, ...extra });
+fam('vis_jugada', VIS(['jugada', 'tecnica'], { qs: 'visualización deportiva jugada fútbol', pre: ['Siéntate cómodo, cierra los ojos y haz 3 respiraciones lentas.'], post: ['Abre los ojos y anota en una frase qué viste y cómo te sentiste.'] }), [
+  ['Visualizar un pase simple y limpio', 'Imagina recibir el balón, mirar a tu alrededor y dar un pase firme al pie de un compañero; repite 5 veces.', { w: T(150) }],
+  ['Visualizar tu mejor jugada de ayer', 'Recuerda una jugada que te salió bien, véala con detalle: lugar, sonido, tu respiración.', { w: T(180) }],
+  ['Visualizar una jugada típica de tu posición', 'Imagínate haciendo el movimiento más importante de tu posición, desde el desmarque hasta el pase o remate.', { w: T(180) }],
+  ['Visualizar una jugada bajo presión', 'Imagina que un rival te presiona, tú escaneas, controlas y resuelves con calma; repite con distintos finales.', { w: T(210), pr: 1 }],
+  ['Visualizar una jugada completa de ataque con remate', 'Imagina un ataque desde que recibes hasta el remate; ve cada paso a ritmo de juego.', { w: T(240), pr: 1 }],
+  ['Visualizar cinco jugadas distintas en cinco minutos', 'Ensaya mentalmente cinco jugadas distintas (pase, control, regate, remate, defensa) con 1 minuto cada una.', { w: T(300), pr: 1 }]]);
+
+fam('vis_partido', VIS(['partido', 'preparacion'], { qs: 'visualización partido de fútbol preparación mental', pre: ['Busca un lugar tranquilo, respira lento y cierra los ojos.'], post: ['Termina con 3 respiraciones y piensa en una cosa que harás bien mañana.'] }), [
+  ['Visualizar los primeros cinco minutos de un partido', 'Imagina saludar, calentar y tus primeros tres toques con confianza.', { w: T(180) }],
+  ['Visualizar la salida al campo', 'Imagina entrar al campo, escuchar el ambiente y respirar con calma; mira a tus compañeros.', { w: T(180) }],
+  ['Visualizar tu primer toque', 'Imagina recibir el primer balón y controlarlo bien, repite 5 veces con distintos pases.', { w: T(150) }],
+  ['Visualizar un partido completo en cinco minutos', 'Resume el partido en 5 escenas: inicio, una dificultad, una jugada buena, un error resuelto y el final.', { w: T(300), pr: 1 }],
+  ['Visualizar un partido con imprevistos', 'Imagina un gol en contra, un árbitro que no ayuda y cómo respondes con respiración y una palabra clave.', { w: T(300), pr: 1 }],
+  ['Visualizar un partido con ruido de tribuna', 'Pon sonidos de gente en tu cabeza y tu respiración tranquila; mantén tu foco en la pelota.', { w: T(300), pr: 1 }]]);
+
+fam('vis_penal', VIS(['penal', 'presion'], { qs: 'visualización penal rutina futbolista', pre: ['Respira lento y recuerda que un penal es una rutina que puedes practicar.'], post: ['Escribe tu rutina en 3 pasos: respirar, elegir lado, golpear.'] }), [
+  ['Visualizar un penal convertido', 'Imagina caminar al balón, respirar, elegir el lado y golpear con confianza viendo la red moverse.', { w: T(150) }],
+  ['Visualizar tu rutina de penal paso a paso', 'Ensaya mentalmente: poner el balón, 3 pasos atrás, respirar, mirar el punto elegido y golpear.', { w: T(180) }],
+  ['Visualizar un penal con ruido y presión', 'Imagina gente gritando y mantén tu rutina igual; repite 3 veces con distintos lados.', { w: T(210), pr: 1 }],
+  ['Visualizar un penal fallado y cómo responder', 'Imagina que no entra, respiras, dices tu palabra clave y te preparas para la siguiente jugada.', { w: T(210), pr: 1 }],
+  ['Visualizar y luego patear cinco penales reales', 'Visualiza 1 minuto y luego patea 5 penales al arco con tu rutina completa, sin importar el resultado.', { w: T(300), eq: ['balon', 'arco'], pr: 1, m: 'penal' }]]);
+
+fam('vis_error_reset', VIS(['error', 'reset', 'recuperacion'], { disc: true, qs: 'visualización error reset futbolista', pre: ['Respira lento y recuerda que equivocarse es parte de jugar; esto es entrenar tu respuesta.'], post: ['Termina con una frase de apoyo para ti mismo.'] }), [
+  ['Visualizar un error pequeño y soltarlo', 'Imagina perder un balón, respira una vez, di "siguiente" y corre a ayudar.', { w: T(150) }],
+  ['Visualizar un error con respiración de reset', 'Imagina un pase fallado, inhala 4 y exhala 6, y vuelve a tu posición con calma.', { w: T(180) }],
+  ['Visualizar un error con tu palabra clave', 'Tras el error, usa tu palabra clave y mira a tus compañeros; ¿qué harás en la siguiente jugada?', { w: T(180) }],
+  ['Visualizar error y siguiente jugada buena', 'Imagina un error, tu reset y luego la siguiente jugada que haces bien; completa la secuencia.', { w: T(210) }],
+  ['Visualizar un error del equipo y cómo animar', 'Imagina que un compañero falla; piensa cómo lo animas con una frase corta y sigues concentrado.', { w: T(180) }]]);
+
+// ----- Confianza -----
+const CONF = (t, extra = {}) => M('confianza', 'escribir_diario', ['confianza', ...t], { cues: ['Escribe a mano', 'Sé específico', 'Sin compararte con otros'], mis: ['Escribir solo cosas enormes', 'Criticarte mientras escribes'], disc: false, ...extra });
+fam('conf_diario', CONF(['diario', 'victorias'], { qs: 'diario de victorias deportista cómo hacerlo', pre: ['Ten a mano un cuaderno y un lápiz, y un lugar tranquilo para escribir 5 minutos.'], post: ['Lee en voz alta lo que escribiste y cierra el cuaderno con una respiración.'] }), [
+  ['Diario de victorias: tres cosas que salieron bien', 'Escribe 3 cosas de hoy que te salieron bien, aunque sean pequeñas.', { w: T(300) }],
+  ['Diario de victorias con evidencia', 'Escribe una victoria y la evidencia: qué hiciste, cómo lo lograste y qué sentiste.', { w: T(300) }],
+  ['Diario de victorias incluyendo esfuerzos', 'Anota un esfuerzo que hiciste aunque no saliera perfecto; el esfuerzo también es una victoria.', { w: T(300) }],
+  ['Diario de victorias: revisión semanal', 'Lee las victorias de la semana, subraya las 3 más importantes y piensa qué quieres repetir.', { w: T(420) }],
+  ['Diario de victorias: carta a tu yo del futuro', 'Escribe una carta corta a tu yo de dentro de un año, contándole lo que hoy has logrado.', { w: T(420) }]]);
+
+fam('conf_logros', CONF(['logros', 'lista'], { qs: 'lista de logros deportista confianza', pre: ['Prepara una hoja en blanco; no importa el tamaño del logro, solo que sea tuyo.'], post: ['Pega la hoja en un lugar donde la veas cada día.'] }), [
+  ['Lista de 10 logros en fútbol', 'Escribe 10 cosas que has logrado jugando al fútbol, desde aprender un truco hasta un gol.', { w: T(420) }],
+  ['Lista de logros por año', 'Divide tu hoja por años y escribe 2 logros de cada uno; mira cuánto has avanzado.', { w: T(480) }],
+  ['Lista de logros por habilidades', 'Escribe en tres columnas lo que has mejorado en técnica, físico y mente.', { w: T(480) }],
+  ['Pared de logros', 'Elige tus 5 logros favoritos, dibújalos o escríbelos en tarjetas y pégalos en una pared de tu cuarto.', { w: T(600) }]]);
+
+fam('conf_autoconv', CONF(['autoconversacion', 'dialogo_interno'], { disc: true, m: 'visualizacion_sentado', qs: 'autoconversación positiva deportista adolescentes', pre: ['Busca un lugar privado y ten a mano papel y lápiz; vas a escuchar cómo te hablas.'], post: ['Respira lento y elige una frase amable que quieras usar mañana.'] }), [
+  ['Notar el pensamiento negativo y escribirlo', 'Recuerda un pensamiento duro que tuviste hoy y escríbelo sin juzgarlo.', { w: T(240) }],
+  ['Cambiar "no puedo" por "todavía no"', 'Toma 3 frases tuyas que empiezan con "no puedo" y reescríbelas con "todavía no" más un siguiente paso.', { w: T(300) }],
+  ['Hablarte como le hablarías a un amigo', 'Escribe lo que le dirías a un amigo en tu misma situación y léelo como si fuera para ti.', { w: T(300) }],
+  ['Frases de apoyo para el partido', 'Crea 3 frases cortas y reales (por ejemplo "un toque a la vez") y apréndelas de memoria.', { w: T(300) }],
+  ['Autoconversación en voz alta frente al espejo', 'Mira tus ojos en el espejo y repite tus 3 frases con voz tranquila, durante 3 minutos.', { w: T(240) }],
+  ['Diálogo entre el crítico y el entrenador interno', 'Escribe lo que dice tu crítico y responde como un entrenador amable y claro que busca ayudarte.', { w: T(420) }]]);
+
+fam('conf_valentia', CONF(['valentia', 'retos', 'ansiedad'], { disc: true, m: 'caminata', pr: 1, space: 'medium', qs: 'retos de valentía graduales adolescentes ansiedad', pre: ['Elige un reto pequeño que te dé un poco de nervios, nunca uno que te desborde; avanza escalón por escalón.'], post: ['Anota cómo te sentiste antes y después y felicítate por intentarlo.'] }), [
+  ['Reto de valentía 1: saludar y presentarte', 'En el entrenamiento, saluda a alguien nuevo por su nombre y haz una pregunta corta.', { w: T(120) }],
+  ['Reto de valentía 2: pedir el balón una vez', 'En el entrenamiento, pide el balón una vez en voz alta y recíbelo.', { w: T(120) }],
+  ['Reto de valentía 3: pedir el balón tres veces', 'Pide el balón en voz alta tres veces durante el entrenamiento, con tono firme.', { w: T(120) }],
+  ['Reto de valentía 4: probar una finta nueva', 'En un juego de práctica intenta una finta que estás aprendiendo, sin importar el resultado.', { w: T(120) }],
+  ['Reto de valentía 5: intentar un pase arriesgado', 'Elige un momento seguro del entrenamiento para intentar un pase con riesgo y valora el intento.', { w: T(120) }],
+  ['Reto de valentía 6: hablar con el entrenador', 'Prepara una pregunta o una necesidad y díselo con tus propias palabras al entrenador.', { w: T(180) }]]);
+
+fam('conf_expo', CONF(['exposicion_gradual', 'ansiedad', 'miedo'], { disc: true, m: 'caminata', pr: 1, space: 'medium', qs: 'exposición gradual ansiedad adolescentes deporte', pre: ['Haz una lista de situaciones que te dan nervios y ordénalas de 0 a 10; empieza por las más bajas.'], post: ['Mide tu nivel de nervios de 0 a 10 antes y después, y anótalo; el cuerpo aprende que es seguro.'] }), [
+  ['Exposición gradual 1: lista de miedos y escala de 0 a 10', 'Escribe 6 situaciones de fútbol que te incomodan y califícalas de 0 a 10, de menor a mayor.', { w: T(420), m: 'escribir_diario', pr: 0 }],
+  ['Exposición gradual 2: practicar delante de una persona', 'Haz tus toques o un ejercicio sencillo delante de un familiar de confianza durante 3 minutos.', { w: T(240) }],
+  ['Exposición gradual 3: practicar delante de dos personas', 'Repite el ejercicio con dos personas mirando; nota tus nervios y respira.', { w: T(240) }],
+  ['Exposición gradual 4: mostrar una habilidad a la familia', 'Muestra a tu familia un truco que sabes y recibe sus comentarios con calma.', { w: T(300) }],
+  ['Exposición gradual 5: practicar con un vecino o amigo', 'Invita a un amigo a ver tu práctica de 5 minutos o juega un mini juego con él.', { w: T(300) }],
+  ['Exposición gradual 6: jugar un partido amistoso corto', 'Juega un partido de 10 minutos con amigos, usando tu respiración y palabra clave si te pones nervioso.', { w: T(600) }]]);
+
+fam('metas_sem', CONF(['metas', 'planificacion'], { m: 'escribir_diario', qs: 'metas semanales deportista SMART jóvenes', pre: ['Ten a mano papel y lápiz; piensa en metas pequeñas y alcanzables para esta semana.'], post: ['Pega las metas en un lugar visible y revisa el avance cada noche.'] }), [
+  ['Metas semanales: una de técnica, una física y una mental', 'Escribe una meta pequeña para cada área con un día y una medida clara.', { w: T(300) }],
+  ['Metas semanales: dividir cada meta en pasos', 'Toma una meta y divídela en 3 pasos fáciles con fechas.', { w: T(300) }],
+  ['Metas semanales: elegir un indicador de proceso', 'Escribe qué harás cada día (por ejemplo 10 minutos de toques) en lugar de solo resultados.', { w: T(300) }],
+  ['Metas semanales: revisión del domingo', 'Marca qué lograste, qué aprendiste y qué cambiarás la próxima semana, sin juzgarte.', { w: T(420) }],
+  ['Metas semanales: celebrar el avance', 'Elige una forma sana de celebrar lo que cumpliste, como compartirlo con tu familia.', { w: T(240) }]]);
+
+fam('gratitud_f', CONF(['gratitud', 'bienestar'], { m: 'escribir_diario', qs: 'diario de gratitud deportista', pre: ['Ten tu cuaderno cerca y respira un momento antes de escribir.'], post: ['Lee lo que escribiste y siente cómo cambia tu ánimo.'] }), [
+  ['Gratitud: tres cosas buenas de hoy', 'Escribe 3 cosas por las que estás agradecido hoy, grandes o pequeñas.', { w: T(240) }],
+  ['Gratitud: personas que te ayudan en el fútbol', 'Escribe a quiénes agradeces en tu camino futbolístico y por qué.', { w: T(300) }],
+  ['Gratitud: lo que te da el fútbol', 'Anota 3 cosas que el fútbol te ha dado, como amigos, salud o diversión.', { w: T(300) }],
+  ['Gratitud: mensaje de agradecimiento', 'Escribe o dile un mensaje corto de gracias a alguien que te apoya.', { w: T(300) }]]);
+
+fam('cierre_dia', M('reset', 'escribir_diario', ['cierre', 'descanso', 'rutina_noche'], { cues: ['Breve y sincero', 'Sin tareas pendientes', 'Respira al terminar'], mis: ['Revisar el celular mientras lo haces', 'Escribir muy largo'], qs: 'rutina de cierre del día deportista sueño', disc: true,
+  pre: ['Haz esto una hora antes de dormir, con luz tenue y sin pantallas.'], post: ['Respira lento 5 veces y deja el cuaderno cerrado hasta mañana.'] }), [
+  ['Cierre del día: tres frases', 'Escribe 3 frases: algo que hiciste bien, algo que aprendiste y algo que harás mañana.', { w: T(240) }],
+  ['Cierre del día: descargar preocupaciones', 'Anota tus preocupaciones del día y al lado una acción posible para mañana; luego cierra el cuaderno.', { w: T(300) }],
+  ['Cierre del día: repaso del entrenamiento', 'Repasa mentalmente la sesión: una jugada buena y una a mejorar, y cómo lo harás distinto.', { w: T(300) }],
+  ['Cierre del día: respiración y gratitud', 'Haz 5 respiraciones 4-6 y piensa en una cosa por la que agradeces; luego duerme tranquilo.', { w: T(240), m: 'respiracion_sentado' }]]);
+
+fam('postpartido', M('reset', 'escribir_diario', ['postpartido', 'aprendizaje', 'reencuadre'], { cues: ['Hechos antes que juicios', 'Una cosa a mejorar', 'Termina con algo positivo'], mis: ['Repasar el partido solo en negativo', 'Compararte con compañeros'], qs: 'análisis postpartido mental futbolista joven', disc: true,
+  pre: ['Espera a que pase la emoción fuerte (al menos 30 minutos) y toma agua antes de escribir.'], post: ['Cierra con una frase amable hacia ti mismo y un plan para el próximo entrenamiento.'] }), [
+  ['Post partido: tres cosas buenas y una a mejorar', 'Anota 3 cosas buenas y 1 cosa concreta para mejorar en el siguiente partido.', { w: T(300) }],
+  ['Post partido: describe tus emociones', 'Anota qué sentiste antes, durante y después del partido, y cómo lo manejaste.', { w: T(300) }],
+  ['Post partido: lo que depende de ti', 'Divide en dos columnas lo que controlas (esfuerzo, actitud) y lo que no (árbitro, resultado).', { w: T(300) }],
+  ['Post partido: una jugada para repasar', 'Elige una jugada y escribe qué viste, qué decidiste y qué harías diferente.', { w: T(360) }],
+  ['Post partido: plan para el próximo entrenamiento', 'Elige una habilidad y un hábito mental a practicar, y escribe cuándo lo harás.', { w: T(300) }]]);
+
+fam('enfoque_f', M('enfoque', 'escaneo_cabeza', ['enfoque', 'atencion', 'concentracion'], { eq: ['balon'], cues: ['Un solo punto de atención', 'Si te distraes, regresa sin culparte', 'Respira mientras miras'], mis: ['Querer concentrarte a la fuerza', 'Pensar en el resultado'], qs: 'ejercicios de enfoque atención deportistas', disc: false,
+  pre: ['Busca un sitio tranquilo; la concentración se entrena igual que el cuerpo, poco a poco.'], post: ['Anota cuántas veces te distrajiste y vuelve a intentarlo mañana para mejorar.'] }), [
+  ['Enfoque: mirar el balón durante un minuto', 'Coloca el balón en el suelo y míralo con atención un minuto, notando colores, textura y costuras.', { w: T(60), m: 'visualizacion_sentado', eq: ['balon'] }],
+  ['Enfoque: cuenta de toques sin distraerte', 'Haz toques suaves contando en voz baja hasta 30 sin que tu mente vague; reinicia si pierdes la cuenta.', { w: T(180), m: 'toques_suela_sitio', eq: ['balon'] }],
+  ['Enfoque: estrecho y amplio', 'Alterna mirar solo el balón y luego todo el campo cada 10 segundos mientras conduces despacio.', { w: T(180), m: 'escaneo_cabeza', eq: ['balon'] }],
+  ['Enfoque: centrarse en el proceso', 'Antes de cada ejercicio, di en voz baja una instrucción clara (por ejemplo "interior, cabeza arriba") y hazlo.', { w: T(240), m: 'toques_interior_exterior', eq: ['balon'] }],
+  ['Enfoque: manejar distracciones', 'Haz un ejercicio sencillo con un sonido de fondo y regresa a tu tarea cada vez que algo te distraiga.', { w: T(240), m: 'toques_suela_sitio', eq: ['balon'], pr: 1 }],
+  ['Enfoque: una sola jugada a la vez', 'Divide un partido imaginario en jugadas; después de cada una, respira y vuelve a empezar de cero.', { w: T(300), m: 'visualizacion_sentado', eq: ['ninguno'], pr: 1 }]]);
+
+fam('reencuadre_f', M('reset', 'escribir_diario', ['reencuadre', 'errores', 'cognitivo'], { cues: ['Pregunta qué aprendes', 'Sé específico', 'Habla como a un amigo'], mis: ['Culparte por todo', 'Negar el error'], qs: 'reencuadre de errores deportista adolescentes', disc: true,
+  pre: ['Piensa en un error reciente que aún te molesta; mirarlo con calma ayuda a aprender de él.'], post: ['Respira lento y escribe una frase que resuma lo que aprendiste.'] }), [
+  ['Reencuadre: qué pasó y qué sentí', 'Escribe con hechos qué ocurrió en el error y qué sentiste, sin adjetivos duros.', { w: T(300) }],
+  ['Reencuadre: qué aprendo de esto', 'Escribe 2 cosas que este error te enseña y 1 cosa que harás igual la próxima vez.', { w: T(300) }],
+  ['Reencuadre: error como información', 'Convierte "soy malo" en "mi pase fue largo, ajusto la fuerza"; escribe 3 ejemplos tuyos.', { w: T(300) }],
+  ['Reencuadre: pregunta del entrenador amable', 'Pregúntate: qué le diría un buen entrenador a un jugador que cometió este error; escribe su respuesta.', { w: T(300) }],
+  ['Reencuadre: error de hace un mes', 'Mira un error del pasado y nota cuánto has mejorado desde entonces; escribe tu progreso.', { w: T(360) }],
+  ['Reencuadre: plan para la próxima oportunidad', 'Escribe cómo actuarás cuando la misma situación se repita, con 2 pasos claros.', { w: T(300) }]]);
+
+fam('reset_ritual', M('reset', 'respiracion_sentado', ['reset', 'errores', 'concentracion', 'ansiedad'], { cues: ['Respirar, soltar, siguiente', 'Gesto físico corto', 'Mirada al frente'], mis: ['Quedarse pensando en el error', 'Hacerlo con prisa'], qs: 'reset mental ritual rápido deporte', disc: true,
+  pre: ['Practica primero en entrenamientos tranquilos; el reset debe estar automático antes del partido.'], post: ['Repite el reset hasta que lo hagas sin pensarlo.'] }), [
+  ['Reset de tres segundos: respira, suelta, siguiente', 'Tras un error, haz una respiración corta, suelta los hombros y di "siguiente"; repite 5 veces con errores imaginados.', { w: T(90) }],
+  ['Reset con gesto: tocar el escudo o el pasto', 'Elige un gesto (tocar el escudo o el pasto) para marcar el cierre de una jugada y practícalo 10 veces.', { w: T(120), m: 'caminata' }],
+  ['Reset con respiración 4-6', 'Haz una respiración 4-6 después de cada error en un ejercicio de toques y sigue.', { w: T(180), eq: ['balon'], m: 'toques_suela_sitio' }],
+  ['Reset con palabra clave en un mini juego', 'En un mini juego, aplica tu reset al primer error y mide en cuántos segundos vuelves a concentrarte.', { w: T(240), eq: ['balon'], m: 'conduccion_trote', pr: 1 }],
+  ['Reset en un partido real', 'Elige 3 momentos del partido (error, gol en contra, descanso) y usa tu ritual en cada uno; luego anota cómo te fue.', { w: T(300), m: 'caminata', pr: 1 }]]);
+
+// ===================== PREP: CALENTAMIENTOS =====================
+const P = (t, m, extra = {}) => ({ p: 'prep', sub: 'calent', m, t: ['calentamiento', ...t], space: 'medium', r0: 2, dr: 0.3, w: T(300), s: 1, rest: 0, ...extra });
+fam('prep_ramp', P(['ramp', 'dinamico', 'prevencion'], 'trote', { imp: 1, c: 60, cues: ['De suave a más activo', 'Respira constante', 'Termina sintiéndote ágil'], mis: ['Empezar muy rápido', 'Saltarse la movilidad'], qs: 'calentamiento dinámico RAMP fútbol',
+  pre: ['Marca un carril de 15 metros en la finca; el calentamiento tiene 3 fases: elevar el pulso, movilizar y activar.'], post: ['Termina con 2 aceleraciones progresivas al 70% y tu cuerpo estará listo.'] }), [
+  ['Calentamiento RAMP de 5 minutos: básico', 'Haz 2 minutos de trote suave, 1 minuto de talones al glúteo y rodillas arriba, y 2 minutos de zancadas con giro.', { w: T(300) }],
+  ['Calentamiento RAMP de 6 minutos con skipping', 'Trote suave 2 min, skipping A y B 2 min, zancadas caminando 1 min y 3 aceleraciones.', { w: T(360) }],
+  ['Calentamiento RAMP de 7 minutos con pasos laterales', 'Trote 2 min, pasos laterales y cruzados 2 min, zancadas con giro 1 min, skipping 2 min.', { w: T(420) }],
+  ['Calentamiento RAMP de 8 minutos con activación', 'Trote 2 min, movilidad de cadera y tobillo 2 min, puente y bird-dog 2 min, aceleraciones 2 min.', { w: T(480) }],
+  ['Calentamiento RAMP de 9 minutos previo a velocidad', 'Trote 2 min, saltitos de pogo 1 min, skipping 2 min, 3 aceleraciones al 70%, 2 al 85% con descanso.', { w: T(540), imp: 2, c: 90 }],
+  ['Calentamiento RAMP de 10 minutos completo', 'Fase de elevar el pulso (3 min), movilidad (3 min), activación (2 min) y potenciación suave (2 min).', { w: T(600), imp: 1, c: 100 }]]);
+
+fam('prep_balon', P(['balon', 'control', 'tecnico'], 'toques_suela_sitio', { eq: ['balon'], imp: 1, c: 60, cues: ['Toques suaves y cabeza arriba', 'De suave a más rápido', 'Alterna pies'], mis: ['Empezar con pases fuertes', 'Mirar solo el balón'], qs: 'calentamiento con balón individual fútbol',
+  pre: ['Con el balón a mano, ve con ritmo de caminata, luego trote y luego carrera suave.'], post: ['Termina con 2 aceleraciones cortas con el balón al pie.'] }), [
+  ['Calentamiento con balón de 5 minutos: toques suaves caminando', 'Camina conduciendo con interior y exterior, y alterna pies; 5 minutos de ritmo calmado.', { w: T(300) }],
+  ['Calentamiento con balón: suelas y V de interior-exterior', 'Alterna 1 minuto de toques de suela y 1 de V de interior-exterior, subiendo el ritmo poco a poco; 6 minutos.', { w: T(360), m: 'toques_interior_exterior' }],
+  ['Calentamiento con balón y pases contra la pared', 'Pases cortos a la pared con 2 toques, cambiando de pie, durante 6 minutos con cabeza arriba.', { w: T(360), eq: ['balon', 'pared'], m: 'pase_pared' }],
+  ['Calentamiento con balón: conducción y giros', 'Conduce y haz giros suaves con la suela y el exterior cada 5 toques; 6 minutos.', { w: T(360), m: 'conduccion_zigzag' }],
+  ['Calentamiento con balón y aceleraciones cortas', 'Conduce al trote y acelera 8 m con el balón cada 40 segundos; 7 minutos.', { w: T(420), m: 'cambio_ritmo_conduccion' }],
+  ['Calentamiento con balón antes del partido', 'Combina toques, pases a la pared, conducción con aceleración y un par de remates suaves; 8 minutos.', { w: T(480), eq: ['balon', 'pared'], m: 'conduccion_trote' }]]);
+
+fam('prep_activ', P(['activacion', 'gluteo', 'core', 'prevencion'], 'puente_gluteo', { imp: 0, cues: ['Siente el músculo trabajando', 'Movimientos lentos', 'Respira normal'], mis: ['Hacerlos rápido', 'Arquear la espalda baja'], qs: 'activación de glúteo y core antes de entrenar',
+  pre: ['Acuéstate sobre un tapete o pasto seco; el objetivo es encender los músculos, no cansarte.'], post: ['Termina con 10 sentadillas lentas y estarás listo para entrenar.'] }), [
+  ['Activación de glúteo: puente y pausa', 'Haz 2 series de 10 puentes de glúteo con pausa de 2 segundos arriba; 4 minutos.', { w: T(240) }],
+  ['Activación de core: bird-dog y dead bug', 'Alterna 8 repeticiones de bird-dog y 8 de dead bug por lado, lentas y controladas; 5 minutos.', { w: T(300), m: 'bird_dog' }],
+  ['Activación lateral de cadera: pasos laterales en cuclillas', 'En media sentadilla, da 10 pasos laterales a cada lado sin que las rodillas se metan; 4 minutos.', { w: T(240), m: 'paso_lateral_banda' }],
+  ['Activación de cadera: elevaciones laterales de pierna acostado', 'De lado, eleva la pierna de arriba 12 veces y cambia; 2 series, sin balancear el cuerpo.', { w: T(240), m: 'puente_gluteo' }],
+  ['Activación completa de 6 minutos', 'Haz puente (10), bird-dog (6 por lado), plancha de 20 s y pasos laterales (8 por lado).', { w: T(360), m: 'plancha' }],
+  ['Activación completa con equilibrio a un pie', 'Suma al circuito de activación 20 segundos de equilibrio a un pie por lado, en total 7 minutos.', { w: T(420), m: 'equilibrio_unipodal' }]]);
+
+fam('prep_movi', P(['movilidad', 'zonas', 'articular'], 'circulos_cadera', { cues: ['Movimientos grandes y suaves', 'Nunca fuerces el rango', 'Respira durante el movimiento'], mis: ['Hacer rebotes bruscos', 'Ir demasiado rápido'], qs: 'movilidad por zonas calentamiento fútbol',
+  pre: ['Haz cada zona 8 a 10 repeticiones por lado con movimientos lentos y suaves.'], post: ['Revisa cómo sientes esa zona y repite si aún está rígida.'] }), [
+  ['Movilidad de tobillos: rodilla a la pared', 'Con el pie a 8 cm de la pared, lleva la rodilla a tocarla sin levantar el talón; 10 por lado.', { w: T(150), m: 'estiramiento_cuadriceps' }],
+  ['Movilidad de cadera: círculos amplios', 'De pie, dibuja círculos grandes con la rodilla en ambos sentidos; 8 por pierna.', { w: T(150), m: 'circulos_cadera' }],
+  ['Movilidad de cadera 90/90', 'Sentado con ambas piernas dobladas a 90 grados, gira las rodillas de un lado al otro suavemente; 10 repeticiones.', { w: T(180), m: 'movilidad_cadera_90_90' }],
+  ['Movilidad de columna: gato y camello', 'En cuatro apoyos, redondea y arquea la espalda lentamente; 10 repeticiones.', { w: T(150), m: 'gato_camello' }],
+  ['Movilidad torácica: rotación en cuatro apoyos', 'Con una mano detrás de la cabeza, abre el codo hacia el techo y regresa; 8 por lado.', { w: T(180), m: 'rotacion_toracica' }],
+  ['Movilidad de hombros: círculos con brazos', 'De pie, haz círculos amplios con los brazos hacia adelante y atrás; 10 de cada uno.', { w: T(120), m: 'circulos_cadera' }],
+  ['Movilidad de isquios: balanceo de pierna', 'Sujeto a una pared, balancea la pierna adelante y atrás con control; 10 por lado.', { w: T(150), m: 'balanceo_piernas' }],
+  ['Movilidad por zonas completa de 8 minutos', 'Recorre tobillos, cadera, columna, tórax y hombros con 8 repeticiones lentas cada uno.', { w: T(480), m: 'circulos_cadera' }]]);
+
+fam('prep_rapido', P(['rapido', 'dinamico', 'sin_tiempo'], 'trote', { imp: 1, c: 40, cues: ['Corto pero efectivo', 'Ritmo creciente', 'Respira fácil'], mis: ['Saltarse el calentamiento por falta de tiempo', 'Arrancar sin movilidad'], qs: 'calentamiento rápido de 5 minutos fútbol',
+  pre: ['Para días con poco tiempo: 5 minutos bien hechos valen más que nada.'], post: ['Si tienes tiempo extra, agrega 2 aceleraciones al 70%.'] }), [
+  ['Calentamiento exprés de 3 minutos', 'Trote 1 min, 10 sentadillas, 10 zancadas y 10 círculos de cadera por lado.', { w: T(180) }],
+  ['Calentamiento exprés de 4 minutos con balón', 'Trote suave 1 min, toques 2 min y 3 aceleraciones cortas al 70% con el balón.', { w: T(240), eq: ['balon'], m: 'conduccion_trote' }],
+  ['Calentamiento exprés de 5 minutos con activación', 'Trote 1 min, movilidad de cadera 1 min, puente 10 y bird-dog 8 por lado, y 2 aceleraciones.', { w: T(300) }],
+  ['Calentamiento exprés de 5 minutos para sprint', 'Trote, skipping, talones al glúteo y 3 aceleraciones progresivas de 10 m.', { w: T(300), imp: 2, c: 60 }],
+  ['Calentamiento exprés de 6 minutos para fuerza', 'Movilidad de cadera, sentadilla lenta, zancadas, plancha de 15 s y puente; 6 minutos sin saltos.', { w: T(360), imp: 0 }]]);
+
+fam('prep_prepartido', P(['prepartido', 'partido', 'rutina'], 'trote', { imp: 1, c: 80, pr: 1, cues: ['Como en el partido, con calma', 'Termina con la mente despejada', 'Respira antes de empezar'], mis: ['Llegar apurado al calentamiento', 'Gastarse en el calentamiento'], qs: 'calentamiento antes del partido fútbol',
+  pre: ['Llega 25 minutos antes al campo para calentar sin apuro y con tu rutina pre-partido.'], post: ['Termina 5 minutos antes del pitazo y toma agua; no te quedes frío.'] }), [
+  ['Calentamiento prepartido en 10 minutos: dinámico y balón', 'Trote 3 min, movilidad 2 min, toques y pases 3 min y 2 aceleraciones.', { w: T(600) }],
+  ['Calentamiento prepartido en 12 minutos: con activación', 'Trote 3 min, movilidad 3 min, activación de glúteo y core 3 min, aceleraciones 3 min.', { w: T(720) }],
+  ['Calentamiento prepartido en 12 minutos con cambios de dirección', 'Trote 3 min, pasos laterales y zigzag suave 3 min, balón 3 min, 3 aceleraciones.', { w: T(720), eq: ['balon'] }],
+  ['Calentamiento prepartido con remates y centros', 'Calienta 6 min y remata 6 balones suaves al arco, repasa tus primeros toques; 12 minutos.', { w: T(720), eq: ['balon', 'arco'], m: 'remate_colocado' }],
+  ['Calentamiento prepartido con respiración y visualización', 'Calentamiento de 10 minutos y 2 minutos de respiración cuadrada y visualización de tu primer toque.', { w: T(720), m: 'visualizacion_sentado', imp: 1, c: 60 }]]);
+
+// ===================== REC: RECUPERACIÓN =====================
+const Rc = (t, m, extra = {}) => ({ p: 'rec', sub: 'rec', m, t: ['recuperacion', ...t], space: 'small', r0: 1, dr: 0.2, w: T(30), s: 2, rest: 10, ...extra });
+fam('rec_estirar', Rc(['estiramiento', 'flexibilidad'], 'estiramiento_cuadriceps', { cues: ['Estira sin dolor, solo tensión suave', 'Respira lento', 'No rebotes'], mis: ['Rebotar al estirar', 'Forzar hasta dolor'], qs: 'estiramientos después de entrenar fútbol',
+  pre: ['Haz estos estiramientos con el cuerpo ya tibio, después de entrenar o de caminar 3 minutos.'], post: ['Repite en el otro lado y sueltas con una exhalación larga.'] }), [
+  ['Estiramiento de cuádriceps de pie', 'Sujeta el pie detrás, rodillas juntas y cadera adelante; 30 segundos por lado.', { w: T(30), m: 'estiramiento_cuadriceps' }],
+  ['Estiramiento de isquiotibiales sentado', 'Sentado con una pierna estirada, inclínate desde la cadera con la espalda recta; 30 segundos por lado.', { w: T(30), m: 'estiramiento_isquios' }],
+  ['Estiramiento de aductores sentado en mariposa', 'Sentado con las plantas de los pies juntas, deja que las rodillas bajen suavemente; 40 segundos.', { w: T(40), m: 'movilidad_cadera_90_90', s: 1 }],
+  ['Estiramiento de glúteo: figura cuatro', 'Acostado, cruza un tobillo sobre la rodilla contraria y acerca la pierna al pecho; 30 segundos por lado.', { w: T(30), m: 'movilidad_cadera_90_90' }],
+  ['Estiramiento de gemelos contra la pared', 'Con la pierna estirada atrás y el talón en el suelo, inclínate hacia la pared; 30 segundos por lado.', { w: T(30), m: 'estiramiento_isquios' }],
+  ['Estiramiento de flexores de cadera en zancada', 'En media rodilla, empuja la cadera hacia adelante con la espalda recta; 30 segundos por lado.', { w: T(30), m: 'zancada_caminando' }],
+  ['Estiramiento de espalda baja: postura del niño', 'De rodillas, siéntate sobre los talones y estira los brazos al frente; 40 segundos de respiración tranquila.', { w: T(40), m: 'gato_camello', s: 1 }],
+  ['Estiramiento de pecho y hombros en la pared', 'Con el antebrazo apoyado en una pared, gira el cuerpo suavemente; 30 segundos por lado.', { w: T(30), m: 'rotacion_toracica' }]]);
+
+fam('rec_movil', Rc(['movilidad', 'suave'], 'circulos_cadera', { w: T(180), s: 1, rest: 0, cues: ['Lento y fluido', 'Sin dolor', 'Respira normal'], mis: ['Ir rápido', 'Forzar el rango'], qs: 'rutina de movilidad suave recuperación fútbol',
+  pre: ['Haz esto al terminar de entrenar o en un día libre, con ropa cómoda.'], post: ['Termina con 3 respiraciones profundas.'] }), [
+  ['Movilidad suave de cadera y rodillas', 'Círculos de cadera, flexión suave de rodillas y balanceos de pierna; 3 minutos.', { w: T(180), m: 'circulos_cadera' }],
+  ['Movilidad suave de columna: gato-camello y rotación', 'Alterna gato-camello (10) y rotación torácica (8 por lado); 4 minutos.', { w: T(240), m: 'gato_camello' }],
+  ['Movilidad suave de tobillos y pies', 'Círculos de tobillo, flexión y extensión del pie y masaje suave de planta con la mano; 3 minutos.', { w: T(180), m: 'estiramiento_cuadriceps' }],
+  ['Movilidad suave 90/90 de cadera', 'Alterna 90/90 de cadera con 10 repeticiones suaves por lado; 4 minutos.', { w: T(240), m: 'movilidad_cadera_90_90' }],
+  ['Movilidad suave de hombros y cuello', 'Círculos de hombros, mirada a un lado y otro y estiramiento lateral del cuello sin tirar; 3 minutos.', { w: T(180), m: 'rotacion_toracica' }],
+  ['Rutina de movilidad suave de 10 minutos', 'Cadera, columna, hombros y tobillos en secuencia, 2 minutos cada zona.', { w: T(600), m: 'circulos_cadera' }]]);
+
+fam('rec_caminar', Rc(['caminata', 'activa', 'aerobico_suave'], 'caminata', { w: T(600), s: 1, rest: 0, space: 'large', imp: 1, c: 60, cues: ['Ritmo en que puedas hablar', 'Hombros relajados', 'Respira por la nariz'], mis: ['Caminar muy rápido', 'Mirar el celular todo el rato'], qs: 'caminata de recuperación fútbol',
+  pre: ['Camina por pasto o camino plano de la finca, sin prisa.'], post: ['Termina con 3 respiraciones profundas y toma agua.'] }), [
+  ['Caminata de recuperación de 10 minutos', 'Camina suave 10 minutos, brazos sueltos y respiración tranquila.', { w: T(600), c: 60 }],
+  ['Caminata de recuperación de 15 minutos con respiración', 'Camina 15 minutos y respira 4 pasos al inhalar y 6 al exhalar; baja el pulso poco a poco.', { w: T(900), c: 90 }],
+  ['Caminata descalzo en pasto', 'Camina descalzo sobre pasto parejo y sin objetos peligrosos 8 minutos, sintiendo el apoyo del pie.', { w: T(480), c: 50 }],
+  ['Caminata de enfriamiento tras el partido', 'Tras el partido camina 8 minutos, hidrátate y revisa si sientes alguna molestia.', { w: T(480), c: 50 }]]);
+
+fam('rec_botella', Rc(['foam', 'masaje', 'miofascial'], 'estiramiento_isquios', { w: T(30), s: 2, rest: 10, cues: ['Presión suave a moderada', 'Respira lento', 'Detente si duele'], mis: ['Rodar sobre huesos o articulaciones', 'Presionar demasiado fuerte'], qs: 'automasaje con botella rodillo casero fútbol',
+  pre: ['Usa una botella plástica llena de agua firme, sin gastarla, y rueda sobre el músculo, no sobre articulaciones.'], post: ['Si hay dolor agudo o un punto muy sensible, para y consulta a un adulto o a un médico.'] }), [
+  ['Automasaje de gemelos con botella', 'Sentado, apoya el gemelo sobre la botella y ruédalo despacio del tobillo a la rodilla; 30 segundos por pierna.', { w: T(30), m: 'estiramiento_isquios' }],
+  ['Automasaje de cuádriceps con botella', 'Boca abajo, rueda el muslo frontal sobre la botella con presión suave; 30 segundos por pierna.', { w: T(30), m: 'estiramiento_cuadriceps' }],
+  ['Automasaje de isquios con botella', 'Sentado con la botella bajo el muslo posterior, rueda lento; 30 segundos por pierna.', { w: T(30), m: 'estiramiento_isquios' }],
+  ['Automasaje de glúteo con botella', 'Sentado en el suelo, apoya un glúteo sobre la botella y mueve la cadera suave; 30 segundos por lado.', { w: T(30), m: 'movilidad_cadera_90_90' }],
+  ['Automasaje de planta del pie con botella', 'Sentado, rueda la planta del pie sobre la botella de talón a punta; 40 segundos por pie.', { w: T(40), m: 'estiramiento_cuadriceps' }],
+  ['Automasaje de espalda alta con botella contra la pared', 'De pie, apoya la botella entre la pared y la espalda alta y baja un poco; 30 segundos suaves.', { w: T(30), m: 'rotacion_toracica' }]]);
+
+fam('rec_resp', Rc(['respiracion', 'calma', 'parasimpatico'], 'respiracion_sentado', { w: T(180), s: 1, rest: 0, cues: ['Exhala más largo que inhalas', 'Cuerpo suelto', 'Sin forzar'], mis: ['Respirar demasiado fuerte', 'Hacerlo con prisa'], qs: 'respiración para recuperar después de entrenar',
+  pre: ['Acuéstate con las piernas en alto contra una pared o siéntate cómodo después de entrenar.'], post: ['Siente el pulso bajar y el cuerpo más flojo y tranquilo.'] }), [
+  ['Respiración de recuperación de 3 minutos', 'Inhala 4 segundos y exhala 6, con la mano en el abdomen, durante 3 minutos.', { w: T(180) }],
+  ['Respiración con piernas en alto', 'Acuéstate con las piernas apoyadas en una pared o tronco bajo y respira 4-6 por 4 minutos.', { w: T(240) }],
+  ['Respiración y escaneo corporal', 'Respira lento y recorre el cuerpo desde los pies hasta la cabeza soltando cada zona; 5 minutos.', { w: T(300) }],
+  ['Respiración de recuperación después del partido', 'Termina con 5 minutos de respiración lenta mirando algo agradable, y toma agua.', { w: T(300) }]]);
+
+fam('rec_sueno', Rc(['sueno', 'habito', 'descanso'], 'escribir_diario', { w: T(300), s: 1, rest: 0, cues: ['Siempre a la misma hora', 'Sin pantallas antes de dormir', 'Cuarto oscuro y tranquilo'], mis: ['Dormir tarde por celular', 'Cambiar el horario cada día'], qs: 'dormir bien deportistas adolescentes hábitos',
+  pre: ['El sueño es parte del entrenamiento: durante la noche tu cuerpo se recupera y crece.'], post: ['Anota cuántas horas dormiste y cómo te sientes al despertar.'] }), [
+  ['Micro-hábito de sueño: hora fija para acostarte', 'Elige una hora de acostarte y levantarte (8 a 10 horas de sueño) y anótala en tu cuaderno.', { w: T(120) }],
+  ['Micro-hábito de sueño: apagar pantallas 30 minutos antes', 'Deja el celular fuera del cuarto 30 minutos antes de dormir y lee o respira.', { w: T(120) }],
+  ['Micro-hábito de sueño: preparar el cuarto', 'Baja la luz, ventila, ordena tu ropa de mañana y deja agua cerca.', { w: T(300) }],
+  ['Micro-hábito de sueño: ritual de 5 minutos', 'Estira suave, respira 4-6 y escribe 3 frases del día antes de dormir.', { w: T(300), m: 'respiracion_sentado' }],
+  ['Micro-hábito de sueño: revisión semanal', 'Anota tus horas de sueño durante la semana y elige un ajuste para mejorar.', { w: T(240) }]]);
+
+fam('rec_hidrat', Rc(['hidratacion', 'habito', 'nutricion'], 'escribir_diario', { w: T(120), s: 1, rest: 0, cues: ['Toma agua durante el día', 'Orina de color claro', 'Bebe antes de tener mucha sed'], mis: ['Tomar solo cuando sientes mucha sed', 'Beber mucho de golpe'], qs: 'hidratación deportistas jóvenes cuánta agua',
+  pre: ['Ten una botella a la vista en tu espacio de entrenamiento y de estudio.'], post: ['Si te sientes mareado o con dolor de cabeza fuerte, avisa a un adulto.'] }), [
+  ['Micro-hábito de hidratación: botella visible', 'Llena una botella al inicio del día y termínala antes de la noche.', { w: T(120) }],
+  ['Micro-hábito de hidratación antes de entrenar', 'Toma un vaso de agua 30 minutos antes y bebe sorbos cada 15 minutos mientras entrenas.', { w: T(120) }],
+  ['Micro-hábito de hidratación después de entrenar', 'Bebe agua en los primeros 15 minutos tras terminar, y come algo ligero.', { w: T(120) }],
+  ['Micro-hábito de hidratación: revisa el color', 'Mira el color de tu orina al final del día: claro es bien; oscuro, toma más agua mañana.', { w: T(120) }]]);
+
+// ===================== TEST =====================
+const Ts = (t, m, extra = {}) => ({ p: 'test', sub: 'test', m, t: ['test', 'medicion', ...t], space: 'medium', r0: 3, dr: 0.5, w: R(3), s: 1, rest: 90, ...extra });
+const TPRE = 'Calienta 5 minutos y descansa lo necesario entre intentos; anota la fecha y tu resultado en el cuaderno.';
+fam('test_jueg', Ts(['control', 'coordinacion', 'jueguitos'], 'jueguitos_pie', { eq: ['balon'], space: 'small', w: R(3), s: 1, cues: ['Toques suaves', 'Mira el balón', 'Cuenta sin prisa'], mis: ['Pegarle fuerte', 'Rendirse tras fallar el primer intento'], qs: 'test jueguitos medir récord',
+  pre: [TPRE], post: ['Cuenta solo los toques seguidos sin que el balón toque el suelo; anota el mejor de 3.'] }), [
+  ['Test de jueguitos: mejor de 3 con los pies', 'Haz 3 intentos y anota el máximo de toques seguidos con los pies, alternando derecho e izquierdo.', {}],
+  ['Test de jueguitos: pie derecho y pie izquierdo por separado', 'Haz 3 intentos con cada pie y compara tus resultados.', { w: R(6) }],
+  ['Test de jueguitos con muslo y cabeza', 'Haz 3 intentos combinando pie, muslo y cabeza, y anota el mejor.', { m: 'jueguitos_muslo_cabeza', rpe: 5 }]]);
+
+fam('test_sprint20', Ts(['velocidad', 'sprint', 'aceleracion'], 'sprint_salida', { space: 'large', imp: 2, c: 12, rest: 120, cues: ['Salida explosiva', 'Corre pasada la meta', 'Cuerpo inclinado'], mis: ['Frenar antes de la meta', 'No descansar entre intentos'], qs: 'test sprint 20 metros cómo medir tiempo',
+  pre: [TPRE, 'Mide 20 metros y marca la salida y la meta con ropa o botellas; pide a un adulto que cronometre.'], post: ['Anota el mejor tiempo de los 3 intentos.'] }), [
+  ['Test de sprint de 20 metros desde parado', 'Sal desde parado y corre 20 m al 100% de técnica, cronometrado por un adulto; 3 intentos.', {}],
+  ['Test de sprint dividido: primeros 10 metros y total 20', 'Cronometra el paso por los 10 m y la llegada a 20 m para ver aceleración y velocidad.', { rpe: 6 }],
+  ['Test de sprint de 20 metros con salida lateral', 'Parte de lado y corre 20 m; compara con el tiempo de la salida de frente.', { rpe: 6 }]]);
+
+fam('test_vert', Ts(['salto', 'potencia', 'explosividad'], 'salto_vertical', { space: 'small', imp: 2, c: 3, w: R(3), cues: ['Brazos atrás y arriba', 'Salta recto', 'Cae suave'], mis: ['Salir caminando antes de saltar', 'Caer con las piernas rígidas'], qs: 'test salto vertical medir en casa pared tiza',
+  pre: [TPRE, 'Marca la pared con tiza: alcanza el punto más alto de pie, salta y marca el punto más alto.'], post: ['Mide la diferencia entre ambas marcas y anota tu mejor intento.'] }), [
+  ['Test de salto vertical con brazos', 'Salta con contramovimiento y brazos, marca la pared y anota la diferencia; 3 intentos.', {}],
+  ['Test de salto vertical sin brazos (manos en cintura)', 'Salta con las manos en la cintura, marca la altura con un adulto observando; 3 intentos.', { rpe: 5 }],
+  ['Test de salto vertical a un pie', 'Con una mano apoyada en la pared, salta con un pie y compara ambas piernas; 2 intentos por pierna.', { w: R(2, true), rpe: 6 }]]);
+
+fam('test_plancha', Ts(['core', 'resistencia_muscular', 'plancha'], 'plancha', { space: 'small', w: T(60), s: 1, rest: 120, rpe: 6, cues: ['Cuerpo recto', 'Respira normal', 'Para si pierdes la forma'], mis: ['Subir o hundir las caderas', 'Contener la respiración'], qs: 'test de plancha tiempo cómo medir',
+  pre: [TPRE], post: ['Detén el cronómetro cuando tu cadera se hunda o suba; no es una prueba de aguante a cualquier costo.'] }), [
+  ['Test de plancha frontal sobre antebrazos', 'Mantén la plancha frontal hasta que pierdas la forma (tope 90 segundos) y anota el tiempo.', { w: T(90) }],
+  ['Test de plancha lateral derecha e izquierda', 'Mide el tiempo en cada lado y compara; tope de 60 segundos por lado.', { w: T(60), m: 'plancha_lateral', s: 2, rest: 60 }],
+  ['Test de plancha con toque de hombro', 'Cuenta cuántos toques de hombro alternos completas en 30 segundos con las caderas estables.', { w: T(30), m: 'plancha_hombros', rpe: 6 }]]);
+
+fam('test_flex', Ts(['fuerza', 'pecho', 'flexion'], 'flexion', { space: 'small', w: T(30), s: 1, rest: 120, cues: ['Cuerpo recto', 'Pecho casi al suelo', 'Ritmo constante'], mis: ['Caderas caídas', 'Medias flexiones'], qs: 'test de flexiones cómo contar',
+  pre: [TPRE], post: ['Cuenta solo las repeticiones con buena técnica y detente cuando la forma se rompa.'] }), [
+  ['Test de flexiones en 30 segundos', 'Haz tantas flexiones con técnica limpia como puedas en 30 segundos y anota el número.', { w: T(30) }],
+  ['Test de flexiones en rodillas en 30 segundos', 'Mismo protocolo apoyando las rodillas, útil si aún no haces completas.', { w: T(30), rpe: 5 }],
+  ['Test de flexiones con tempo de 2 segundos', 'Baja en 2 segundos, sube en 1; cuenta cuántas haces con buena forma hasta 20.', { w: R(20), rpe: 6 }]]);
+
+fam('test_5105', Ts(['agilidad', 'cambio_direccion', 'tiempo'], 'shuttle_cambio_direccion', { space: 'medium', imp: 2, c: 18, w: R(3), rest: 120, cues: ['Cadera baja al girar', 'Toca la marca', 'Sal con explosión'], mis: ['No tocar la marca', 'Girar con las piernas rígidas'], qs: 'test 5-10-5 pro agility medir tiempo',
+  pre: [TPRE, 'Marca 3 líneas separadas 5 m; un adulto cronometra desde la salida hasta cruzar la línea inicial.'], post: ['Anota el mejor tiempo de los 3 intentos.'] }), [
+  ['Test 5-10-5 con giro a la derecha primero', 'Empieza yendo a la derecha, toca línea de 5 m, luego 10 m a la izquierda y 5 m al centro; 3 intentos.', {}],
+  ['Test 5-10-5 con giro a la izquierda primero', 'Repite en espejo hacia la izquierda para comparar el lado débil; 3 intentos.', { rpe: 5 }],
+  ['Test 5-10-5 con balón conducido', 'Conduce el balón durante todo el recorrido y anota el tiempo; 2 intentos.', { eq: ['balon'], w: R(2), rpe: 6 }]]);
+
+fam('test_largo', Ts(['salto', 'potencia', 'salto_largo'], 'salto_largo', { space: 'medium', imp: 2, c: 3, w: R(3), cues: ['Brazos atrás y adelante', 'Cae estable', 'Mide hasta el talón'], mis: ['Caerse hacia atrás', 'Medir desde el punto equivocado'], qs: 'test salto largo a pies juntos medir',
+  pre: [TPRE, 'Marca una línea de salida y usa una cuerda o pasos para medir; el salto vale solo si te mantienes de pie.'], post: ['Mide desde la línea hasta el talón más cercano y anota el mejor de 3.'] }), [
+  ['Test de salto largo a pies juntos', 'Salta con los dos pies, cae sin dar pasos y mide; 3 intentos.', {}],
+  ['Test de salto largo con pausa de 3 segundos', 'Salta y mantente 3 segundos para validar el intento; 3 intentos.', { rpe: 5 }],
+  ['Test de salto largo a un pie por pierna', 'Haz 2 saltos con cada pierna con caída estable y compara las distancias.', { w: R(2, true), rpe: 6 }]]);
+
+fam('test_equilibrio', Ts(['equilibrio', 'prevencion', 'propiocepcion'], 'equilibrio_unipodal', { space: 'small', w: T(30), s: 2, rest: 30, imp: 0, cues: ['Mirada fija', 'Rodilla suave', 'Respira normal'], mis: ['Mirar al suelo moviendo la cabeza', 'Bloquear la rodilla'], qs: 'test de equilibrio a un pie',
+  pre: [TPRE], post: ['Compara ambas piernas: una diferencia grande es una pista para trabajar más esa pierna.'] }), [
+  ['Test de equilibrio a un pie con ojos abiertos', 'Mantén el equilibrio hasta 30 segundos por pierna y anota el tiempo.', { w: T(30) }],
+  ['Test de equilibrio a un pie con ojos cerrados', 'Con una pared a tu lado por seguridad, mantén hasta 15 segundos por pierna con ojos cerrados.', { w: T(15), rpe: 5 }],
+  ['Test de alcance en tres direcciones', 'Apoya un pie y con el otro toca lo más lejos que puedas adelante, atrás y al lado sin perder el equilibrio; compara las piernas.', { w: R(3, true), rpe: 5 }]]);
+
+fam('test_aerobico', Ts(['resistencia', 'aerobico', 'pulso'], 'carrera_progresiva', { space: 'large', imp: 1, c: 100, w: T(360), s: 1, rest: 0, rpe: 6, cues: ['Ritmo parejo', 'No salgas rápido', 'Escucha tu respiración'], mis: ['Salir muy rápido y agotarse', 'No marcar el punto de inicio'], qs: 'test de 6 minutos de carrera resistencia',
+  pre: [TPRE, 'Marca un circuito en la finca y pide a un adulto que cuente las vueltas.'], post: ['Camina 3 minutos después y toma agua; anota la distancia o las vueltas.'] }), [
+  ['Test de 6 minutos: distancia recorrida', 'Corre o trota a ritmo parejo 6 minutos y anota la distancia o vueltas; no es una carrera, es una medición.', { w: T(360) }],
+  ['Test de recuperación de pulso en 1 minuto', 'Después de 3 minutos de trote moderado, para y mide tus pulsaciones al instante y 1 minuto después.', { w: T(240), rpe: 5 }],
+  ['Test de 15-15: repeticiones completadas con buena técnica', 'Haz bloques de 6 repeticiones 15-15 al 80% y cuenta cuántos bloques completas con buena técnica hasta 3.', { w: T(180), s: 3, rest: 90, rpe: 7 }]]);

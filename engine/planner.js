@@ -114,7 +114,8 @@ export function addMatch(state, date, kind = 'partido') {
 function dayAt(state, date) { return state.plan?.weeks.flatMap((w) => w.days).find((d) => d.date === date); }
 function force(state, date, type, minutes) {
   const d = dayAt(state, date); if (!d) return; const wk = state.plan.weeks.find((w) => w.days.includes(d)); const lim = limits(state.profile, wk?.mult ?? 1);
-  d.rest = false; d.session = buildSession(state.profile, { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } }, type, minutes, { used: { week: 0, session: 0 }, lim, day: diffDays(state.plan.startDate, date), r: rng(state.seed + 11), real: state.model });
+  const others = (wk?.days || []).filter((x) => x !== d).reduce((a, x) => a + (x.session?.contacts || 0), 0);
+  d.rest = false; d.session = buildSession(state.profile, { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } }, type, minutes, { used: { week: others, session: 0 }, lim, day: diffDays(state.plan.startDate, date), r: rng(state.seed + 11), real: state.model });
 }
 export function applyMatches(state) {
   if (!state.plan) return;
