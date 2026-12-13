@@ -1,2 +1,2 @@
 { "name": "yo-mas", "version": "0.1.0", "type": "module", "private": true,
-  "scripts": { "test": "node test/engine.test.js && node test/formcheck.test.js && node test/sim.test.js", "demo": "node test/demo.js" } }
+  "scripts": { "test": "node test/engine.test.js && node test/formcheck.test.js && node test/sim.test.js && node test/feed.test.js", "demo": "node test/demo.js" } }

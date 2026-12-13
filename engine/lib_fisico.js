@@ -4,10 +4,14 @@
 export const LIB_FISICO = [];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const DISC = 'Esto es apoyo para entrenar la mente y no reemplaza a un psicólogo ni a un médico; si la ansiedad es fuerte o dura varios días, cuéntaselo a un adulto de confianza o a un profesional.';
-const SEG = 'Todo con peso corporal, sin material extra.';
+const SEGS = ['Todo con peso corporal, sin material extra.', 'Solo necesitas tu peso corporal; nada de material extra.', 'Se hace con tu peso corporal y nada más.', 'Sin pesas ni material: tu peso corporal es suficiente.'];
+const SEG_LAZO = 'Solo necesitas el lazo y tu peso corporal.';
+const hashK = (str) => { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; };
 // B: p pillar, sub, m motion, t tags, eq, space, imp, pos, pr, r0/dr (rpe inicial y aumento por paso), w work base, s sets, rest, c contactos por serie,
 // pre/post pasos fijos, cues, mis, qs (búsqueda), disc (aviso apoyo no clínico)
 // V: [nombre, detalle(s), {w,s,rest,c,imp,m,rpe,lvl,sp,eq,cue,mis,tags}]
+const PRE_SEEN = {};
+const PRE_ALT = {};
 function fam(key, B, V) {
   const n = V.length;
   V.forEach(([name, det, o = {}], i) => {
@@ -21,7 +25,10 @@ function fam(key, B, V) {
     if (imp > 0) while (c * sets > 150 && sets > 1) sets--;
     const t = (w.mode === 'time' ? w.sec : reps * 3 || 20);
     const min = clamp(Math.round((sets * (t + (o.rest ?? B.rest)) / 60) + 2), 2, 30);
-    const pre = [...(B.pre || [])]; if (B.p === 'fisico' && pre.length) pre[0] = pre[0] + ' ' + SEG;
+    const pre = [...(B.pre || [])];
+    // Primera frase variada entre familias que compartían la misma plantilla de calentamiento.
+    if (pre.length && PRE_ALT[pre[0]]) { const k = (PRE_SEEN[pre[0]] ||= []); if (!k.includes(key)) k.push(key); pre[0] = PRE_ALT[pre[0]][(k.indexOf(key)) % PRE_ALT[pre[0]].length]; }
+    if (B.p === 'fisico' && pre.length) pre[0] = pre[0] + ' ' + ((B.eq || []).includes('lazo') ? SEG_LAZO : SEGS[(hashK(key) + step) % SEGS.length]);
     const steps = [...pre, ...(Array.isArray(det) ? det : [det]), ...(B.post || [])]; if (B.disc) steps.push(DISC);
     LIB_FISICO.push({
       id, fam: key, step, stage: null, name, pillar: B.p, sub: B.sub, tags: [...B.t, ...(o.tags || [])],
@@ -100,7 +107,7 @@ fam('patinador', { p: 'fisico', sub: 'pliometria', m: 'patinador_lateral', t: ['
   ['Patinador medio de 1 metro', 'Aumenta la distancia a 1 metro con control; mide con dos marcas en el suelo.', { w: R(8), c: 8 }],
   ['Patinador continuo a ritmo medio', 'Encadena saltos laterales sin parada durante 15 segundos con aterrizajes suaves.', { w: T(15), c: 20 }],
   ['Patinador con giro de brazos', 'Mantén el ritmo continuo y balancea los brazos de forma amplia al cruzar, tronco firme.', { w: T(15), c: 20 }],
-  ['Patinador largo con parada', 'Salta 1.3 metros y detente 2 segundos en cada aterrizaje; solo 6 saltos por serie.', { w: R(6), c: 6, rpe: 7 }]]);
+  ['Patinador largo con parada', 'Salta 1,3 metros y detente 2 segundos en cada aterrizaje; solo 6 saltos por serie.', { w: R(6), c: 6, rpe: 7 }]]);
 
 fam('bounding', { p: 'fisico', sub: 'pliometria', m: 'bounding', t: ['pliometria', 'zancada', 'potencia'], space: 'large', imp: 2, r0: 4, dr: 0.7, w: R(6), s: 3, rest: 90, c: 6,
   pre: ['Calienta con trote y skipping suave; usa pasto parejo y firme o piso techado.'], post: ['Camina de vuelta a la salida y recupera 90 segundos entre series.'],
@@ -110,7 +117,7 @@ fam('bounding', { p: 'fisico', sub: 'pliometria', m: 'bounding', t: ['pliometria
   ['Bounding a 10 metros al 70%', 'Alarga los pasos saltados con 70% de esfuerzo y recorre 10 metros con control.', { w: R(7), c: 7 }],
   ['Bounding alterno con brazos coordinados', 'Brazo izquierdo con pierna derecha y viceversa; foco en la coordinación y ritmo parejo.', { w: R(7), c: 7 }],
   ['Bounding con sprint final de 5 metros', 'Haz 6 saltos largos y al final corre 5 metros acelerando, bajando velocidad poco a poco.', { w: R(6), c: 11, imp: 3, rpe: 7 }],
-  ['Bounding de 15 metros controlado', 'Recorre 15 metros con zancadas saltadas y aterrizajes seguros; haz solo 2 o 3 pasadas por serie.', { w: R(10), c: 10, imp: 3, rpe: 8, s: 2 }]]);
+  ['Bounding de 15 metros controlado', 'Recorre 15 metros con zancadas saltadas y aterrizajes seguros; haz solo 2 o 3 pasadas por serie.', { w: R(10), c: 16, imp: 3, rpe: 7, s: 2 }]]);
 
 fam('tijera_saltada', { p: 'fisico', sub: 'pliometria', m: 'salto_tijera', t: ['pliometria', 'zancada', 'equilibrio'], space: 'small', imp: 2, r0: 3, dr: 0.8, w: R(8), s: 3, rest: 60, c: 8,
   pre: ['Calienta con 10 zancadas caminando y busca piso firme.'], post: ['Mantén el tronco erguido y que la rodilla delantera no pase mucho de los dedos.'],
@@ -146,6 +153,7 @@ fam('escalon_bajo', { p: 'fisico', sub: 'pliometria', m: 'saltos_cajon_bajo', t:
 
 // ===================== FÍSICO: VELOCIDAD =====================
 const CAL_V = 'Calienta 5 minutos: trote, skipping, talones al glúteo y dos aceleraciones progresivas al 70%.';
+PRE_ALT[CAL_V] = [CAL_V, 'Antes de arrancar, trota 5 minutos y suma skipping, talones al glúteo y dos aceleraciones que sientas como un 70% de tu máximo.', 'Haz un calentamiento de 5 minutos: trote suave, skipping, talones al glúteo y dos carreras progresivas a un ritmo cómodo (70%).', 'Activa el cuerpo 5 minutos con trote, skipping, talones al glúteo y dos aceleraciones que vayan de suave a fuerte (hasta un 70%).', 'Date 5 minutos de trote con skipping y talones al glúteo, y cierra con dos aceleraciones al 70% de esfuerzo.'];
 fam('salida', { p: 'fisico', sub: 'velocidad', m: 'sprint_salida', t: ['velocidad', 'aceleracion', 'salida'], space: 'large', imp: 2, r0: 4, dr: 0.5, w: R(4), s: 2, rest: 90, c: 26,
   pre: [CAL_V, 'Marca una salida y una meta a 10 metros con botellas o ropa.'], post: ['Camina de regreso; recupera completo antes de la siguiente carrera.'],
   cues: ['Cuerpo inclinado hacia adelante', 'Pasos cortos y potentes al inicio', 'Brazos rápidos'], mis: ['Pararse erguido de golpe', 'Salir sin calentar'], qs: 'técnica de salida aceleración fútbol' }, [
@@ -193,7 +201,7 @@ fam('resist_cuerpo', { p: 'fisico', sub: 'velocidad', m: 'sprint_salida', t: ['v
 fam('accel_posicion', { p: 'fisico', sub: 'velocidad', m: 'sprint_salida', t: ['velocidad', 'aceleracion', 'reaccion'], space: 'large', imp: 2, r0: 4, dr: 0.5, w: R(4), s: 2, rest: 90, c: 24,
   pre: [CAL_V, 'Marca una meta a 10 metros y despeja el terreno.'], post: ['Regresa caminando y repite alternando lados o brazos.'],
   cues: ['Levántate rápido', 'Primeros pasos cortos', 'Brazos fuertes'], mis: ['Perder tiempo pensando', 'Pasos muy largos al inicio'], qs: 'aceleración desde posiciones diferentes fútbol' }, [
-  ['Aceleración desde de pie en 10 metros', 'Párate con los pies juntos y arranca a tope de técnica 10 metros, cuerpo inclinado.', {}],
+  ['Aceleración desde de pie en 10 metros', 'Párate con los pies juntos y arranca fuerte, con buena técnica, durante 10 metros y con el cuerpo inclinado.', {}],
   ['Aceleración desde de rodillas', 'Arrodíllate en pasto blando, levántate de inmediato con un pie adelante y corre 10 metros.', {}],
   ['Aceleración desde sentado en el suelo', 'Siéntate con las piernas estiradas, ponte en pie rápido y corre 10 metros.', {}],
   ['Aceleración desde boca abajo', 'Acuéstate boca abajo con las manos junto al pecho, empuja, levántate y corre 10 metros.', { c: 26 }],
@@ -214,6 +222,7 @@ fam('reaccion_senal', { p: 'fisico', sub: 'velocidad', m: 'desmarque_carrera', t
 
 // ===================== FÍSICO: AGILIDAD Y CAMBIO DE DIRECCIÓN =====================
 const CAL_A = 'Calienta 5 minutos: trote, pasos laterales, skipping y 2 aceleraciones cortas al 70%.';
+PRE_ALT[CAL_A] = [CAL_A, 'Trota 5 minutos y combina pasos laterales, skipping y dos aceleraciones cortas al 70% para soltar las piernas.', 'Antes de empezar haz 5 minutos de trote con pasos laterales y skipping, y termina con dos arranques cortos al 70%.', 'Calentamiento de 5 minutos: trote, desplazamientos laterales, skipping y 2 aceleraciones cortas a un 70% de esfuerzo.'];
 fam('cod_5105', { p: 'fisico', sub: 'agilidad', m: 'shuttle_cambio_direccion', t: ['agilidad', 'cambio_direccion', 'test'], space: 'medium', imp: 2, r0: 4, dr: 0.6, w: R(3), s: 2, rest: 90, c: 18,
   pre: [CAL_A, 'Marca tres puntos en línea, separados 5 m: izquierda, centro y derecha, con botellas o ropa.'], post: ['Frena siempre con 2 o 3 pasos cortos y rodilla sobre el tobillo; descansa completo.'],
   cues: ['Baja la cadera al frenar', 'Empuja con el pie de afuera', 'Cabeza arriba'], mis: ['Frenar con las piernas rígidas', 'Cruzar los pies al girar'], qs: 'ejercicio 5-10-5 cambio de dirección fútbol' }, [
@@ -278,6 +287,7 @@ fam('frenado', { p: 'fisico', sub: 'agilidad', m: 'shuttle_cambio_direccion', t:
 
 // ===================== FÍSICO: FUERZA CON PESO CORPORAL =====================
 const CAL_F = 'Calienta 4 minutos: trote suave, círculos de cadera y 10 sentadillas sin carga.';
+PRE_ALT[CAL_F] = [CAL_F, 'Antes de empezar, 4 minutos de trote suave, círculos de cadera y 10 sentadillas solo con tu peso.', 'Soltarse primero: trota suave 4 minutos, haz círculos de cadera y 10 sentadillas sin peso extra.', 'Dedica 4 minutos a trotar suave, mover la cadera en círculos y hacer 10 sentadillas sin carga.', 'Entra en calor 4 minutos con trote suave, círculos de cadera y 10 sentadillas livianas, sin carga.'];
 const CAL_F2 = 'Calienta 3 minutos con movilidad de hombros y cadera.';
 fam('sentadilla_f', { p: 'fisico', sub: 'fuerza', m: 'sentadilla', t: ['fuerza', 'piernas', 'sentadilla'], space: 'small', r0: 3, dr: 0.6, w: R(10), s: 3, rest: 60,
   pre: [CAL_F, 'Pies al ancho de hombros, puntas ligeramente hacia afuera.'], post: ['Mantén la espalda recta y los talones pegados al suelo en todo momento.'],
@@ -656,7 +666,7 @@ fam('anclaje_54321', M('reset', 'respiracion_sentado', ['ansiedad', 'anclaje', '
 fam('rutina_prepartido', M('enfoque', 'visualizacion_sentado', ['rutina', 'pre_partido', 'ansiedad', 'confianza'], { cues: ['Siempre el mismo orden', 'Tranquilo, no apurado', 'Una cosa a la vez'], mis: ['Saltarse pasos cuando estás nervioso', 'Cambiar la rutina el día del partido'], qs: 'rutina pre-partido futbolistas jóvenes ansiedad', disc: true,
   pre: ['Escribe tu rutina en un papel para repetirla igual cada partido; así tu mente sabe qué viene.'], post: ['Practica la rutina también en entrenamientos para que se vuelva automática.'] }), [
   ['Rutina la noche antes del partido', 'Prepara el equipo, hidratación y ropa, repasa tu plan en 3 frases y haz respiración 4-6 antes de dormir.', { w: T(300) }],
-  ['Rutina de la mañana del partido', 'Desayuna ligero, estira 5 minutos, escucha música tranquila y repite tu palabra clave.', { w: T(420), m: 'caminata' }],
+  ['Rutina de la mañana del partido', 'Desayuna algo que te caiga bien, estira 5 minutos, escucha música tranquila y repite tu palabra clave.', { w: T(420), m: 'caminata' }],
   ['Rutina una hora antes del partido', 'Revisa el equipo, camina 5 minutos, haz 3 suspiros fisiológicos y visualiza tu primer toque.', { w: T(420), m: 'caminata' }],
   ['Rutina 15 minutos antes de salir', 'Calienta, haz 4 ciclos de respiración cuadrada y repite una frase positiva.', { w: T(300) }],
   ['Rutina de 5 minutos justo antes del pitazo', 'Respira, ata tus botines con calma, toca el pasto y di tu palabra clave.', { w: T(240) }],
@@ -673,7 +683,7 @@ fam('palabra_clave', M('enfoque', 'visualizacion_sentado', ['palabra_clave', 'an
 const VIS = (t, extra = {}) => M('visual', 'visualizacion_sentado', ['visualizacion', ...t], { cues: ['Usa todos los sentidos', 'Hazlo como si ocurriera ahora', 'Termina con un buen resultado'], mis: ['Distraerte con pensamientos', 'Imaginar solo el resultado, no el proceso'], disc: false, ...extra });
 fam('vis_jugada', VIS(['jugada', 'tecnica'], { qs: 'visualización deportiva jugada fútbol', pre: ['Siéntate cómodo, cierra los ojos y haz 3 respiraciones lentas.'], post: ['Abre los ojos y anota en una frase qué viste y cómo te sentiste.'] }), [
   ['Visualizar un pase simple y limpio', 'Imagina recibir el balón, mirar a tu alrededor y dar un pase firme al pie de un compañero; repite 5 veces.', { w: T(150) }],
-  ['Visualizar tu mejor jugada de ayer', 'Recuerda una jugada que te salió bien, véala con detalle: lugar, sonido, tu respiración.', { w: T(180) }],
+  ['Visualizar tu mejor jugada de ayer', 'Recuerda una jugada que te salió bien y revívela con detalle: el lugar, los sonidos, tu respiración.', { w: T(180) }],
   ['Visualizar una jugada típica de tu posición', 'Imagínate haciendo el movimiento más importante de tu posición, desde el desmarque hasta el pase o remate.', { w: T(180) }],
   ['Visualizar una jugada bajo presión', 'Imagina que un rival te presiona, tú escaneas, controlas y resuelves con calma; repite con distintos finales.', { w: T(210), pr: 1 }],
   ['Visualizar una jugada completa de ataque con remate', 'Imagina un ataque desde que recibes hasta el remate; ve cada paso a ritmo de juego.', { w: T(240), pr: 1 }],
@@ -732,13 +742,13 @@ fam('conf_valentia', CONF(['valentia', 'retos', 'ansiedad'], { disc: true, m: 'c
   ['Reto de valentía 5: intentar un pase arriesgado', 'Elige un momento seguro del entrenamiento para intentar un pase con riesgo y valora el intento.', { w: T(120) }],
   ['Reto de valentía 6: hablar con el entrenador', 'Prepara una pregunta o una necesidad y díselo con tus propias palabras al entrenador.', { w: T(180) }]]);
 
-fam('conf_expo', CONF(['exposicion_gradual', 'ansiedad', 'miedo'], { disc: true, m: 'caminata', pr: 1, space: 'medium', qs: 'exposición gradual ansiedad adolescentes deporte', pre: ['Haz una lista de situaciones que te dan nervios y ordénalas de 0 a 10; empieza por las más bajas.'], post: ['Mide tu nivel de nervios de 0 a 10 antes y después, y anótalo; el cuerpo aprende que es seguro.'] }), [
-  ['Exposición gradual 1: lista de miedos y escala de 0 a 10', 'Escribe 6 situaciones de fútbol que te incomodan y califícalas de 0 a 10, de menor a mayor.', { w: T(420), m: 'escribir_diario', pr: 0 }],
-  ['Exposición gradual 2: practicar delante de una persona', 'Haz tus toques o un ejercicio sencillo delante de un familiar de confianza durante 3 minutos.', { w: T(240) }],
-  ['Exposición gradual 3: practicar delante de dos personas', 'Repite el ejercicio con dos personas mirando; nota tus nervios y respira.', { w: T(240) }],
-  ['Exposición gradual 4: mostrar una habilidad a la familia', 'Muestra a tu familia un truco que sabes y recibe sus comentarios con calma.', { w: T(300) }],
-  ['Exposición gradual 5: practicar con un vecino o amigo', 'Invita a un amigo a ver tu práctica de 5 minutos o juega un mini juego con él.', { w: T(300) }],
-  ['Exposición gradual 6: jugar un partido amistoso corto', 'Juega un partido de 10 minutos con amigos, usando tu respiración y palabra clave si te pones nervioso.', { w: T(600) }]]);
+fam('conf_expo', CONF(['exposicion_gradual', 'ansiedad', 'miedo'], { disc: true, m: 'caminata', pr: 1, space: 'medium', qs: 'retos con público nervios adolescentes deporte', pre: ['Haz una lista de situaciones que te ponen nervioso y ordénalas de la más fácil a la más difícil; empieza por las fáciles.'], post: ['Anota cómo te sentiste antes y después; cada intento cuenta, aunque no salga perfecto, y puedes parar cuando quieras.'] }), [
+  ['Retos con público 1: lista de situaciones que te ponen nervioso', 'Escribe 6 situaciones de fútbol que te ponen nervioso y ordénalas de la más fácil a la más difícil.', { w: T(420), m: 'escribir_diario', pr: 0 }],
+  ['Retos con público 2: practicar delante de una persona', 'Haz tus toques o un ejercicio sencillo delante de un familiar de confianza durante 3 minutos.', { w: T(240) }],
+  ['Retos con público 3: practicar delante de dos personas', 'Repite el ejercicio con dos personas mirando; nota tus nervios y respira.', { w: T(240) }],
+  ['Retos con público 4: mostrar una habilidad a la familia', 'Muestra a tu familia un truco que sabes y recibe sus comentarios con calma.', { w: T(300) }],
+  ['Retos con público 5: practicar con un vecino o amigo', 'Invita a un amigo a ver tu práctica de 5 minutos o juega un mini juego con él.', { w: T(300) }],
+  ['Retos con público 6: jugar un partido amistoso corto', 'Juega un partido de 10 minutos con amigos, usando tu respiración y palabra clave si te pones nervioso.', { w: T(600) }]]);
 
 fam('metas_sem', CONF(['metas', 'planificacion'], { m: 'escribir_diario', qs: 'metas semanales deportista SMART jóvenes', pre: ['Ten a mano papel y lápiz; piensa en metas pequeñas y alcanzables para esta semana.'], post: ['Pega las metas en un lugar visible y revisa el avance cada noche.'] }), [
   ['Metas semanales: una de técnica, una física y una mental', 'Escribe una meta pequeña para cada área con un día y una medida clara.', { w: T(300) }],
@@ -913,6 +923,7 @@ fam('rec_hidrat', Rc(['hidratacion', 'habito', 'nutricion'], 'escribir_diario', 
 // ===================== TEST =====================
 const Ts = (t, m, extra = {}) => ({ p: 'test', sub: 'test', m, t: ['test', 'medicion', ...t], space: 'medium', r0: 3, dr: 0.5, w: R(3), s: 1, rest: 90, ...extra });
 const TPRE = 'Calienta 5 minutos y descansa lo necesario entre intentos; anota la fecha y tu resultado en el cuaderno.';
+PRE_ALT[TPRE] = [TPRE, 'Haz un calentamiento de 5 minutos, descansa entre intentos todo lo que necesites y apunta la fecha y tu resultado.', 'Calienta bien (5 minutos) y no tengas afán entre intentos; al terminar escribe la fecha y tu marca en el cuaderno.', 'Primero 5 minutos de calentamiento; entre intento e intento descansa a gusto, y anota la fecha y tu resultado.', 'Entra en calor 5 minutos, recupérate bien entre intentos y deja registrada la fecha y tu marca.', 'Calienta 5 minutos, tómate el descanso que pida el cuerpo entre intentos y guarda la fecha y el resultado en tu cuaderno.', 'Antes del test, 5 minutos de calentamiento; entre intentos descansa lo necesario y anota fecha y resultado.', 'Prepárate con 5 minutos de calentamiento; descansa entre intentos y registra la fecha con tu resultado.', 'Calentamiento de 5 minutos, descanso libre entre intentos y, al final, fecha y resultado anotados en el cuaderno.', 'Activa el cuerpo 5 minutos, descansa lo que haga falta entre intentos y escribe la fecha y tu marca.'];
 fam('test_jueg', Ts(['control', 'coordinacion', 'jueguitos'], 'jueguitos_pie', { eq: ['balon'], space: 'small', w: R(3), s: 1, cues: ['Toques suaves', 'Mira el balón', 'Cuenta sin prisa'], mis: ['Pegarle fuerte', 'Rendirse tras fallar el primer intento'], qs: 'test jueguitos medir récord',
   pre: [TPRE], post: ['Cuenta solo los toques seguidos sin que el balón toque el suelo; anota el mejor de 3.'] }), [
   ['Test de jueguitos: mejor de 3 con los pies', 'Haz 3 intentos y anota el máximo de toques seguidos con los pies, alternando derecho e izquierdo.', {}],
@@ -966,3 +977,7 @@ fam('test_aerobico', Ts(['resistencia', 'aerobico', 'pulso'], 'carrera_progresiv
   ['Test de 6 minutos: distancia recorrida', 'Corre o trota a ritmo parejo 6 minutos y anota la distancia o vueltas; no es una carrera, es una medición.', { w: T(360) }],
   ['Test de recuperación de pulso en 1 minuto', 'Después de 3 minutos de trote moderado, para y mide tus pulsaciones al instante y 1 minuto después.', { w: T(240), rpe: 5 }],
   ['Test de 15-15: repeticiones completadas con buena técnica', 'Haz bloques de 6 repeticiones 15-15 al 80% y cuenta cuántos bloques completas con buena técnica hasta 3.', { w: T(180), s: 3, rest: 90, rpe: 7 }]]);
+
+// Ajustes de animación (motion) donde la figura genérica no leía bien el ejercicio.
+const MOTION_FIX = { resp_46_2: 'puente_gluteo', resp_diafragma_2: 'puente_gluteo', rec_resp_2: 'puente_gluteo', conf_autoconv_1: 'escribir_diario', prep_prepartido_5: 'trote', resist_cuerpo_2: 'mountain_climbers', resist_cuerpo_6: 'mountain_climbers', nordico_r_1: 'puente_gluteo', copenhague_s_2: 'puente_gluteo', bounding_1: 'zancada_caminando', cod_5105_1: 'caminata', cod_t_1: 'caminata', zigzag_marcas_1: 'caminata', prep_movi_6: 'rotacion_toracica', stepup_f_1: 'saltos_cajon_bajo', stepup_f_2: 'saltos_cajon_bajo', stepup_f_4: 'saltos_cajon_bajo', stepup_f_5: 'saltos_cajon_bajo', conf_valentia_2: 'hablar_comunicar', conf_valentia_3: 'hablar_comunicar' };
+for (const e of LIB_FISICO) if (MOTION_FIX[e.id]) e.motion = MOTION_FIX[e.id];

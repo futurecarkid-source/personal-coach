@@ -62,7 +62,7 @@ for (const id of BODY_IDS) {
     ok(Math.min(...pts.map((p) => p[1])) <= S.pose.lift + 12, id + ': cuerpo flotando sin lift (t=' + (i / 40).toFixed(2) + ')');
   }
   // props válidos
-  for (const p of m.props || []) ok(['wall', 'goal', 'marks', 'rope', 'mat', 'bench', 'hill', 'wallTarget'].includes(p.type), id + ': prop desconocido ' + p.type);
+  for (const p of m.props || []) ok(['wall', 'goal', 'marks', 'rope', 'mat', 'bench', 'hill', 'wallTarget', 'band'].includes(p.type), id + ': prop desconocido ' + p.type);
 }
 // ritmos clave
 const dur = (id) => MOTIONS[id].dur;

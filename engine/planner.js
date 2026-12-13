@@ -7,7 +7,7 @@ import { createModel, selectDiverse, recordFeedback, decay, clamp, rng, scoreExe
 import { buildProfile } from './profile.js';
 import { DAY_TYPES, WEEK, HARD_TYPES, limits, eligible } from './rules.js';
 import { verifyPlan } from './verify.js';
-import { learnSession, fitnessFatigue, effortFlag } from './brain.js';
+import { learnSession, fitnessFatigue, effortFlag, fbOf, numOr } from './brain.js';
 import { readinessScore, readinessTrend, acwr, wellbeingAlerts } from './readiness.js';
 import { sanitizeAnswers, isIso } from './sanitize.js';
 
@@ -160,15 +160,25 @@ export function adaptSession(state, base, s, date) {
 }
 function rebuildItems(state, type, date, mins) {
   const m = { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } };
-  return buildSession(state.profile, m, type, mins, { used: { week: 0, session: 0 }, lim: limits(state.profile, 1), day: Math.max(0, state.plan ? diffDays(state.plan.startDate, date) : 0), r: rng(state.seed + 3), real: state.model }).items;
+  // los contactos que ya llevan los demás días de la semana cuentan: una sesión de reemplazo no puede reventar el tope semanal
+  const wk = state.plan?.weeks.find((w) => w.days.some((d) => d.date === date)); const others = (wk?.days || []).filter((d) => d.date !== date).reduce((a, d) => a + (d.session?.contacts || 0), 0);
+  return buildSession(state.profile, m, type, mins, { used: { week: others, session: 0 }, lim: limits(state.profile, wk?.mult ?? 1), day: Math.max(0, state.plan ? diffDays(state.plan.startDate, date) : 0), r: rng(state.seed + 3), real: state.model }).items;
 }
 // Dificultad adaptativa: cada ejercicio se cambia por la variante de su familia que corresponde a tu paso actual.
 export function retarget(state, session, date) {
   const out = clone(session); const dt = DAY_TYPES[out.type]; const dnum = state.plan ? diffDays(state.plan.startDate, date) : 0;
+  // La variante nunca puede duplicar un ejercicio de la sesión ni empujar los contactos pliométricos por encima de los límites reales.
+  const wk = state.plan?.weeks.find((w) => w.days.some((d) => d.date === date)); const lim = limits(state.profile, wk?.mult ?? 1);
+  const weekOthers = (wk?.days || []).filter((d) => d.date !== date).reduce((a, d) => a + (d.session?.contacts || 0), 0);
+  let sessC = out.items.reduce((a, i) => a + (i.contacts || 0), 0);
+  const taken = new Set(out.items.map((i) => i.id));
   out.items = out.items.map((it) => { const ladder = LADDERS.get(it.fam || it.id); if (!ladder || ladder.length < 2) return it;
     const v = variantFor(state.model, it.fam, ladder, state.model.lvl[it.pillar] ?? 2); if (!v || v.id === it.id) return it;
+    if (taken.has(v.id)) return it;
     if (!eligible(v, state.profile, { pillar: v.pillar }, dt, { model: state.model, day: dnum })) return it;
-    const n = makeItem(v, it.sets, it.min); n.retargeted = true; return n; });
+    const n = makeItem(v, it.sets, it.min); const dC = n.contacts - (it.contacts || 0);
+    if (dC > 0 && (sessC + dC > lim.sessionContacts || weekOthers + sessC + dC > lim.weekContacts)) return it;
+    sessC += dC; taken.delete(it.id); taken.add(v.id); n.retargeted = true; return n; });
   Object.assign(out, stats(out.items)); return out;
 }
 // Sesión de hoy: combina plan + check-in + tendencia de preparación + ACWR + avisos de bienestar.
@@ -192,13 +202,13 @@ export function logSession(state, date, fbMap = {}, { sessionRpe } = {}) {
   const day = dayAt(state, date); if (!day?.session || day.session.done) return false; // idempotente: no se puede inflar el modelo repitiendo
   const s = todaysSession(state, date).session || day.session; const idx = diffDays(state.plan.startDate, date);
   let n = 0; for (const it of s.items) {
-    const e = byId[it.id]; if (!e) continue; const raw = Object.hasOwn(fbMap, it.id) ? fbMap[it.id] : {};
+    const e = byId[it.id]; if (!e) continue; const raw = fbOf(fbMap, it.id);
     const fb = { done: raw.done !== false, skipped: raw.skipped === true, enjoy: clamp(Math.round(+raw.enjoy || 3), 1, 5), diff: DIFFS.has(raw.diff) ? raw.diff : 'ok' };
-    recordFeedback(state.model, e, fb, idx); { const ladder = LADDERS.get(e.fam); if (ladder && Number.isFinite(+raw.made) && Number.isFinite(+raw.total)) recordAttempt(state.model, e.fam, +raw.made, +raw.total, idx, ladder.at(-1).step); } if (fb.skipped) { state.model.skips[e.id] = (state.model.skips[e.id] || 0) + 1; if (state.model.skips[e.id] >= 3) state.model.block[e.id] = idx + 28; }
-    if (Number.isFinite(+raw.value) && raw.value >= 0 && raw.value < 1e4) { const v = +raw.value, prev = state.progress.pb[e.id]; if (prev == null || v > prev) { state.progress.pb[e.id] = v; if (prev != null) state.progress.xp += 15; } }
+    recordFeedback(state.model, e, fb, idx); { const ladder = LADDERS.get(e.fam); const mm = numOr(raw.made), tt = numOr(raw.total); if (ladder && mm != null && tt != null) recordAttempt(state.model, e.fam, mm, tt, idx, ladder.at(-1).step); } if (fb.skipped) { state.model.skips[e.id] = (state.model.skips[e.id] || 0) + 1; if (state.model.skips[e.id] >= 3) state.model.block[e.id] = idx + 28; }
+    const pv = numOr(raw.value); if (pv != null && pv >= 0 && pv < 1e4) { const v = pv, prev = state.progress.pb[e.id]; if (prev == null || v > prev) { state.progress.pb[e.id] = v; if (prev != null) state.progress.xp += 15; } }
     n++;
   }
-  day.session.done = true; const rpe = Number.isFinite(+sessionRpe) ? clamp(+sessionRpe, 1, 10) : null; learnSession(state.model, s.items, fbMap, idx, rpe);
+  day.session.done = true; const rpe = numOr(sessionRpe) != null ? clamp(numOr(sessionRpe), 1, 10) : null; learnSession(state.model, s.items, fbMap, idx, rpe);
   const load = rpe ? Math.round(s.minutes * rpe) : s.load; state.history.push({ date, type: s.type, load, minutes: s.minutes }); if (state.history.length > 800) state.history.shift();
   state.progress.xp += Math.round(load / 10) + 20; return n > 0;
 }
@@ -212,8 +222,8 @@ export function extraSession(state, date, type, minutes, boost = {}, title = nul
 }
 export function logExtra(state, date, session, fbMap = {}, { sessionRpe } = {}) {
   if (!session?.items?.length || !isIso(date)) return false; const idx = state.plan ? diffDays(state.plan.startDate, date) : 0;
-  for (const it of session.items) { const e = byId[it.id]; if (!e) continue; const raw = Object.hasOwn(fbMap, it.id) ? fbMap[it.id] : {}; recordFeedback(state.model, e, { done: raw.done !== false, skipped: raw.skipped === true, enjoy: clamp(Math.round(+raw.enjoy || 3), 1, 5), diff: DIFFS.has(raw.diff) ? raw.diff : 'ok' }, idx); }
-  const rpe = Number.isFinite(+sessionRpe) ? clamp(+sessionRpe, 1, 10) : null; learnSession(state.model, session.items, fbMap, idx, rpe); const load = rpe ? Math.round(session.minutes * rpe) : Math.round(session.load * 0.9);
+  for (const it of session.items) { const e = byId[it.id]; if (!e) continue; const raw = fbOf(fbMap, it.id); recordFeedback(state.model, e, { done: raw.done !== false, skipped: raw.skipped === true, enjoy: clamp(Math.round(+raw.enjoy || 3), 1, 5), diff: DIFFS.has(raw.diff) ? raw.diff : 'ok' }, idx); }
+  const rpe = numOr(sessionRpe) != null ? clamp(numOr(sessionRpe), 1, 10) : null; learnSession(state.model, session.items, fbMap, idx, rpe); const load = rpe ? Math.round(session.minutes * rpe) : Math.round(session.load * 0.9);
   state.history.push({ date, type: 'EXTRA', load, minutes: session.minutes }); state.progress.xp += Math.round(load / 12) + 10; return true;
 }
 // ---------- Playlists ----------
@@ -256,8 +266,14 @@ export function swapExercise(state, date, exerciseId) {
   const sim = (e) => e.tags.filter((t) => cur.tags.includes(t)).length / new Set([...e.tags, ...cur.tags]).size;
   c = c.filter((e) => !e.contacts || (day.session.contacts - day.session.items[idx].contacts + e.contacts * 0.7 <= limits(state.profile, 1).sessionContacts));
   c.sort((a, b) => sim(b) + 0.1 * scoreExercise(b, { profile: state.profile, model: state.model, day: dnum, r: () => 0.5 }) - (sim(a) + 0.1 * scoreExercise(a, { profile: state.profile, model: state.model, day: dnum, r: () => 0.5 })));
-  const e = c[0]; if (!e) return null; const old = day.session.items[idx];
-  day.session.items[idx] = makeItem(e, Math.max(1, Math.round(e.sets * old.min / e.min)), Math.max(2, Math.min(old.min, Math.round(e.min * 1.4))));
+  const old = day.session.items[idx];
+  // los contactos REALES (ya escalados por series) deben caber en el tope de la sesión y de la semana
+  const wk = state.plan.weeks.find((w) => w.days.includes(day)); const lim = limits(state.profile, wk?.mult ?? 1);
+  const sessOthers = day.session.contacts - (old.contacts || 0); const weekOthers = (wk?.days || []).reduce((a, d) => a + (d.session?.contacts || 0), 0) - (old.contacts || 0);
+  let neu = null, e = null; for (const cand of c) { const it = makeItem(cand, Math.max(1, Math.round(cand.sets * old.min / cand.min)), Math.max(2, Math.min(old.min, Math.round(cand.min * 1.4))));
+    if (!it.contacts || (sessOthers + it.contacts <= lim.sessionContacts && weekOthers + it.contacts <= lim.weekContacts)) { neu = it; e = cand; break; } }
+  if (!neu) return null;
+  day.session.items[idx] = neu;
   Object.assign(day.session, stats(day.session.items));
   for (const t of cur.tags) state.model.aff[t] = (state.model.aff[t] || 0) - 0.05; // señal suave: "no me gustó"
   return day.session.items[idx];
@@ -295,8 +311,15 @@ export function applyRetest(state, results) {
   const { answers: a } = sanitizeAnswers({ ...state.answers, ...Object.fromEntries(['jug', 'spr', 'vj', 'plank', 'push'].filter((k) => results && results[k] != null).map((k) => [k, results[k]])) });
   const before = { ...state.profile.levels }; const p2 = buildProfile(a);
   for (const k of ['tecnico', 'fisico']) state.model.lvl[k] = clamp(0.5 * state.model.lvl[k] + 0.5 * p2.levels[k], 1, 5);
-  state.answers = a; state.profile = { ...p2, levels: { ...p2.levels, ...state.model.lvl } };
+  const old = state.profile; const oldLim = limits(old, 1);
+  // el estirón detectado midiendo estatura vive solo en el perfil (no en las respuestas): un nuevo perfil no puede borrarlo
+  state.answers = a; state.profile = { ...p2, flags: { ...p2.flags, growthSpurt: !!(p2.flags.growthSpurt || old.flags?.growthSpurt) }, levels: { ...p2.levels, ...state.model.lvl } };
   state.retests.push({ at: Object.keys(state.checkins).sort().pop() || null, before, after: { ...state.model.lvl } }); if (state.retests.length > 20) state.retests.shift();
+  // si el nuevo perfil tiene límites de saltos más estrictos, el plan futuro se rehace para no exceder los topes nuevos
+  const nl = limits(state.profile, 1);
+  if (state.plan && (nl.weekContacts < oldLim.weekContacts || nl.sessionContacts < oldLim.sessionContacts)) {
+    const at = [state.history.at(-1)?.date, Object.keys(state.checkins).sort().pop(), state.plan.startDate].filter(isIso).sort().pop(); refreshPlan(state, at);
+  }
   return { before, after: { ...state.model.lvl } };
 }
 // "Wrapped": resumen de tu progreso (como el de Spotify).

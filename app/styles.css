@@ -22,7 +22,7 @@ body{overflow:hidden;-webkit-font-smoothing:antialiased}button{font:inherit;colo
 #toast{position:fixed;left:50%;top:calc(var(--safe-t) + 12px);transform:translate(-50%,-80px);z-index:99;padding:12px 18px;border-radius:999px;background:rgba(40,34,30,.95);border:1px solid var(--bd);transition:transform .35s;font-weight:600;max-width:90vw;text-align:center}#toast.show{transform:translate(-50%,0)}
 .item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:rgba(255,255,255,.06);margin-bottom:8px;text-align:left;width:100%}.item .th{width:84px;flex:0 0 84px;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.28);line-height:0}.item .th svg{width:100%;height:auto}.item .tx{flex:1;min-width:0}.item h3{font-size:15px;line-height:1.25}
 .pill{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.12);color:var(--be)}.pill.tecnico{background:rgba(255,122,26,.25)}.pill.fisico{background:rgba(255,92,92,.25)}.pill.tactico{background:rgba(110,170,255,.25)}.pill.mental{background:rgba(120,220,170,.25)}
-input[type=text],input[type=number],input[type=search],textarea{width:100%;padding:14px 16px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--bd);outline:none}input:focus{border-color:var(--or)}input[type=range]{width:100%;accent-color:var(--or)}
+input[type=text],input[type=number],input[type=search],input[type=url],textarea{width:100%;padding:14px 16px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--bd);outline:none}input:focus{border-color:var(--or)}input[type=range]{width:100%;accent-color:var(--or)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal .h{font-size:11px;color:var(--mut);text-align:center;padding-bottom:4px}.day{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;position:relative}.day.out{opacity:.25}.day.today{outline:2px solid var(--or)}.day.sel{background:rgba(255,122,26,.3)}.day i{width:7px;height:7px;border-radius:50%;background:var(--or)}.day i.done{background:var(--ok)}.day i.match{background:#fff}.day i.rest{background:rgba(255,255,255,.2)}
 .quote{padding:22px;border-radius:var(--r);background:linear-gradient(145deg,rgba(255,122,26,.35),rgba(120,70,40,.18));border:1px solid var(--bd)}.quote h3{font-size:21px;line-height:1.3}
 .video{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#000;margin:8px 0}.video img,.video iframe{width:100%;height:100%;object-fit:cover;border:0}.video .play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent,rgba(0,0,0,.35))}.video .play span{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.25);backdrop-filter:blur(10px);display:grid;place-items:center;border:1px solid rgba(255,255,255,.4)}
@@ -59,3 +59,22 @@ h1{font-weight:700}h2{font-weight:650}
 .pill.tecnico{color:#ff9a4d}.pill.tactico{color:#9ad0ff}.pill.fisico{color:#ff8a8a}.pill.mental{color:#b7e4a0}.pill.prep{color:#ffd98a}.pill.rec{color:#b7e4a0}.pill.test{color:#d9c7ff}
 .sheet-bg{z-index:100}#toast{z-index:120}
 #toast{width:max-content;max-width:88vw;text-align:center;border-radius:20px;font-size:14px}
+
+/* ===== Auditoría: toques, reproductor, foco ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:2px solid var(--or2);outline-offset:2px}input:focus-visible{outline:none}
+.btn.sm{min-height:44px;white-space:nowrap}
+.chip{position:relative}.chip::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+.day{aspect-ratio:auto;min-height:44px}
+.cal.card{padding:12px}.cal{gap:4px}
+a.lnk{display:inline-block;padding:14px 0}
+.sheet{max-height:92vh;max-height:92dvh}
+.player{overflow-y:auto;overflow-x:hidden;padding-bottom:calc(14px + var(--safe-b) + var(--music-h,0px))}
+.player .stage{flex:none;height:clamp(110px,27vh,260px)}.player .stage svg{height:100%;width:100%}
+.player .glass.card{flex:none}
+.video .play{width:100%;color:inherit}
+.video .play:focus-visible{outline-offset:-4px}
+@media (max-width:340px){.card{padding:14px}.view{padding-left:12px;padding-right:12px}}
+.btn.sm{min-width:44px}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--or)}label.row{min-height:44px}
+input[type=search]::-webkit-search-cancel-button{filter:grayscale(1) brightness(2)}

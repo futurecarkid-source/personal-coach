@@ -170,7 +170,7 @@ t('rutinas: cada una usa ejercicios reales, duración real ±20 %, equipo cohere
     assert.ok(r.items.length >= 1 && r.desc.length > 10, r.id); assert.equal(new Set(r.items.map((i) => i.id)).size, r.items.length, r.id + ' ejercicio repetido');
     const es = r.items.map((i) => { const e = byId[i.id]; assert.ok(e, `${r.id}: id inexistente ${i.id}`); assert.ok(Number.isInteger(i.sets) && i.sets >= 1 && i.sets <= 8 && i.min >= 1, r.id + ' item'); return e; });
     const real = E.buildTimeline(E.routineSession(r)).totalSeconds / 60; assert.ok(real >= r.minutes * 0.8 && real <= r.minutes * 1.2, `${r.id}: ${r.minutes} min nominal vs ${real.toFixed(1)} real`);
-    const need = [...new Set(es.flatMap((e) => e.eq.filter((q) => q !== 'ninguno')))].sort(); assert.deepEqual([...r.eq], need, r.id + ' equipo'); assert.ok(!r.eq.includes('lazo'), r.id + ' lazo');
+    const need = [...new Set(es.flatMap((e) => e.eq.filter((q) => q !== 'ninguno')))].sort(); assert.deepEqual([...r.eq], need, r.id + ' equipo'); assert.ok(!r.eq.includes('lazo') || r.tags.includes('lazo'), r.id + ' lazo solo en rutinas marcadas con la etiqueta lazo');
     if (r.tags.includes('sin_material')) assert.equal(r.eq.length, 0, r.id); if (r.cat === 'casa') assert.equal(r.eq.length, 0, r.id + ' casa sin material'); if (r.cat === 'solo_balon') assert.ok(r.eq.every((q) => q === 'balon'), r.id + ' solo balón');
     if (r.cat === 'techado') assert.equal(r.space, 'small', r.id + ' techado'); if (r.cat === 'pasto') assert.notEqual(r.space, 'large', r.id + ' pasto');
     const contacts = r.items.reduce((a, i) => a + Math.round((byId[i.id].contacts * i.sets) / byId[i.id].sets), 0); assert.ok(contacts <= lim.sessionContacts && contacts <= E.ROUTINE_MAX_CONTACTS, `${r.id}: ${contacts} contactos`);

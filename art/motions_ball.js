@@ -20,6 +20,7 @@ function Q(o = {}) {
   };
   if (o.rot !== undefined) p.rot = o.rot;
   if (o.yaw !== undefined) p.yaw = o.yaw;
+  if (o.hyaw !== undefined) p.hyaw = o.hyaw;
   if ('b' in o) p.ball = o.b === null ? null : Object.assign({ x: o.b[0], y: o.b[1] }, o.b[2] !== undefined ? { spin: o.b[2] } : {});
   return p;
 }
@@ -96,7 +97,8 @@ function setPiece(o) {
     [0.68, m({ n: [34, 38, 0], f: [-4, 16, 0], trunk: 8, head: 6, a: [-20, 70, 30, 70], x: xs[6], b: [o.flight[1][0] - xs[6], o.flight[1][1]] }, o.k6)],
     [0.84, m({ n: [-10, 24, 0], f: [10, 16, 0], trunk: 2, head: 4, a: [-6, 30, 10, 30], x: (xs[6] + x0) / 2 + 4, b: null }, o.k7)],
   ];
-  return mk(o.id, o.dur, rows.map((r) => [r[0], r[1], 'linear']), { props: o.props });
+  // phase: la miniatura (t=0.35) cae en el golpeo (t≈0.47), no en la carrera de aproximación
+  return mk(o.id, o.dur, rows.map((r) => [r[0], r[1], 'linear']), { props: o.props, phase: o.phase ?? 0.12 });
 }
 
 // ---------------------------------------------------------------- recepción con balón que cae + toque al aire
@@ -238,7 +240,7 @@ add(mk('ruleta', 1.6, [
   [0.56, { n: [-14, 54, 0], f: [8, 48, 0], a: [110, 10, 14, 10], trunk: 0, head: 0, b: [2, G], yaw: 360 }],
   [0.7, { n: [-6, 40, 0], f: [30, 30, -10], a: [50, 40, -30, 40], trunk: 14, head: 16, b: [24, G], yaw: 360 }],
   [0.85, { n: [-26, 46, -8], f: [10, 28, 0], a: [24, 80, -24, 80], trunk: 22, head: 10, b: [52, G], yaw: 360 }],
-]));
+], { phase: -0.13 }));
 
 // 11. bicicleta (paso por encima) y salida
 add(mk('bicicleta_paso', 1.2, [
@@ -429,14 +431,15 @@ MOTIONS.centro = setPiece({
 });
 
 // 29. escaneo: espera el balón con rebote suave y gira la cabeza a ambos lados
-add(mk('escaneo_cabeza', 1.8, [
-  [0, { n: [6, 24, 0], f: [-6, 28, 0], a: [26, 70, -14, 70], trunk: 12, head: 24, b: [46, G] }],
-  [0.15, { n: [4, 26, 0], f: [-4, 30, 0], a: [26, 70, -14, 70], trunk: 10, head: -22, b: [46, G] }],
-  [0.3, { n: [6, 24, 0], f: [-6, 28, 0], a: [28, 70, -12, 70], trunk: 9, head: -14, b: [46, G] }],
-  [0.45, { n: [8, 22, 0], f: [-8, 26, 0], a: [26, 70, -14, 70], trunk: 12, head: 22, b: [46, G] }],
-  [0.6, { n: [4, 26, 0], f: [-4, 30, 0], a: [26, 70, -14, 70], trunk: 9, head: -24, b: [46, G] }],
-  [0.75, { n: [6, 24, 0], f: [-6, 28, 0], a: [28, 70, -12, 70], trunk: 10, head: 0, b: [46, G] }],
-  [0.88, { n: [8, 22, 0], f: [-8, 26, 0], a: [26, 70, -14, 70], trunk: 12, head: 20, b: [46, G] }],
+add(mk('escaneo_cabeza', 2.4, [
+  [0, { n: [6, 24, 0], f: [-6, 28, 0], a: [26, 70, -14, 70], trunk: 12, head: 14, hyaw: 0, b: [46, G] }],
+  [0.12, { n: [4, 26, 0], f: [-4, 30, 0], a: [26, 70, -14, 70], trunk: 10, head: 6, hyaw: 0, b: [46, G] }],
+  [0.26, { n: [6, 24, 0], f: [-6, 28, 0], a: [28, 70, -12, 70], trunk: 9, head: 4, hyaw: 150, b: [46, G] }],
+  [0.4, { n: [8, 22, 0], f: [-8, 26, 0], a: [26, 70, -14, 70], trunk: 12, head: 6, hyaw: 150, b: [46, G] }],
+  [0.52, { n: [4, 26, 0], f: [-4, 30, 0], a: [26, 70, -14, 70], trunk: 9, head: 12, hyaw: 0, b: [46, G] }],
+  [0.66, { n: [6, 24, 0], f: [-6, 28, 0], a: [28, 70, -12, 70], trunk: 10, head: 10, hyaw: 80, b: [46, G] }],
+  [0.8, { n: [8, 22, 0], f: [-8, 26, 0], a: [26, 70, -14, 70], trunk: 12, head: 12, hyaw: 80, b: [46, G] }],
+  [0.9, { n: [8, 22, 0], f: [-8, 26, 0], a: [26, 70, -14, 70], trunk: 12, head: 14, hyaw: 0, b: [46, G] }],
 ]));
 
 // 30. desmarque: arranque, cambio de ritmo y frenada (sin balón)

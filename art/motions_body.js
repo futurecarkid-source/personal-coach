@@ -162,18 +162,22 @@ add(mot('bounding', 1.05, runCycle({ tr: 10, hh: -6, hF: 55, hB: 40, kc: 15, kt:
   const land = P({ trunk: 42, head: -26, lift: 0, x: 32 }, LL(85, 100, 12), AA(70, 20));
   add(mot('salto_largo', 2.6, [K(0, top), K(0.22, dip, 'in'), K(0.3, take, 'out'), K(0.4, air, 'out'), K(0.48, reach, 'linear'), K(0.56, land, 'in'), K(0.74, P({ trunk: 6, x: 32 }, LL(0, 0, 0), AA(4, 12))), K(0.92, top), K(1, top)]));
 }
-add(mot('patinador_lateral', 1.4, cyc([
-  [0, P({ trunk: 30, head: -14, lift: 0, x: -26 }, L(52, 72, 18), R(-32, 86, -38), A(-45, 80), B(75, 70))],
-  [0.12, P({ trunk: 24, head: -10, lift: 0, x: -20 }, L(36, 46, 10), R(-40, 52, -32), A(-5, 80), B(35, 75))],
-  [0.26, P({ trunk: 12, head: -6, lift: 24, x: 0 }, L(6, 10, -40), R(-6, 60, -30), A(55, 85), B(-45, 80))],
-  [0.38, P({ trunk: 20, head: -8, lift: 6, x: 22 }, L(-38, 48, -35), R(44, 66, 8), A(70, 80), B(-60, 70))],
-])));
-add(mot('skater_hop_lento', 4.0, cyc([
-  [0, P({ trunk: 28, head: -12, lift: 0, x: -24 }, L(50, 70, 16), R(-30, 84, -38), A(-45, 80), B(75, 70))],
-  [0.25, P({ trunk: 24, head: -10, lift: 0, x: -20 }, L(32, 44, 10), R(-38, 60, -32), A(-25, 80), B(55, 75))],
-  [0.38, P({ trunk: 12, head: -6, lift: 22, x: 0 }, L(6, 14, -38), R(-4, 54, -28), A(35, 85), B(-20, 80))],
-  [0.46, P({ trunk: 20, head: -8, lift: 4, x: 20 }, L(-34, 44, -34), R(42, 62, 6), A(62, 80), B(-52, 70))],
-])));
+// vista frontal: el patinador salta de un pie al otro DE LADO (x = desplazamiento lateral); la 2ª mitad es el espejo (x invertido)
+function skaterFront(id, dur, hold) {
+  const half = [
+    [0, P({ trunk: 14, x: -26, lift: 0 }, L(40, 62), R(0, 14, 0), A(0, 40), B(0, 40), { abN: -2, abF: 38, aaN: 62, aaF: 34 })],
+    [hold, P({ trunk: 12, x: -24, lift: 0 }, L(30, 48), R(0, 20, 0), A(0, 40), B(0, 40), { abN: -2, abF: 40, aaN: 70, aaF: 28 })],
+    [hold + 0.1, P({ trunk: 6, x: -8, lift: 22 }, L(4, 8, 0), R(0, 30, 0), A(0, 30), B(0, 30), { abN: 6, abF: 22, aaN: 40, aaF: 66 })],
+    [hold + 0.2, P({ trunk: 14, x: 24, lift: 0 }, L(0, 70, 0), R(40, 62), A(0, 40), B(0, 40), { abN: -26, abF: -2, aaN: 34, aaF: 62 })],
+  ];
+  const keys = [];
+  for (const [t, pose] of half) keys.push(K(t, pose));
+  for (const [t, pose] of half) { const m = mirrorPose(pose); m.x = -pose.x; keys.push(K(t + 0.5, m)); }
+  keys.push(K(1, clone(half[0][1])));
+  return mot(id, dur, keys, { view: 'front' });
+}
+add(skaterFront('patinador_lateral', 1.4, 0.12));
+add(skaterFront('skater_hop_lento', 4.0, 0.26));
 add(mot('pogo', 0.4, cyc([
   [0, P({ trunk: 4, head: -2, lift: 0 }, LL(14, 30, 14), AA(22, 40))],
   [0.25, P({ trunk: 2, head: -2, lift: 19 }, LL(-2, 0, -58), AA(14, 30))],
@@ -272,11 +276,16 @@ add(mot('sentadilla_pared', 5.0, [
   K(0.88, P({ trunk: 0, head: 0 }, LL(30, 35, 5), AA(30, 90)), 'out'),
   K(1, P({ trunk: 0, head: 0 }, LL(0, 0, 0), AA(30, 90))),
 ], { props: [{ type: 'wall', x: -14 }] }));
-add(mot('paso_lateral_banda', 1.8, cyc([
-  [0, P({ trunk: 22, head: -12 }, L(52, 62, 10), R(40, 55, 15), AA(48, 70))],
-  [0.15, P({ trunk: 24, head: -12 }, L(48, 58, 10), R(48, 62, 14), AA(48, 70))],
-  [0.3, P({ trunk: 22, head: -12 }, L(44, 55, 11), R(55, 66, 11), AA(50, 68))],
-]).filter(() => true)));
+add(mot('paso_lateral_banda', 2.0, (() => {
+  // vista frontal, semi-sentadilla con banda en las rodillas: la pierna lateral abre, la otra la sigue; luego al otro lado
+  const w = (x, abN, abF) => P({ trunk: 20, head: -10, x }, L(58, 82), R(58, 82), AA(0, 90), { abN, abF, aaN: 24, aaF: 24 });
+  const half = [[0, w(-14, 12, 12)], [0.14, w(-6, 12, 24)], [0.3, w(8, 14, 14)]];
+  const keys = [];
+  for (const [t, pose] of half) keys.push(K(t, pose));
+  for (const [t, pose] of half) { const m = mirrorPose(pose); m.x = -pose.x; keys.push(K(t + 0.5, m)); }
+  keys.push(K(1, clone(half[0][1])));
+  return keys;
+})(), { view: 'front', props: [{ type: 'band' }] }));
 
 // ---------------- CORE / SUELO ----------------
 add(mot('plancha', 4.0, [
@@ -288,8 +297,9 @@ add(mot('plancha', 4.0, [
 ], { props: [{ type: 'mat', x: 0 }] }));
 add(mot('plancha_lateral', 4.5, (() => {
   // vista casi frontal: cuerpo recto sobre el antebrazo; se hunde la cadera (hN/hF<0) y se vuelve a elevar
-  const sp = (rot, h, ex = {}) => P({ rot, trunk: 0, head: 0, hN: h, kN: 0, aN: -8, hF: h, kF: 0, aF: -8 }, A(-rot - 12, 4), B(rot, 90), ex);
-  return [K(0, sp(84, 0)), K(0.28, sp(80, -18), 'inOut'), K(0.4, sp(80, -18)), K(0.66, sp(90, 6, { head: -3 }), 'inOut'), K(0.8, sp(90, 6, { head: -3 })), K(1, sp(84, 0))];
+  const sp = (rot, h, ex = {}) => P({ rot, trunk: 0, head: 0, hN: h, kN: 0, aN: -8, hF: h, kF: 0, aF: -8 }, A(rot - 180, 4), B(rot, 90), ex);
+  // rot ajustado para que los pies SIGAN en el suelo mientras la cadera baja (72.5) o sube (87.5)
+  return [K(0, sp(84, 0)), K(0.28, sp(72.5, -18), 'inOut'), K(0.4, sp(72.5, -18)), K(0.66, sp(87.5, 6, { head: -3 }), 'inOut'), K(0.8, sp(87.5, 6, { head: -3 })), K(1, sp(84, 0))];
 })(), { props: [{ type: 'mat', x: 0 }] }));
 {
   const up = plank(68, 2, { aN: -10, aF: -10 });
@@ -349,13 +359,11 @@ add(mot('mountain_climbers', 1.2, cyc([
     K(0.64, sq), K(0.8, P({ trunk: 4 }, LL(0, 0, 0), AA(170, 5))), K(1, st),
   ], { props: [{ type: 'mat', x: 0 }] }));
 }
-add(mot('jumping_jacks', 0.9, [
-  K(0, P({ trunk: 1 }, LL(0, 0, 0), AA(5, 8))),
-  K(0.25, P({ trunk: 0, lift: 8 }, L(6, 6, -20), R(-6, 6, -20), A(90, 5), B(85, 5))),
-  K(0.5, P({ trunk: 0, lift: 0 }, L(16, 8, 0), R(-14, 10, 0), A(172, 4), B(166, 4))),
-  K(0.75, P({ trunk: 0, lift: 8 }, L(6, 6, -20), R(-6, 6, -20), A(90, 5), B(85, 5))),
-  K(1, P({ trunk: 1 }, LL(0, 0, 0), AA(5, 8))),
-]));
+add(mot('jumping_jacks', 0.9, (() => {
+  // vista frontal: ab = apertura de piernas, aa = apertura de brazos (0 colgando, 90 horizontal, 170 sobre la cabeza)
+  const j = (lift, ab, aa) => P({ trunk: 0, lift }, LL(0, 0, 0), AA(0, 6), { abN: ab, abF: ab, aaN: aa, aaF: aa });
+  return [K(0, j(0, 3, 4)), K(0.25, j(10, 9, 95)), K(0.5, j(0, 16, 166)), K(0.75, j(10, 9, 95)), K(1, j(0, 3, 4))];
+})(), { view: 'front', phase: 0.0 }));
 add(mot('escalera_pies', 0.8, cyc([
   [0, P({ trunk: 14, head: -8, lift: 0 }, L(40, 70, 5), R(0, 6, -5), A(-30, 90), B(35, 90))],
   [0.12, P({ trunk: 14, head: -8, lift: 3 }, L(22, 50, 0), R(-4, 14, -25), A(-12, 90), B(15, 90))],

@@ -89,4 +89,80 @@ t('puntajes en rango y mensajes en español con consejo', () => {
   const rs = [analyzeForm('flexion', G.pushupFrames({ sag: 0.12, bottomH: 0.185, headDrop: 0.14 }), { fps: 10 }), analyzeForm('sentadilla', G.squatFrames({ kneeBottom: 135, leanBottom: 72, heelLift: 0.07 }), { fps: 10 })];
   for (const r of rs) { assert.ok(r.score >= 0 && r.score <= 100 && r.score < 75, String(r.score)); for (const i of r.issues) { assert.ok(i.id && ['info', 'leve', 'media', 'alta'].includes(i.severity) && i.msg.length > 10 && i.tip.length > 10); } }
 });
+
+// ---- robustez con landmarks "reales" (ruido, oclusiones, recortes, video girado) ----
+const noise = (fr, a, seed = 1) => { const r = G.rng(seed); return fr.map((f) => f.map((p) => ({ ...p, x: p.x + (r() - 0.5) * 2 * a, y: p.y + (r() - 0.5) * 2 * a }))); };
+const dropFrames = (fr, pr, seed = 2) => { const r = G.rng(seed); return fr.map((f) => (r() < pr ? null : f)); };
+const occlude = (fr, idxs, every, seed = 3) => { const r = G.rng(seed); return fr.map((f, i) => (i % every ? f : f.map((p, k) => (idxs.includes(k) ? { ...p, visibility: 0.05, x: r(), y: r() } : p)))); };
+const rot90 = (fr) => fr.map((f) => f.map((p) => ({ ...p, x: 1 - p.y, y: p.x })));
+const rot180 = (fr) => fr.map((f) => f.map((p) => ({ ...p, x: 1 - p.x, y: 1 - p.y })));
+const SEV_OK = new Set(['info', 'leve', 'media', 'alta']);
+const ALL = { flexion: () => G.pushupFrames(), sentadilla: () => G.squatFrames(), plancha: () => G.plankFrames(), zancada: () => G.lungeFrames(), puente: () => G.bridgeFrames(), salto: () => G.jumpFrames(), una_pierna: () => G.singleLegFrames(), patada: () => G.squatFrames() };
+const FPS_OF = { salto: 15 };
+
+t('pocos datos: 1 o 2 repeticiones nunca dan puntaje alto', () => {
+  const one = analyzeForm('flexion', G.pushupFrames({ reps: 1 }), { fps: 10 }); assert.equal(one.reps, 1); assert.ok(one.score <= 70, 'score ' + one.score); has(one, 'pocas_reps');
+  const two = analyzeForm('sentadilla', G.squatFrames({ reps: 2 }), { fps: 10 }); assert.equal(two.reps, 2); assert.ok(two.score <= 80, 'score ' + two.score); has(two, 'pocas_reps');
+  assert.ok(!one.goodPoints.includes('¡Buena técnica! Sigue así.'));
+  const full = analyzeForm('flexion', G.pushupFrames({ reps: 5 }), { fps: 10 }); not(full, 'pocas_reps'); assert.ok(full.score >= 90);
+});
+t('pose casi nunca detectada: sin puntaje; detectada a medias: puntaje limitado', () => {
+  for (const k of ['flexion', 'sentadilla', 'plancha', 'puente']) { const r = analyzeForm(k, dropFrames(ALL[k](), 0.85), { fps: 10 }); assert.equal(r.score, null, k + ' ' + r.score); has(r, 'poca_deteccion'); }
+  const half = analyzeForm('flexion', dropFrames(G.pushupFrames(), 0.35), { fps: 10 }); assert.ok(half.score === null || half.score <= 75, 'score ' + half.score);
+  assert.ok(analyzeForm('flexion', dropFrames(G.pushupFrames(), 0.1), { fps: 10 }).score >= 90, '10 % de huecos es tolerable');
+});
+t('video girado 90 o 180 grados: lo dice claro y no da puntaje ni elogios falsos', () => {
+  for (const k of ['sentadilla', 'zancada', 'salto', 'una_pierna']) for (const [n, f] of [['90', rot90], ['180', rot180]]) { const r = analyzeForm(k, f(ALL[k]()), { fps: FPS_OF[k] || 10 }); assert.equal(r.score, null, k + n); has(r, 'video_girado'); assert.equal(r.goodPoints.length, 0); }
+  for (const k of ['flexion', 'plancha', 'puente']) { const r = analyzeForm(k, rot90(ALL[k]()), { fps: 10 }); assert.equal(r.score, null, k); has(r, 'video_girado'); assert.equal(r.goodPoints.length, 0); }
+  const r = analyzeForm('sentadilla', rot90(G.squatFrames()), { fps: 10 }); assert.match(r.issues.find((i) => i.id === 'video_girado').msg, /girado|de lado/i);
+});
+t('cuerpo cortado por el cuadro (pies fuera) o muy poco visible: sin puntaje y con aviso que nombra la parte', () => {
+  const cut = (fr) => fr.map((f) => f.map((p, i) => ([27, 28, 29, 30, 31, 32].includes(i) ? { ...p, y: 1.08 + Math.abs(p.y - 0.8), visibility: 0.04 } : p)));
+  for (const k of ['flexion', 'plancha', 'sentadilla', 'puente']) { const r = analyzeForm(k, cut(ALL[k]()), { fps: 10 }); assert.equal(r.score, null, k); has(r, 'cuerpo_cortado'); assert.match(r.issues.find((i) => i.id === 'cuerpo_cortado').msg, /tobillo|pies/i); assert.equal(r.goodPoints.length, 0); }
+  const faint = G.pushupFrames().map((f) => f.map((p) => ({ ...p, visibility: 0.1 }))); assert.equal(analyzeForm('flexion', faint, { fps: 10 }).score, null);
+});
+t('oclusión intermitente con basura: no inventa repeticiones ni cadera caída', () => {
+  const r = analyzeForm('flexion', occlude(G.pushupFrames(), [13, 14, 15, 16, 25, 26, 27, 28], 4), { fps: 10 }); assert.ok(r.reps >= 5 && r.reps <= 7, 'reps ' + r.reps); not(r, 'cadera_caida'); not(r, 'cadera_alta');
+  const s = analyzeForm('sentadilla', occlude(G.squatFrames(), [25, 26, 27, 28], 5), { fps: 10 }); assert.ok(s.reps >= 4 && s.reps <= 6, 'reps ' + s.reps);
+});
+t('jitter fuerte (±0,02 del cuadro): mismas repeticiones y sin avisos falsos en ejecución buena', () => {
+  for (const k of ['flexion', 'sentadilla', 'puente', 'zancada']) { const g = analyzeForm(k, ALL[k](), { fps: 10 }); const r = analyzeForm(k, noise(ALL[k](), 0.02), { fps: 10 }); assert.equal(r.reps, g.reps, k); assert.deepEqual(ids(r), [], k + ' ' + ids(r)); }
+});
+t('recortes: video que empieza o termina a mitad de una repetición cuenta ±1 y no se rompe', () => {
+  const fr = G.pushupFrames({ reps: 6 }); const per = 24; // 2,4 s a 10 fps
+  for (const [a, b] of [[12, 0], [0, 12], [18, 15], [30, 30]]) { const r = analyzeForm('flexion', fr.slice(a, fr.length - b), { fps: 10 }); assert.ok(r.reps >= 4 && r.reps <= 6, `${a},${b} reps ${r.reps}`); not(r, 'profundidad'); not(r, 'cadera_caida'); }
+  void per;
+});
+t('pausas largas en medio de la serie no cambian el conteo ni el puntaje', () => {
+  const fr = G.squatFrames({ reps: 5 }); const pause = Array.from({ length: 100 }, () => fr[35]); const withPause = [...fr.slice(0, 60), ...pause, ...fr.slice(60)];
+  const a = analyzeForm('sentadilla', fr, { fps: 10 }), b = analyzeForm('sentadilla', withPause, { fps: 10 }); assert.equal(b.reps, a.reps); assert.deepEqual(ids(b), ids(a));
+});
+t('fotogramas por segundo distintos (5 a 15): el conteo y los avisos se mantienen', () => {
+  for (const fps of [5, 8, 12, 15]) { const r = analyzeForm('sentadilla', G.squatFrames({ fps }), { fps }); assert.equal(r.reps, 5, 'fps ' + fps); assert.deepEqual(ids(r), [], 'fps ' + fps); const f = analyzeForm('flexion', G.pushupFrames({ fps }), { fps }); assert.equal(f.reps, 6, 'fps ' + fps); }
+});
+t('video vertical (9:16) con aspect correcto da lo mismo que cuadrado; los errores se siguen viendo', () => {
+  const asp = 9 / 16; const toPortrait = (fr) => fr.map((f) => f.map((p) => ({ ...p, x: (0.5 * p.x + 0.25) / asp, y: 0.5 * p.y + 0.25 })));
+  const g = analyzeForm('sentadilla', toPortrait(G.squatFrames()), { fps: 10, aspect: asp }); assert.equal(g.reps, 5); assert.deepEqual(ids(g), []);
+  const b = analyzeForm('sentadilla', toPortrait(G.squatFrames({ kneeBottom: 135 })), { fps: 10, aspect: asp }); has(b, 'profundidad');
+  const f = analyzeForm('flexion', toPortrait(G.pushupFrames({ sag: 0.12 })), { fps: 10, aspect: asp }); has(f, 'cadera_caida');
+});
+t('basura numérica (NaN, Infinity, undefined, visibilidad rara): nunca revienta y el puntaje es null o 0..100', () => {
+  const junk = (fr, seed) => { const r = G.rng(seed); return fr.map((f) => f.map((p) => { const q = r(); return q < 0.04 ? { x: NaN, y: p.y, z: 0, visibility: p.visibility } : q < 0.06 ? { x: Infinity, y: -Infinity, z: NaN } : q < 0.08 ? { x: p.x, y: p.y } : q < 0.1 ? { ...p, visibility: -3 } : q < 0.12 ? { ...p, visibility: 9 } : p; })); };
+  for (const k of Object.keys(ALL)) for (let s = 1; s <= 3; s++) {
+    const r = analyzeForm(k, junk(ALL[k](), s), { fps: FPS_OF[k] || 10 }); assert.ok(r.score === null || (r.score >= 0 && r.score <= 100), k + ' ' + r.score); assert.ok(Array.isArray(r.issues) && Array.isArray(r.goodPoints));
+    for (const i of r.issues) assert.ok(SEV_OK.has(i.severity) && i.msg && i.tip, k);
+  }
+  for (const bad of [[[]], [[], []], [{}], [[1, 2, 3]], 'x', 5, null, { length: 40 }]) { const r = analyzeForm('flexion', bad, { fps: 10 }); assert.equal(r.score, null); }
+  for (const o of [{ fps: 0 }, { fps: -3 }, { fps: NaN }, { aspect: 0 }, { aspect: -1 }, { aspect: 'a' }, { side: 'x' }, { heightCm: -5 }]) assert.doesNotThrow(() => analyzeForm('salto', G.jumpFrames(), o));
+});
+t('cuerpo diminuto o todos los puntos iguales: sin puntaje y sin elogios', () => {
+  const same = G.plankFrames().map((f) => f.map(() => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.9 }))); const r = analyzeForm('plancha', same, { fps: 10 }); assert.equal(r.score, null); assert.equal(r.goodPoints.length, 0);
+  const tiny = G.pushupFrames().map((f) => f.map((p) => ({ ...p, x: 0.5 + (p.x - 0.5) * 0.08, y: 0.5 + (p.y - 0.5) * 0.08 }))); const s = analyzeForm('flexion', tiny, { fps: 10 }); assert.equal(s.score, null); has(s, 'muy_lejos');
+});
+t('mensajes para adolescentes: sin jerga médica ni diagnósticos, cortos y con consejo', () => {
+  const bad = /lesi[oó]n|diagn[oó]stic|patolog|tendin|ligament|menisc|escoliosis|\bvalgo\b|\bvaro\b|hiperlordosis|cifosis|rotura|desgarro|ac[uú]sa|tienes un problema/i;
+  const rs = [analyzeForm('flexion', G.pushupFrames({ sag: 0.12, bottomH: 0.185, headDrop: 0.14 }), { fps: 10, pain: true }), analyzeForm('sentadilla', G.squatFrames({ kneeBottom: 135, leanBottom: 72, heelLift: 0.07 }), { fps: 10 }), analyzeForm('salto', G.jumpFrames({ preKnee: 168, landKnee: 172 }), { fps: 15 }), analyzeForm('una_pierna', G.singleLegFrames({ valgus: 0.07, pelvisDrop: 0.06 }), { fps: 10 }), analyzeForm('sentadilla', G.squatFrontFrames({ valgus: 0.035 }), { fps: 10 }), analyzeForm('sentadilla', rot90(G.squatFrames()), { fps: 10 }), analyzeForm('flexion', G.pushupFrames({ reps: 1 }), { fps: 10 })];
+  for (const r of rs) for (const i of [...r.issues, ...r.goodPoints.map((m) => ({ msg: m, tip: 'x' }))]) { assert.ok(!bad.test(i.msg + ' ' + i.tip), i.msg); assert.ok(i.msg.length <= 160 && (i.tip || '').length <= 260, 'largo: ' + i.msg); }
+  assert.match(rs[0].safety, /no es un diagn|no un diagn|solo es una gu/i);
+});
 if (!fails) console.log('formcheck OK');

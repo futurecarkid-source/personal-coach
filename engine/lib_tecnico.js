@@ -610,23 +610,70 @@ V('tv_pressing', 'Video: pressing y recuperación', 'video', ['video', 'presion'
 
 // ======================= GENERADOR =======================
 const j = (a) => a.join(' ');
+// Variaciones de redacción deterministas (hash por familia) para que las 8 etapas no suenen a plantilla.
+const hsh = (str) => { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; };
+const pickV = (arr, key) => arr[hsh(key) % arr.length];
+// Clase del ejercicio: cambia la restricción de la etapa 5 y el cierre de la etapa 8 para que tengan sentido (no es lo mismo un pase largo que un toque de suela).
+const klass = (f) => (f.kind === 't' ? 'tc' : /^ps_|^ce_/.test(f.fam) ? 'ps' : /^rm_/.test(f.fam) ? 'rm' : /^jg_/.test(f.fam) ? 'jg' : /^ae_/.test(f.fam) ? 'ae' : 'base');
+// Familias donde "con el pie derecho/izquierdo" no tiene sentido (cabeza, pecho, cuerpo, pie débil): etiquetas y arranques propios.
+const NF = {
+  jg_cabeza: { pf: ['a media altura', 'a la altura de la frente', 'variando la altura'], lead: ['Empieza con el balón lanzado a media altura, muy suave.', 'Sube un poco el lanzamiento, hasta la altura de la frente, siempre suave.', 'Alterna lanzamientos medios y un poco más altos, sin forzar el cuello.'], unit: 'toques' },
+  ae_cabeceo: { pf: ['a media altura', 'a la altura de la frente', 'variando la altura'], lead: ['Empieza con el balón lanzado a media altura, muy suave.', 'Sube un poco el lanzamiento, hasta la altura de la frente, siempre suave.', 'Alterna lanzamientos medios y un poco más altos, sin forzar el cuello.'] },
+  ae_cabeceo_pared: { pf: ['a media altura', 'a la altura de la frente', 'variando la altura'], lead: ['Empieza con el balón lanzado a media altura, muy suave.', 'Sube un poco el lanzamiento, hasta la altura de la frente, siempre suave.', 'Alterna lanzamientos medios y un poco más altos, sin forzar el cuello.'] },
+  ct_pecho: { pf: ['balón desde tu derecha', 'balón desde tu izquierda', 'alternando lados'], lead: ['Empieza recibiendo el balón lanzado desde tu derecha.', 'Ahora recibe el balón lanzado desde tu izquierda.', 'Alterna los lados de lanzamiento sin avisar.'] },
+  ct_muslo: { pf: ['muslo derecho', 'muslo izquierdo', 'alternando ambos muslos'], lead: ['Empieza recibiendo con el muslo derecho.', 'Ahora recibe con el muslo izquierdo.', 'Alterna ambos muslos.'] },
+  jg_muslo: { pf: ['muslo derecho', 'muslo izquierdo', 'alternando ambos muslos'], lead: ['Empieza con el muslo derecho.', 'Ahora con el muslo izquierdo.', 'Alterna ambos muslos.'] },
+  rg_finta_cuerpo: { pf: ['saliendo a la derecha', 'saliendo a la izquierda', 'alternando lados'], lead: ['Empieza saliendo siempre hacia tu derecha.', 'Ahora sal siempre hacia tu izquierda.', 'Alterna el lado de salida.'] },
+  rg_proteccion: { pf: ['protegiendo hacia la derecha', 'protegiendo hacia la izquierda', 'alternando lados'], lead: ['Empieza protegiendo el balón hacia tu derecha.', 'Ahora protégelo hacia tu izquierda.', 'Alterna el lado de protección.'] },
+  rg_sombra: { pf: ['saliendo a la derecha', 'saliendo a la izquierda', 'alternando lados'], lead: ['Empieza saliendo siempre hacia tu derecha.', 'Ahora sal siempre hacia tu izquierda.', 'Alterna el lado de salida.'] },
+  cd_pie_debil: { pf: ['', 'más fluido', 'alternando con el pie hábil'], lead: ['Usa solo tu pie débil (el izquierdo si eres diestro, el derecho si eres zurdo).', 'Sigue solo con el pie débil, ahora con toques más seguidos.', 'Alterna el pie débil y el hábil, cuidando que el débil se vea igual de limpio.'] },
+  rm_pie_debil: { pf: ['', 'más fluido', 'alternando con el pie hábil'], lead: ['Remata solo con tu pie débil (el izquierdo si eres diestro, el derecho si eres zurdo).', 'Sigue solo con el pie débil, ahora con más control del rincón.', 'Alterna el pie débil y el hábil, cuidando que el débil se vea igual de limpio.'] },
+};
+const R5 = {
+  base: { l: 'espacio de 2 m con restricción', a: 'Reduce el espacio a un cuadro de 2 m con 4 botellas o prendas y limita cada acción a 2 toques como máximo.', b: 'Cada salida del cuadro o toque extra cuenta como fallo; termina la serie a los 3 fallos.' },
+  jg: { l: 'dentro de un cuadro de 2 m', a: 'Marca un cuadro de 2 m con 4 botellas o prendas y mantén el balón en el aire sin que salga de él.', b: 'Si el balón cae o sale del cuadro, empieza a contar otra vez; anota tu mejor racha de la serie.' },
+  ps: { l: 'blanco reducido', a: 'Achica el blanco a la mitad (acerca las botellas o dibuja un cuadro más pequeño) y juega a máximo 2 toques por acción.', b: 'Cada pase que no entre en el blanco cuenta como fallo; termina la serie a los 3 fallos.' },
+  rm: { l: 'blanco reducido', a: 'Achica la portería a la mitad con las botellas o apunta solo a los dos rincones, y prepárate con máximo 2 toques antes de cada tiro.', b: 'Cada tiro fuera del blanco cuenta como fallo; termina la serie a los 3 fallos.' },
+  ae: { l: 'blanco reducido', a: 'Achica el blanco: marca un punto de 1 m de ancho a 2 m de ti y apunta el cabezazo ahí, con un lanzamiento muy suave.', b: 'Cada cabezazo fuera del punto cuenta como fallo; termina a los 3 fallos y para si notas molestia en el cuello.' },
+  tc: { l: 'con límite de tiempo', a: 'Pon un límite de tiempo: cada recorrido o decisión debe resolverse en menos de 8 segundos, medidos con el celular.', b: 'Si te pasas del tiempo o dudas, cuenta un fallo; termina la serie a los 3 fallos.' },
+};
+const R8 = {
+  base: ['Trabaja en un pasillo de 10 m, como si un rival te marcara, sin pausas entre repeticiones, y elige tú el momento.', 'Imagina un rival pegado a ti y juega en un pasillo de 10 m; encadena las repeticiones sin pausa y decide tú cuándo actuar.', 'Usa un pasillo de 10 m y repite sin parar, como si el rival no te dejara respirar; tú eliges el momento de la acción.'],
+  jg: ['Mantén el balón en el aire mientras avanzas despacio por un pasillo de 10 m, como si un rival te rondara; si cae, retoma sin parar.'],
+  ps: ['Imagina un rival que te cierra una línea de pase: cambia de ángulo en cada repetición y elige tú el momento de soltar el balón.'],
+  rm: ['Imagina un defensor y un portero: engáñalos con un gesto antes de cada tiro y elige tú el momento de rematar.'],
+  ae: ['Imagina un balón que llega en el partido: ajusta el cuerpo, elige el momento del golpe y suspende la serie si notas molestia.'],
+  tc: ['Repite el recorrido sin pausas entre repeticiones, como si el partido no se detuviera, y decide tú el momento de cada acción.'],
+};
+const ONE1 = ['Hazlo lento: primero limpio y después rápido. Cuenta tus {u}.', 'Empieza despacio y cuida cada gesto; cuando salga limpio, sube el ritmo y cuenta tus {u}.', 'Primero calidad y luego velocidad: cuenta tus {u} en cada serie.'];
+const ONE2 = ['Si este lado te cuesta más, ve a la mitad de velocidad y busca precisión antes que cantidad.', 'Aquí manda la precisión, no la velocidad: ve despacio, sobre todo si este lado te cuesta más.', 'Baja el ritmo a la mitad y cuida la técnica, aunque sea menos cómodo que el otro lado.'];
+const ONE3 = ['Sin pausas y a ritmo medio, sin perder el control.', 'Sin detenerte y a ritmo medio, cuidando el control.', 'De forma seguida, a ritmo medio, sin dejar que se pierda la técnica.'];
+const LEAD = ['Empieza con el pie derecho.', 'Ahora con el pie izquierdo.', 'Alterna ambos pies.'];
+const LEAD_ALT = ['Empieza el primer toque con el pie derecho.', 'Ahora empieza con el pie izquierdo.', 'Alterna cuál pie empieza, sin pausas.'];
+const R6B = ['No repitas dos veces seguidas el mismo lado y cambia la regla en cada serie.', 'Alterna los lados al azar y, al empezar cada serie, invierte la regla (botella por prenda).', 'Que no sea predecible: cambia de lado a cada repetición y varía la regla entre series.'];
+const R7B = ['En el cero elige con la regla de la botella ({a}) y la prenda ({b}) y ejecútalo sin dudar.', 'Cuando llegues a cero, decide según la regla (botella: {a}; prenda: {b}) y hazlo sin dudar.', 'Al decir cero, aplica la regla de las marcas (botella = {a}; prenda = {b}) y actúa de inmediato.'];
 function techRung(f, r) {
   const o = f.o, i = r - 1, t = f.kind === 't';
-  const pf = o.pf || FOOT;
+  const NFC = f.kind === 'b' ? NF[f.fam] : null, pf = NFC?.pf || o.pf || FOOT;
   const phr = t ? T_PHR[Math.min(i, 2)] : (i === 0 ? pf[0] : i === 1 ? pf[1] : pf[2]);
-  const act = f.act.replace('{p}', i < 3 ? phr : (t ? T_PHR[2] : pf[2]));
+  let act = t ? f.act.replace('{p}', i < 3 ? phr : T_PHR[2]) : f.act.replace(/\s*\{p\}/, '');
+  if (!t && i >= 3 && !NFC && f.act.includes('{p}') && !/alterna/i.test(act)) act += ' Alterna ambos pies.';
   const sets = (o.sets || 3) + (r >= 6 ? 1 : 0), rest = o.rest || (r >= 6 ? 45 : 40);
   const st = [f.setup, act];
   const [da, db] = f.dec;
-  const one = i === 0 ? (t ? 'Hazlo despacio y comprueba en voz alta qué ves en cada punto antes de avanzar.' : 'Hazlo lento: primero limpio y después rápido. Cuenta tus ' + f.unit + '.')
-    : i === 1 ? (t ? 'Pasa a trote suave el mismo recorrido, manteniendo la cabeza arriba.' : 'Es el pie menos hábil: reduce la velocidad a la mitad y busca precisión antes que cantidad.')
-    : i === 2 ? (t ? 'Sube al ritmo de partido y exígete llegar justo a tiempo al punto.' : 'Alterna ambos pies sin pausas y sube a ritmo medio, sin perder el control.') : null;
+  const K = klass(f), fk = f.fam;
+  const lead = NFC ? NFC.lead[i] : /alterna/i.test(f.act) ? LEAD_ALT[i] : LEAD[i];
+  const unit = NFC?.unit || f.unit;
+  const one = i === 0 ? (t ? 'Hazlo despacio y comprueba en voz alta qué ves en cada punto antes de avanzar.' : lead + ' ' + pickV(ONE1, fk).replace('{u}', unit))
+    : i === 1 ? (t ? 'Pasa a trote suave el mismo recorrido, manteniendo la cabeza arriba.' : lead + ' ' + pickV(ONE2, fk))
+    : i === 2 ? (t ? 'Sube al ritmo de partido y exígete llegar justo a tiempo al punto.' : lead + ' ' + pickV(ONE3, fk)) : null;
   if (one) st.push(one);
-  if (r === 4) st.push('Pon un cronómetro de 30 s en el celular y cuenta tus ' + f.unit + '.', 'Repite intentando superar tu marca; si fallas, sigue sin parar y anota el mejor intento.');
-  if (r === 5) st.push(o.r5 || 'Reduce el espacio a un cuadro de 2 m con 4 botellas o prendas y limita cada acción a 2 toques como máximo.', 'Cada salida del cuadro o toque extra cuenta como fallo; termina la serie a los 3 fallos.');
-  if (r === 6) st.push('Deja una botella a un lado y una prenda al otro, a 4 m. Antes de cada repetición levanta la cabeza y decide: botella = ' + da + '; prenda = ' + db + '.', 'No repitas dos veces seguidas el mismo lado y cambia la regla en cada serie.');
-  if (r === 7) st.push('Antes de cada repetición haz un escaneo completo (hombro izquierdo y derecho) y una cuenta atrás en voz alta de 3 a 1.', 'En el cero elige con la regla de la botella (' + da + ') y la prenda (' + db + ') y ejecútalo sin dudar.');
-  if (r === 8) st.push(f.game, 'Trabaja en un pasillo de 10 m, como si un rival te marcara, sin pausas entre repeticiones, y elige tú el momento.');
+  const wm = o.w === 'r';
+  if (r === 4) st.push(wm ? 'Cronometra cada serie con el celular y mide cuánto tardas en completar las repeticiones.' : 'Pon un cronómetro de 30 s en el celular y cuenta tus ' + f.unit + '.', wm ? 'En la serie siguiente intenta tardar menos sin perder la técnica y anota tu mejor tiempo.' : 'Repite intentando superar tu marca; si fallas, sigue sin parar y anota el mejor intento.');
+  if (r === 5) st.push(o.r5 || R5[K].a, o.r5 ? 'Cada salida del cuadro o toque extra cuenta como fallo; termina la serie a los 3 fallos.' : R5[K].b);
+  if (r === 6) st.push('Deja una botella a un lado y una prenda al otro, a 4 m. Antes de cada repetición levanta la cabeza y decide: botella = ' + da + '; prenda = ' + db + '.', pickV(R6B, fk));
+  if (r === 7) st.push('Antes de cada repetición haz un escaneo completo (hombro izquierdo y derecho) y una cuenta atrás en voz alta de 3 a 1.', pickV(R7B, fk).replace('{a}', da).replace('{b}', db));
+  if (r === 8) st.push(f.game, pickV(R8[K], fk));
   const wmode = o.w === 'r';
   let work;
   if (wmode) { const base = o.reps || 10; work = { mode: 'reps', reps: Math.max(4, base + (r === 3 ? 2 : r >= 6 ? -2 : 0)) }; }
@@ -635,9 +682,12 @@ function techRung(f, r) {
   st.push('Completa ' + sets + ' series de ' + (work.mode === 'time' ? work.sec + ' s' : work.reps + ' repeticiones') + ' con ' + rest + ' s de descanso.');
   const pos = r === 8 && o.p8 ? o.p8 : (o.pos || 'all');
   const posLabel = r === 8 ? (Array.isArray(pos) && pos.length === 1 ? ' de ' + POSN[pos[0]] : ' de partido') : '';
-  const labels = [t ? 'caminando la ruta' : pf[0] + ', ritmo lento', t ? 'a trote' : pf[1] + ', ritmo lento', t ? 'a ritmo de partido' : pf[2] + ', ritmo medio', 'contrarreloj de 30 s', 'espacio de 2 m con restricción', 'con señal visual', 'escaneo y cuenta atrás', 'situación' + posLabel];
-  const cues = [f.cues[0], f.cues[1], t && i < 3 ? T_CUE[i] : RUNG_CUE[i]];
-  const mis = [f.mis[0], t && i < 3 ? T_MIS[i] : RUNG_MIS[i]];
+  const labels = [t ? 'caminando la ruta' : (pf[0] ? pf[0] + ', ' : '') + 'ritmo lento', t ? 'a trote' : pf[1] + ', ritmo lento', t ? 'a ritmo de partido' : pf[2] + ', ritmo medio', wm ? 'contrarreloj' : 'contrarreloj de 30 s', o.r5 ? 'espacio reducido con restricción' : R5[K].l, 'con señal visual', 'escaneo y cuenta atrás', 'situación' + posLabel];
+  const cue5 = { jg: 'Mantén el balón controlado dentro del cuadro', ps: 'Apunta al centro del blanco, no al borde', rm: 'Elige el rincón antes de golpear', ae: 'Mira el punto y golpea suave', tc: 'Decide rápido, pero sin correr a ciegas' }[K];
+  const mis5 = { jg: 'Salir del cuadro por mirar solo el balón', ps: 'Querer meterla justo en el borde y fallar', rm: 'Rematar sin elegir antes el rincón', ae: 'Golpear fuerte por apurarte', tc: 'Apurarse y decidir sin mirar' }[K];
+  const rc = NFC ? { 1: 'Misma técnica de este lado que del otro', 2: 'Cambia de lado sin parar el ritmo' } : {}, rm_ = NFC ? { 1: 'Evitar este lado por miedo a fallar', 2: 'Perder el ritmo al cambiar de lado' } : {};
+  const cues = [f.cues[0], f.cues[1], t && i < 3 ? T_CUE[i] : i === 4 && cue5 ? cue5 : rc[i] || RUNG_CUE[i]];
+  const mis = [f.mis[0], t && i < 3 ? T_MIS[i] : i === 4 && mis5 ? mis5 : rm_[i] || RUNG_MIS[i]];
   const rb = o.r || (t ? 3 : 4);
   return { st, work, rest, sets, wsec, pos, labels: labels[i], cues, mis, rb, motionOpts: { side: i === 0 ? 'R' : i === 1 ? 'L' : 'both', speed: SPEED[i] } };
 }
@@ -667,7 +717,7 @@ for (const f of FAMS) {
     const g = f.kind === 'v' ? videoRung(f, r) : techRung(f, r);
     const o = f.o;
     const vid = f.kind === 'v';
-    const rpe = vid ? Math.min(3, [1, 1, 1, 2, 2, 2, 2, 3][i]) : Math.min(8, Math.max(2, g.rb + RPE_ADD[i]));
+    const rpe = vid ? Math.min(3, [1, 1, 1, 2, 2, 2, 2, 3][i]) : Math.min(7, Math.max(2, g.rb + RPE_ADD[i]));
     const lvl = Math.min(5, (vid ? 1 : (o.b || 1)) + LVL_ADD[i]);
     const noP = !!o.np || vid;
     const pressure = noP ? 0 : PRESS[i];
@@ -682,3 +732,10 @@ for (const f of FAMS) {
     });
   }
 }
+
+// Ajustes de animación (motion) por etapa: caminando -> caminata, trote -> trote, ritmo de partido -> desmarque.
+const MOTION_FIX = {};
+for (const f of ['tc_desmarque_ruptura', 'tc_desmarque_apoyo', 'tc_pos_dc', 'tc_pos_ex', 'tc_trans_def', 'tc_pressing']) MOTION_FIX['t_' + f + '_1'] = 'caminata';
+for (const f of ['tc_pos_mc', 'tc_pos_10', 'tc_mision']) { MOTION_FIX['t_' + f + '_2'] = 'trote'; MOTION_FIX['t_' + f + '_3'] = 'desmarque_carrera'; }
+for (let r = 1; r <= 8; r++) { MOTION_FIX['t_co_lazo_balon_' + r] = 'toques_alternos'; MOTION_FIX['t_ps_filtrado_' + r] = 'pase_largo'; }
+for (const e of LIB_TECNICO) if (MOTION_FIX[e.id]) e.motion = MOTION_FIX[e.id];

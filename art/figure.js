@@ -548,6 +548,87 @@ function defs(id, P, pose, S, sc, W) {
 </defs>`;
 }
 
+
+// ---------- vista FRONTAL (opts.front / motion.view:'front', y a mitad de un giro con yaw) ----------
+// Se deriva del mismo esqueleto: alturas (y) del perfil + desplazamientos laterales fijos. `abN/abF` (grados) abren la pierna
+// hacia afuera y `aaN/aaF` abren el brazo (0 = colgando, 90 = horizontal, 170 = casi vertical arriba) rotando la cadena proyectada.
+// El lado N queda a la izquierda de la pantalla (así al girar el perfil hacia la cámara el brazo/pierna cercanos van a la izquierda).
+const D2R = Math.PI / 180;
+const rotOut = (side, vy, deg) => [side * -vy * Math.sin(deg * D2R), vy * Math.cos(deg * D2R)];
+function drawBootFront(c, P, sc, W) {
+  // c = [x,y] del tobillo (cm); bota vista de frente: puntera redondeada y suela
+  const a = W([c[0] - 5.4, c[1] - 1.5]), b = W([c[0] + 5.4, c[1] - 9.2]);
+  const w = b[0] - a[0], h = a[1] - b[1], cx = (a[0] + b[0]) / 2;
+  let s = path(`M${f1(a[0])} ${f1(b[1] + h * 0.55)}Q${f1(a[0])} ${f1(b[1])} ${f1(cx)} ${f1(b[1])}Q${f1(b[0])} ${f1(b[1])} ${f1(b[0])} ${f1(b[1] + h * 0.55)}L${f1(b[0] + w * 0.06)} ${f1(a[1] - h * 0.25)}L${f1(a[0] - w * 0.06)} ${f1(a[1] - h * 0.25)}Z`, P.boots);
+  s += `<rect x="${f1(a[0] - w * 0.08)}" y="${f1(a[1] - h * 0.28)}" width="${f1(w * 1.16)}" height="${f1(h * 0.28)}" rx="${f1(h * 0.1)}" fill="${P.bootsD}"/>`;
+  s += path(`M${f1(a[0] + w * 0.22)} ${f1(b[1] + h * 0.5)}Q${f1(cx)} ${f1(b[1] + h * 0.3)} ${f1(b[0] - w * 0.22)} ${f1(b[1] + h * 0.5)}`, 'none', `stroke="${P.bootsL}" stroke-width="${f1(1.1 * sc)}" stroke-linecap="round" opacity=".8"`);
+  return s;
+}
+function drawLegFront(L, P, sc, W) {
+  const hip = W(L.hip), kn = W(L.knee), an = W(L.ankle);
+  let s = path(limb(hip, kn, THIGH, sc), P.skin) + circ(kn, 5.4 * sc, P.skin) + path(limb(kn, an, CALF, sc), P.skin);
+  s += path(limb(kn, an, SOCK, sc, { s0: 0.14, s1: 1, capA: 'flat' }), P.socks);
+  s += path(limb(kn, an, SOCK, sc, { s0: 0.2, s1: 0.27, capA: 'flat', capB: 'flat' }), P.accent) + path(limb(kn, an, SOCK, sc, { s0: 0.3, s1: 0.34, capA: 'flat', capB: 'flat' }), P.accent);
+  s += drawBootFront(L.ankle, P, sc, W);
+  s += path(limb(hip, kn, SHORTTUBE, sc, { s0: 0, s1: 0.6, capB: 'flat' }), P.shorts);
+  const dx = kn[0] - hip[0], dy = kn[1] - hip[1];
+  s += path(limb([hip[0] + dx * 0.56, hip[1] + dy * 0.56], [hip[0] + dx * 0.6, hip[1] + dy * 0.6], [[0, 12.0], [1, 12.4]], sc, { capA: 'flat', capB: 'flat' }), P.accent === P.shorts ? P.shortsL : P.accent, 'opacity=".9"');
+  return s;
+}
+function drawTorsoFront(cx, yh, ys, P, sc, W) {
+  const k = Math.max(0.35, (ys - yh) / DIMS.trunk);
+  const T = (x, u, corner) => { const p = W([cx + x, yh + u * k]); if (corner) p.push(1); return p; };
+  let s = path(smooth([T(-13.6, 9), T(0, 8.4), T(13.6, 9), T(14.4, -2), T(11, -9.5), T(0, -6), T(-11, -9.5), T(-14.4, -2)], true), P.shorts);
+  const shirt = [T(-5.2, 51.4, 1), T(-12.5, 50.2), T(-18.6, 47.4), T(-18.0, 41), T(-14.6, 33), T(-13.2, 22), T(-14.0, 6), T(0, 5.4), T(14.0, 6), T(13.2, 22), T(14.6, 33), T(18.0, 41), T(18.6, 47.4), T(12.5, 50.2), T(5.2, 51.4, 1), T(0, 46.5)];
+  s += path(smooth(shirt, true), P.shirt);
+  s += path(smooth([T(-14.0, 6), T(14.0, 6), T(14.0, 8.6), T(-14.0, 8.6)], true), P.shirtD, 'opacity=".35"');
+  s += path(smooth([T(-12, 40), T(-3, 36), T(-2, 12), T(-11, 14)], true), P.shirtD, 'opacity=".12"');
+  s += path(smooth([T(-6.2, 51.8), T(0, 44.6), T(6.2, 51.8), T(3.4, 52.6), T(0, 49.6), T(-3.4, 52.6)], true), P.accent === P.shirt ? P.shirtD : P.accent, 'opacity=".95"');
+  return s;
+}
+function drawHeadFront(hc, nb, P, sc, W) {
+  const C = (x, y) => W([hc[0] + x, hc[1] + y]);
+  let s = path(limb(W([hc[0], nb[1]]), W([hc[0], hc[1]]), [[0, 5.2], [1, 4.8]], sc), P.skin);
+  s += circ(C(-9.5, -1), 2.1 * sc, P.skinD) + circ(C(9.5, -1), 2.1 * sc, P.skinD);
+  s += path(smooth([C(0, 10.9), C(7.4, 8.4), C(9.6, 1.5), C(7.6, -5.8), C(3.6, -10.4), C(0, -11.2), C(-3.6, -10.4), C(-7.6, -5.8), C(-9.6, 1.5), C(-7.4, 8.4)], true), P.skin);
+  s += path(smooth([C(-9.9, 3), C(-9.2, 8.2), C(-4.8, 11.6), C(0, 12.2), C(4.8, 11.6), C(9.2, 8.2), C(9.9, 3), C(8.2, 3.6), C(4.6, 7.6), C(0, 8.4), C(-4.6, 7.6), C(-8.2, 3.6)], true), P.hair);
+  for (const sx of [-1, 1]) {
+    s += circ(C(sx * 3.7, 1.2), 0.95 * sc, '#2a1a15');
+    s += `<path d="M${pt(C(sx * 2.0, 3.6))}L${pt(C(sx * 5.6, 3.9))}" stroke="${P.hair}" stroke-width="${f1(0.9 * sc)}" stroke-linecap="round"/>`;
+  }
+  s += `<path d="M${pt(C(-2.4, -5.2))}Q${pt(C(0, -6.6))} ${pt(C(2.4, -5.2))}" stroke="${dark(P.skin, 0.4)}" stroke-width="${f1(0.6 * sc)}" stroke-linecap="round" fill="none" opacity=".75"/>`;
+  return s;
+}
+function bodyFrontSVG(S, opts, ctx, noBall) {
+  const { sc, W } = ctx;
+  const J = S.joints, P = palette(opts, false), cx = J.hip[0];
+  const proj = (side, key, root, rootX, deg) => {
+    const L = J[key], v = (q) => rotOut(side, q[1] - root[1], deg);
+    const o = (q) => { const r = v(q); return [rootX + r[0], root[1] + r[1]]; };
+    return { L, o };
+  };
+  const legs = [['N', -1, S.pose.abN], ['F', 1, S.pose.abF]].map(([key, sd, ab]) => {
+    const { L, o } = proj(sd, key, J.hip, cx + sd * 6.4, ab || 0);
+    return { hip: [cx + sd * 6.4, J.hip[1]], knee: o(L.knee), ankle: o(L.ankle) };
+  });
+  const arms = [['N', -1, S.pose.aaN], ['F', 1, S.pose.aaF]].map(([key, sd, aa]) => {
+    const { L, o } = proj(sd, key, J.shoulder, cx + sd * 16.4, aa || 0);
+    const A = L.arm;
+    return { arm: { shoulder: [cx + sd * 16.4, J.shoulder[1]], elbow: o(A.elbow), wrist: o(A.wrist), hand: o(A.hand) } };
+  });
+  let s = '';
+  for (const l of legs) s += drawLegFront(l, P, sc, W);
+  if (S.ball && !noBall) s += drawBall(S.ball, sc, W);
+  if ((opts.props || []).some((p) => p.type === 'band')) {
+    const a = W(legs[0].knee), b = W(legs[1].knee), m = (a[1] + b[1]) / 2;
+    s += `<path d="M${pt([a[0] - 4 * sc, a[1]])}Q${pt([(a[0] + b[0]) / 2, m + 3 * sc])} ${pt([b[0] + 4 * sc, b[1]])}" stroke="#ef4b3f" stroke-width="${f1(3 * sc)}" stroke-linecap="round" fill="none" data-prop="band"/>`;
+  }
+  s += drawTorsoFront(cx, J.hip[1], J.shoulder[1], P, sc, W);
+  for (const a of arms) s += drawArm(a, P, sc, W);
+  s += drawHeadFront([cx, J.head[1]], J.shoulder, P, sc, W);
+  return `<g data-front="1"${S.pose.yaw ? ` data-yaw="${f1(S.pose.yaw)}"` : ''}>${s}</g>`;
+}
+
 // ---------- API ----------
 function bodySVG(S, opts, ctx, id) {
   const { sc, W } = ctx;
@@ -564,11 +645,21 @@ function bodySVG(S, opts, ctx, id) {
     const px = W(J.hip)[0];
     wrap = (x) => `<g transform="translate(${f1(px)} 0) scale(${f1(sx * 1000) / 1000} 1) translate(${f1(-px)} 0)" data-yaw="${f1(yaw)}">${x}</g>`;
   }
+  // vista frontal: total (opts.front) o parcial a mitad de un giro (|cos(yaw)| bajo): fundido corto entre perfil y frente
+  const fw = opts.front ? 1 : (yaw % 360 === 0 ? 0 : Math.max(0, Math.min(1, (0.5 - Math.abs(Math.cos(yaw * Math.PI / 180))) / 0.25)));
+  if (fw >= 1) return { body: bodyFrontSVG(S, opts, ctx), defs: defs(id, Pn, null, S, sc, W) };
   let body = '';
   const PnT = flipped ? Object.assign({}, Pn, { kit: Object.assign({}, Pn.kit, { number: '' }) }) : Pn;
-  body += wrap(drawArm(J.F, Pf, sc, W, id) + drawLeg(J.F, Pf, sc, W, id) + drawTorso(S, opts, sc, W, id, PnT) + drawHead(S, sc, W, Pn));
-  if (S.ball) body += drawBall(S.ball, sc, W, id);
+  let headSVG = drawHead(S, sc, W, Pn);
+  const hy = S.pose.hyaw || 0;     // giro SOLO de la cabeza (mirar por encima del hombro): compresión horizontal con volteo > 90°
+  if (hy % 360 !== 0) {
+    const c = Math.cos(hy * Math.PI / 180), sx = (c < 0 ? -1 : 1) * Math.max(0.42, Math.abs(c)), nx = W(J.neck)[0];
+    headSVG = `<g transform="translate(${f1(nx)} 0) scale(${f1(sx * 1000) / 1000} 1) translate(${f1(-nx)} 0)" data-hyaw="${f1(hy)}">${headSVG}</g>`;
+  }
+  body += wrap(drawArm(J.F, Pf, sc, W, id) + drawLeg(J.F, Pf, sc, W, id) + drawTorso(S, opts, sc, W, id, PnT) + headSVG);
+  if (S.ball && !(fw > 0)) body += drawBall(S.ball, sc, W, id);
   body += wrap(drawLeg(J.N, Pn, sc, W, id) + drawArm(J.N, Pn, sc, W, id));
+  if (fw > 0) body = `<g opacity="${f1((1 - fw) * 100) / 100}">${body}</g><g opacity="${f1(fw * 100) / 100}">${bodyFrontSVG(S, opts, ctx, true)}</g>${S.ball ? drawBall(S.ball, sc, W, id) : ''}`;
   return { body, defs: defs(id, Pn, null, S, sc, W) };
 }
 
@@ -622,17 +713,18 @@ export function renderMotionFrame(motion, tNorm, opts = {}) {
   const pose = samplePose(motion, tNorm);
   const o = Object.assign({}, opts);
   o.props = (motion.props || []).concat(opts.props || []);
+  if (motion.view === 'front') o.front = true;
   if (motion.scroll) o.scrollX = -((((tNorm % 1) + 1) % 1) * (motion.scrollCycles || 2) * 70) + (opts.scrollX || 0);
   const rope = (motion.props || []).find((p) => p.type === 'rope');
   if (rope) o.phase = (((tNorm % 1) + 1) % 1) * (rope.turns || 1);
-  if (opts.guides !== false) o.guideData = guideData(motion, tNorm, opts);
+  if (opts.guides !== false) { o.guideData = guideData(motion, tNorm, opts); if (motion.view === 'front') o.guideData.pts = []; }
   if (opts.ghost) {
     const keys = (motion.keys || []).map((k) => k.t).sort((a, b) => a - b);
-    const t0 = ((tNorm % 1) + 1) % 1;
+    const t0 = ((tNorm + (motion.phase || 0)) % 1 + 1) % 1;
     let nt = keys.find((t) => t > t0 + 0.04);
     if (nt === undefined) nt = 1 + (keys.find((t) => t > 0.04) ?? 0.1);
     nt = Math.min(nt, t0 + 0.3);
-    o.ghostPose = samplePose(motion, nt);
+    o.ghostPose = samplePose(motion, nt - (motion.phase || 0));
   }
   return renderFigure(pose, o);
 }

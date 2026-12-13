@@ -7,13 +7,13 @@
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const DAY = 86400000, ms = (iso) => Date.parse(iso + 'T00:00:00Z');
 const KEY = /^[a-z0-9_]{1,48}$/; const own = (o, k) => Object.hasOwn(o, k);
-const gauss = (r) => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const gauss = (r) => { const u = r() || 1e-9, v = r() || 1e-9; return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
 // ---------- 1) Forma y fatiga ----------
 export function fitnessFatigue(state, date) {
   const h = (state.history || []).filter((x) => x && ms(x.date) <= ms(date)); if (h.length < 3) return null;
   const byDay = new Map(); for (const x of h) byDay.set(x.date, (byDay.get(x.date) || 0) + clamp(+x.load || 0, 0, 2000));
-  const start = Math.min(...[...byDay.keys()].map(ms)); const n = Math.min(400, Math.round((ms(date) - start) / DAY));
+  const start = Math.max(Math.min(...[...byDay.keys()].map(ms)), ms(date) - 400 * DAY); const n = Math.round((ms(date) - start) / DAY); // ventana de 400 días que termina en `date` (antes se cortaba al inicio y se ignoraba lo reciente)
   let ctl = 0, atl = 0;
   for (let i = 0; i <= n; i++) { const d = new Date(start + i * DAY).toISOString().slice(0, 10); const l = byDay.get(d) || 0; ctl += (l - ctl) / 42; atl += (l - atl) / 7; }
   let tot = 0; for (const [d, l] of byDay) if (ms(date) - ms(d) < 28 * DAY) tot += l; const chronic = Math.max(ctl, tot / 28, 20); const ratio = atl / chronic; const tsb = ctl - atl;
@@ -50,15 +50,19 @@ export function calibrate(model, expected, reported) {
 }
 export const effortFlag = (model) => ((model.rpeN || 0) >= 3 ? (model.rpeBias > 1.4 ? 'duro' : model.rpeBias < -1.4 ? 'facil' : 'ok') : 'ok');
 
+// feedback de un ejercicio, siempre un objeto (tolera mapa nulo, entradas nulas o no-objetos)
+// número real o null: null/''/booleanos/arrays NO cuentan como 0 (la app manda made:null cuando no se anotó nada)
+export const numOr = (v) => ((typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v) ? +v : null);
+export const fbOf = (map, id) => { const v = map && typeof map === 'object' && own(map, id) ? map[id] : null; return v && typeof v === 'object' ? v : {}; };
 // ---------- aprendizaje de una sesión completa ----------
 export function learnSession(model, items, fbMap, day, sessionRpe) {
   for (const it of items || []) {
-    if (!it?.fam) continue; const raw = own(fbMap || {}, it.id) ? fbMap[it.id] : {}; const skipped = raw.skipped === true;
-    const sr = Number.isFinite(+raw.made) && +raw.total > 0 ? clamp(+raw.made / +raw.total, 0, 1) : null;
+    if (!it?.fam) continue; const raw = fbOf(fbMap, it.id); const skipped = raw.skipped === true;
+    const mm = numOr(raw.made), tt = numOr(raw.total); const sr = mm != null && tt > 0 ? clamp(mm / tt, 0, 1) : null;
     const q = skipped ? 0.1 : sr != null ? 0.3 + 0.7 * sr : 0.4 + 0.12 * (clamp(Math.round(+raw.enjoy || 3), 1, 5) - 1);
     if (!skipped) reinforce(model, it.fam, day, q); learnEnjoy(model, it.id, { skipped, enjoy: Math.round(+raw.enjoy || 3) });
   }
-  if (Number.isFinite(+sessionRpe)) calibrate(model, expectedRpe(items), +sessionRpe);
+  if (numOr(sessionRpe) != null) calibrate(model, expectedRpe(items), numOr(sessionRpe));
 }
 
 // ---------- 5) Día de la semana y contexto del feed ----------

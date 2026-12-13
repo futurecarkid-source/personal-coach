@@ -11,11 +11,11 @@ export const DIMS = {
 
 export const NEUTRAL = {
   rot: 0, trunk: 0, head: 0, sN: 4, eN: 12, sF: -4, eF: 12,
-  hN: 0, kN: 0, aN: 0, hF: 0, kF: 0, aF: 0, lift: 0, x: 0, yaw: 0, ball: null,
+  hN: 0, kN: 0, aN: 0, hF: 0, kF: 0, aF: 0, lift: 0, x: 0, yaw: 0, hyaw: 0, abN: 0, abF: 0, aaN: 0, aaF: 0, ball: null,
 };
 
 const RAD = Math.PI / 180;
-const NUM_KEYS = ['rot', 'trunk', 'head', 'sN', 'eN', 'sF', 'eF', 'hN', 'kN', 'aN', 'hF', 'kF', 'aF', 'lift', 'x', 'yaw'];
+const NUM_KEYS = ['rot', 'trunk', 'head', 'sN', 'eN', 'sF', 'eF', 'hN', 'kN', 'aN', 'hF', 'kF', 'aF', 'lift', 'x', 'yaw', 'hyaw', 'abN', 'abF', 'aaN', 'aaF'];
 
 export function fullPose(p) {
   const o = Object.assign({}, NEUTRAL);
@@ -128,7 +128,7 @@ export function solveGround(poseIn) {
   return { pose, joints: out, ball, dy, minY, x: pose.x };
 }
 
-const SWAP = [['sN', 'sF'], ['eN', 'eF'], ['hN', 'hF'], ['kN', 'kF'], ['aN', 'aF']];
+const SWAP = [['sN', 'sF'], ['eN', 'eF'], ['hN', 'hF'], ['kN', 'kF'], ['aN', 'aF'], ['abN', 'abF'], ['aaN', 'aaF']];
 export function mirrorPose(pose) {
   const o = Object.assign({}, pose);
   for (const [a, b] of SWAP) {
@@ -191,7 +191,7 @@ function sampleField(keys, field, t, loop, isBall) {
 
 export function samplePose(motion, tNorm) {
   const loop = motion.loop !== false;
-  let t = tNorm;
+  let t = tNorm + (loop ? (motion.phase || 0) : 0);   // phase: desfase del ciclo (miniatura = pose más reconocible)
   if (loop) { t = ((t % 1) + 1) % 1; } else t = Math.min(1, Math.max(0, t));
   const keys = motion.keys || [];
   const out = {};

@@ -32,6 +32,8 @@ const MOTION_DEDUPE = new Set(['tecnico', 'tactico', 'fisico']);
 const MAX_ITEM_SEC = 780; // ningún ejercicio ocupa más de ~13 min seguidos
 const OVERHEAD = 14; // intro + outro del temporizador
 
+// Cuántas rutinas ya usan cada ejercicio: pequeña penalización para repartir la variedad (determinista: las especificaciones se expanden siempre en el mismo orden).
+const USAGE = {};
 // ---------- selección ----------
 function pool(sel, band, eqOk, id) {
   const pillars = [].concat(sel.p); const lvMax = band.lvl[1] + (pillars.some((p) => ['tecnico', 'fisico'].includes(p)) ? 0 : 1); const rpeMax = sel.rpe ?? band.rpe; const spMax = SPACE_RANK[sel.sp ?? 'large'];
@@ -44,7 +46,7 @@ function pool(sel, band, eqOk, id) {
     if (e.lvl > lvMax || e.rpe > rpeMax || e.impact > (sel.impact ?? 2)) continue;
     if (sel.any && !sel.any.some((t) => e.tags.includes(t))) continue; if (sel.not && sel.not.some((t) => e.tags.includes(t))) continue;
     if (sel.fam && !sel.fam.test(e.fam)) continue; if (sel.pos && e.pos !== 'all' && !e.pos.includes(sel.pos)) continue; if (sel.posOnly && (e.pos === 'all' || !e.pos.includes(sel.posOnly))) continue;
-    let sc = fnv(id + '|' + e.id) * 2.5 - Math.abs(e.lvl - band.t) * 1.2;
+    let sc = fnv(id + '|' + e.id) * 2.5 - Math.abs(e.lvl - band.t) * 1.2 - (e.pillar === 'prep' ? 0 : Math.min(2.4, 0.12 * (USAGE[e.id] || 0)));
     for (const [i, t] of (sel.any || []).entries()) if (e.tags.includes(t)) sc += 2 - i * 0.15;
     for (const t of sel.pref || []) if (e.tags.includes(t)) sc += 1.2;
     if (sel.pos && e.pos !== 'all' && e.pos.includes(sel.pos)) sc += 2.5; if (sel.sp && e.space === sel.sp) sc += 0.4;
@@ -165,6 +167,9 @@ S('techado', 'Espacio pequeño: pared y precisión', 'Con una pared cercana: pas
 S('techado', 'Espacio pequeño: sin balón', 'Techado y sin balón: equilibrio, core, fuerza suave y respiración.', { mins: [15, 30], levels: ['principiante', 'medio'], tags: ['techado', 'espacio_pequeno', 'sin_balon'], eqOk: [], sp: 'small', blocks: [WU_S, F({ sp: 'small', sub: ['core', 'fuerza', 'prevencion'], any: ['core', 'fuerza', 'equilibrio', 'estabilidad'], impact: 0, share: 0.5 }), M(['respiracion', 'visual'], { sp: 'small', share: 0.2 }), CD_S] });
 S('techado', 'Espacio pequeño: pliometría de bajo impacto', 'Pocos saltos controlados en poco espacio (sin escaleras ni salidas largas).', { mins: [15], levels: ['principiante', 'medio'], tags: ['techado', 'espacio_pequeno', 'pliometria'], eqOk: [], sp: 'small', blocks: [WU_S, F({ sp: 'small', sub: ['pliometria', 'prevencion'], any: ['pliometria', 'aterrizaje', 'tobillo'], noEq: true, rpe: 5, share: 0.5 }), CD_S] });
 
+S('techado', 'Espacio pequeño: lazo y pies rápidos', 'Con el lazo en un rincón techado: ritmo, tobillos y coordinación con pocos saltos y buena técnica.', { mins: [15, 20], levels: ['principiante', 'medio', 'avanzado'], tags: ['techado', 'espacio_pequeno', 'lazo', 'coordinacion', 'pliometria'], eqOk: ['lazo'], sp: 'small', blocks: [WU_S, F({ needEq: 'lazo', sp: 'small', sub: ['pliometria'], any: ['coordinacion', 'pliometria', 'ritmo'], rpe: 6, share: 0.6 }), CD_S] });
+S('fisico', 'Lazo: coordinación y resistencia suave', 'Saltos de lazo en bloques cortos, con descansos largos; pensado para sumar coordinación sin cargar las articulaciones.', { mins: [15, 20], levels: ['principiante', 'medio', 'avanzado'], tags: ['lazo', 'coordinacion', 'seguro'], eqOk: ['lazo'], sp: 'small', blocks: [WU_N, F({ needEq: 'lazo', sp: 'small', sub: ['pliometria'], any: ['coordinacion', 'pliometria'], rpe: 6, share: 0.45 }), F({ sub: ['core', 'prevencion'], any: ['core', 'estabilidad', 'equilibrio'], noEq: true, impact: 0, rpe: 5, share: 0.25 }), CD] });
+
 // ========== PASTO 30x15 ==========
 S('pasto', 'Pasto 30x15: balón y decisiones', 'Mini campo de 30x15 con balón: conducción, pase y lectura.', { mins: [20, 30, 45], levels: TECH_LV, tags: ['pasto', 'campo_30x15', 'balon', 'decision'], eqOk: ['balon', 'pared', 'arco'], sp: 'medium', blocks: [WU_B, T({ sp: 'medium', spMin: 'medium', any: ['conduccion', 'regate', 'pase', 'control'], share: 0.3 }), TC({ sp: 'medium', any: ['decision', 'lectura', 'escaneo', 'posicion'], share: 0.3 }), T({ sp: 'medium', any: ['remate', 'precision', 'giro', 'primer_toque'], share: 0.15 }), CD] });
 S('pasto', 'Pasto 30x15: velocidad con balón', 'Salidas, cambios de ritmo y regates en tramos de hasta 20 metros.', { mins: [20, 30], levels: TECH_LV, tags: ['pasto', 'campo_30x15', 'velocidad', 'regate'], eqOk: ['balon'], sp: 'medium', blocks: [WU_B, T({ sp: 'medium', any: ['conduccion', 'cambio_ritmo', '1v1', 'regate'], share: 0.4 }), F({ sp: 'medium', sub: ['velocidad', 'agilidad', 'speed', 'agility'], any: ['velocidad', 'aceleracion', 'agilidad'], share: 0.3 }), CD] });
@@ -190,10 +195,10 @@ function expand(spec) {
   for (const minutes of spec.mins) for (const level of spec.levels) {
     const multiLevel = spec.levels.length > 1; const base = `${spec.name} · ${minutes} min`; const name = multiLevel ? `${base} · ${LEVEL_LABEL[level]}` : base;
     const id = `r_${spec.cat}_${slug(spec.name)}_${minutes}${multiLevel ? '_' + level.slice(0, 3) : ''}`;
-    const items = compose(spec, minutes, level, id); if (!items.length) continue;
+    const items = compose(spec, minutes, level, id); if (!items.length) continue; for (const it of items) USAGE[it.id] = (USAGE[it.id] || 0) + 1;
     const es = items.map((i) => byId[i.id]); const eq = [...new Set(es.flatMap(needs))].sort(); const space = SPACE_OF[Math.max(...es.map((e) => SPACE_RANK[e.space]))];
     const pillars = [...new Set(es.map((e) => e.pillar))]; const tags = [...new Set([spec.cat, ...(spec.tags || []), level === 'todos' ? 'todos_los_niveles' : level, `${minutes}min`, ...(eq.length ? [] : ['sin_material'])])];
-    const r = { id, name, cat: spec.cat, tags, minutes, level, eq, space, pillars, pos: spec.pos || [], desc: `${spec.desc}${multiLevel ? ` Nivel ${LEVEL_LABEL[level].toLowerCase()}.` : ''}`, items };
+    const r = { id, name, cat: spec.cat, tags, minutes, level, eq, space, pillars, pos: spec.pos || [], desc: spec.desc, short: spec.desc.split(/(?<=\.)\s/)[0], items };
     r.realMin = +(buildTimeline(rawSession(r)).totalSeconds / 60).toFixed(1); out.push(r);
   }
   return out;

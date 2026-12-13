@@ -5,12 +5,10 @@ import { VIDEOS } from './videos_data.js';
 const I = (id, type, tags, title, body, o = {}) => ({ id, type, tags, title, body, mood: o.mood || 'any', q: o.q || title, who: o.who || null, src: o.src || null, pos: o.pos || 'all' });
 export const FEED = [
   I('q_jordan', 'frase', ['resiliencia', 'confianza'], 'He fallado más de 9.000 tiros…', 'Por eso tengo éxito. — Michael Jordan (anuncio Nike, 1997)', { who: 'Michael Jordan', src: 'documentada', mood: 'low' }),
-  I('q_tyson', 'frase', ['resiliencia', 'enfoque'], 'Todos tienen un plan hasta que les pegan en la cara', 'Se trata de cómo respondes. — Mike Tyson (2012)', { who: 'Mike Tyson', src: 'documentada', mood: 'low' }),
-  I('q_ali', 'frase', ['resiliencia', 'confianza'], 'No te rindas. Sufre ahora y vive como campeón', 'Muhammad Ali, de su filosofía de entrenamiento.', { who: 'Muhammad Ali', src: 'atribuida', mood: 'low' }),
   I('q_cr7', 'frase', ['confianza', 'resiliencia'], 'El talento sin trabajo no es nada', 'Idea que Cristiano Ronaldo repite en entrevistas sobre su disciplina.', { who: 'Cristiano Ronaldo', src: 'atribuida' }),
   I('q_messi', 'frase', ['resiliencia'], 'Comienzas a luchar por un sueño y luego llegan los obstáculos', 'Idea de Lionel Messi sobre insistir hasta lograrlo.', { who: 'Lionel Messi', src: 'atribuida' }),
-  I('q_kobe', 'frase', ['enfoque'], 'Lo importante es el proceso', 'Kobe Bryant defendía obsesionarse con el trabajo diario.', { who: 'Kobe Bryant', src: 'atribuida' }),
-  I('l_scan', 'lección', ['escaneo', 'decision'], 'El secreto de los centrocampistas: mirar antes de recibir', 'Los mejores miran el campo 5–6 veces cada 10 s. Haz 2 miradas antes de cada toque.', { q: 'Xavi Iniesta escaneo mirar antes de recibir', pos: ['MC', '10'] }),
+  I('q_kobe', 'frase', ['enfoque'], 'Lo importante es el proceso', 'Disfruta el trabajo de cada día y el resultado llegará como consecuencia. Idea propia.'),
+  I('l_scan', 'lección', ['escaneo', 'decision'], 'Los centrocampistas miran antes de recibir', 'Los mejores miran el campo unas 6 veces cada 10 s. Haz 2 miradas antes de cada toque.', { q: 'Xavi Iniesta escaneo mirar antes de recibir', pos: ['MC', '10'] }),
   I('l_10', 'lección', ['posicion', 'desmarque'], 'El 10 vive entre líneas', 'Recibe de perfil, protege con el cuerpo, gira o filtra. No te escondas detrás del volante rival.', { pos: ['10'], q: 'mediapunta recibir entre líneas' }),
   I('l_ext', 'lección', ['1v1', 'posicion'], 'El extremo decide en 2 segundos', 'Pregúntate: ¿cruce o diagonal? Mira defensa y arquero antes del 1v1.', { pos: ['EX'], q: 'extremo 1 contra 1 decisión' }),
   I('l_9', 'lección', ['desmarque', 'remate'], 'El delantero ataca el primer poste', 'Los goles se hacen por movimiento previo: falsa carrera, ataca el espacio, pasa por detrás.', { pos: ['DC'], q: 'delantero movimientos área primer poste' }),
@@ -31,7 +29,7 @@ export const FEED = [
   I('r_modric', 'historia', ['posicion', 'decision', 'resiliencia'], 'Modrić: el motor que nunca se rindió', 'Creció en guerra y fue Balón de Oro. Mira cómo mueve el cuerpo y mira antes de recibir.', { who: 'Luka Modrić', q: 'Modrić análisis de juego movimiento sin balón', pos: ['MC', '10'] }),
   I('r_kdb', 'historia', ['pase', 'decision'], 'De Bruyne: visión y pase', 'Observa cómo prepara el cuerpo antes de pasar y a quién mira.', { who: 'Kevin De Bruyne', q: 'De Bruyne análisis pase y visión', pos: ['MC', '10'] }),
   I('r_vini', 'historia', ['regate', '1v1', 'explosividad'], 'Vini Jr: 1v1 a máxima velocidad', 'Aprende su primer toque para dejar al defensa de espaldas.', { who: 'Vinícius Jr.', q: 'Vinicius Jr análisis regate 1v1', pos: ['EX'] }),
-  I('r_cr7', 'historia', ['explosividad', 'enfoque', 'remate'], 'Cristiano: obsesión por el detalle', 'Preparación física, sueño y repetición. Mira su rutina de remate.', { who: 'Cristiano Ronaldo', q: 'Cristiano Ronaldo rutina entrenamiento', pos: ['DC', 'EX'] }),
+  I('r_cr7', 'historia', ['explosividad', 'enfoque', 'remate'], 'Cristiano: cuidado por el detalle', 'Preparación física, sueño y repetición. Mira su rutina de remate.', { who: 'Cristiano Ronaldo', q: 'Cristiano Ronaldo rutina entrenamiento', pos: ['DC', 'EX'] }),
   I('r_messi', 'historia', ['control', 'primer_toque', 'decision'], 'Messi: controla para decidir', 'Su primer toque ya es una decisión. Mira cómo orienta antes de cualquier regate.', { who: 'Lionel Messi', q: 'Messi análisis primer toque y movimiento', pos: ['10', 'EX', 'DC'] }),
 ];
 // ---- Contenido escrito (frases, lecciones, micro-retos y datos). Solo fútbol, apto para 14 años. ----
@@ -49,7 +47,6 @@ const EXTRA = [
   ['qx_kobe2', 'frase', 'rutina,enfoque', 'Si te enamoras del proceso, el resultado llega solo', 'Idea que Kobe Bryant defendía en sus entrevistas.', { who: 'Kobe Bryant', src: 'atribuida' }],
   ['qx_laotse', 'frase', 'rutina,resiliencia', 'Un viaje de mil millas empieza con un solo paso', 'Lao Tsé, Tao Te Ching.', { who: 'Lao Tsé', src: 'documentada', mood: 'low' }],
   ['qx_ali2', 'frase', 'resiliencia,enfoque', 'Lo que te hace campeón es lo que hay en tu interior: deseo, sueño, visión', 'Muhammad Ali.', { who: 'Muhammad Ali', src: 'atribuida' }],
-  ['qx_ronaldo2', 'frase', 'rutina,confianza', 'Me gusta entrenar más que descansar', 'Idea que Cristiano Ronaldo ha repetido sobre su disciplina.', { who: 'Cristiano Ronaldo', src: 'atribuida' }],
   ['qx_modric', 'frase', 'resiliencia,confianza', 'Las dificultades de la niñez me hicieron más fuerte', 'Idea de Luka Modrić sobre cómo su infancia moldeó su carácter.', { who: 'Luka Modrić', src: 'atribuida', mood: 'low' }],
   ['qx_dur', 'frase', 'rutina,enfoque', 'Somos lo que hacemos cada día. La excelencia es un hábito', 'Del filósofo Will Durant, resumiendo a Aristóteles.', { who: 'Will Durant', src: 'atribuida' }],
   ['qx_n1', 'frase', 'resiliencia,confianza', 'El error no te define: lo que haces después, sí', 'Idea propia.', { mood: 'low' }],
@@ -154,12 +151,12 @@ const EXTRA = [
   ['mx_10', 'lección', 'enfoque,respiracion', 'Ancla tus pies al suelo', 'Cuando te sientas acelerado, siente tus botas, tus pies y tu respiración. Ancla el cuerpo para calmar la mente.', { mood: 'low', q: 'técnica de anclaje calmar nervios deportistas' }],
   ['mx_11', 'lección', 'confianza,resiliencia', 'Habla con alguien de confianza', 'Contarle a un entrenador, madre, padre o amigo lo que sientes lo hace más pequeño. No estás solo.', { mood: 'low', q: 'hablar de nervios con el entrenador' }],
   ['mx_12', 'lección', 'enfoque,rutina', 'Ritual de calma antes de un penal', 'Respira, mira la zona, elige y patea sin cambiar de idea. Decidir pronto quita nervios.', { mood: 'low', q: 'cómo cobrar un penal mentalidad' }],
-  ['mx_13', 'lección', 'confianza,enfoque', 'Entrena para estar cómodo en lo incómodo', 'Practica con presión: cronómetro, retos, público. Así el partido se parece al entrenamiento.', { mood: 'low', q: 'entrenar bajo presión futbolista' }],
+  ['mx_13', 'lección', 'confianza,enfoque', 'Acostúmbrate poco a poco a la presión', 'Prueba con un poco de presión: un cronómetro o un reto con un amigo. Sube el nivel solo cuando te sientas cómodo.', { mood: 'low', q: 'entrenar bajo presión futbolista' }],
   ['mx_14', 'lección', 'resiliencia,confianza', 'Los errores son datos, no condenas', 'Anota qué pasó, qué aprendes y qué haces distinto. Luego suéltalo.', { mood: 'low', q: 'aprender de los errores deporte' }],
   ['mx_15', 'lección', 'confianza,enfoque', 'Tres cosas que hiciste bien hoy', 'Antes de dormir, anótalas. Entrenas al cerebro para ver el progreso.', { mood: 'low', q: 'diario de gratitud deportista' }],
   ['mx_16', 'lección', 'enfoque,respiracion', 'Foco en lo que controlas', 'No controlas el árbitro ni el clima, sí tu actitud, tu esfuerzo y tu siguiente jugada.', { mood: 'low', q: 'lo que puedes controlar psicología deportiva' }],
   ['mx_17', 'lección', 'confianza,resiliencia', 'Si te presionan, recuerda por qué juegas', 'Juegas porque te gusta. Vuelve al disfrute y la presión pesa menos.', { mood: 'low', q: 'presión en el fútbol juvenil disfrutar' }],
-  ['mx_18', 'lección', 'resiliencia,confianza', 'Si no juegas, entrena más fuerte', 'La oportunidad llega a quien está listo. Aprende del que juega y mejora tu detalle.', { mood: 'low', q: 'qué hacer si estás en el banco' }],
+  ['mx_18', 'lección', 'resiliencia,confianza', 'Si no juegas, sigue aprendiendo', 'La oportunidad llega a quien está listo. Aprende del que juega, cuida tu descanso y mejora un detalle cada día.', { mood: 'low', q: 'qué hacer si estás en el banco' }],
   ['mx_19', 'lección', 'enfoque,rutina', 'Apaga el ruido antes del partido', 'Deja el móvil, evita comparar y concéntrate en tu rutina. Menos ruido, más foco.', { mood: 'low', q: 'concentración antes del partido' }],
   ['mx_20', 'lección', 'respiracion,confianza', 'Si te late fuerte el corazón, es normal', 'Es tu cuerpo preparándose. Exhala lento y mueve las piernas para soltar.', { mood: 'low', q: 'nervios corazón latiendo antes de jugar' }],
   // --- Físico / casa / alimentación / sueño ---
@@ -171,7 +168,7 @@ const EXTRA = [
   ['hx_6', 'lección', 'prevencion,movilidad', 'Estira al terminar', 'Cuádriceps, isquios, aductores y gemelos, 30 s por zona. Respira lento.', { q: 'estiramientos después del entrenamiento fútbol' }],
   ['hx_7', 'lección', 'rutina,prevencion', 'Duerme 8 a 10 horas', 'En la adolescencia dormir es parte del entrenamiento: recuperas músculos y memoria. Acuéstate a la misma hora.', { q: 'sueño deportistas adolescentes' }],
   ['hx_8', 'lección', 'rutina,prevencion', 'Proteína y color en cada comida', 'Huevo, pollo, legumbres, lácteos, frutas y verduras. Variedad, no dietas raras.', { q: 'alimentación para futbolistas adolescentes' }],
-  ['hx_9', 'lección', 'rutina,prevencion', 'Hidrátate todo el día', 'Un vaso al despertar y botella en el entreno. Si tienes sed, ya vas tarde.', { q: 'hidratación futbolistas' }],
+  ['hx_9', 'lección', 'rutina,prevencion', 'Hidrátate todo el día', 'Un vaso al despertar y botella en el entreno. Bebe a lo largo del día, sin esperar a tener mucha sed.', { q: 'hidratación futbolistas' }],
   ['hx_10', 'lección', 'rutina,prevencion', 'Antes del partido: carbohidratos fáciles', 'Arroz, pasta o pan 2–3 horas antes, y algo ligero como fruta si falta poco. Evita lo muy graso.', { q: 'qué comer antes de un partido' }],
   ['hx_11', 'lección', 'rutina,prevencion', 'Después del partido: come y descansa', 'En la hora siguiente toma proteína y carbohidratos, y duerme bien.', { q: 'recuperación después del partido alimentación' }],
   ['hx_12', 'lección', 'explosividad,salto', 'Saltos con buen aterrizaje', 'Aterriza suave, rodillas alineadas y cadera atrás. Mejor pocas repeticiones bien hechas.', { q: 'pliometría segura adolescentes' }],
@@ -206,7 +203,7 @@ const EXTRA = [
   ['jx_20', 'historia', 'regate,1v1', 'Yamal: el 1 contra 1 con calma', 'A su edad ya decide con calma. Observa cómo espera el movimiento del defensor.', { who: 'Lamine Yamal', pos: L('EX'), q: 'Lamine Yamal análisis 1 contra 1' }],
   ['jx_21', 'historia', 'posicion,decision', 'Odegaard: recibe y gira hacia adelante', 'Siempre prepara el cuerpo para recibir y mirar al frente. Mejora tu perfil al recibir.', { who: 'Martin Odegaard', pos: L('10'), q: 'Odegaard análisis recepción y giro' }],
   ['jx_22', 'historia', 'confianza,resiliencia', 'Messi: de niño pequeño a leyenda', 'Fue de los más bajos de su categoría y se hizo grande con técnica y trabajo.', { who: 'Lionel Messi', q: 'Messi historia de niño' }],
-  ['jx_23', 'historia', 'resiliencia,rutina', 'Cristiano: obsesión por mejorar', 'Dejó su casa a los 12 años y se entrenó cada día. Disciplina sobre talento.', { who: 'Cristiano Ronaldo', q: 'Cristiano historia disciplina' }],
+  ['jx_23', 'historia', 'resiliencia,rutina', 'Cristiano: constancia para mejorar', 'Dejó su casa a los 12 años y se entrenó cada día. Disciplina sobre talento.', { who: 'Cristiano Ronaldo', q: 'Cristiano historia disciplina' }],
   ['jx_24', 'historia', 'resiliencia,confianza', 'Modrić: de la guerra al Balón de Oro', 'Creció en un contexto de guerra, entrenó con perseverancia y llegó a lo más alto.', { who: 'Luka Modrić', q: 'Modrić historia de superación' }],
   ['jx_25', 'historia', 'resiliencia,confianza', 'Kanté: humildad y trabajo', 'Dio un salto enorme gracias a su esfuerzo y disciplina. Recuperar balones también es técnica.', { who: 'N\'Golo Kanté', pos: L('MC'), q: 'Kanté historia humildad' }],
   ['jx_26', 'historia', 'posicion,decision', 'Busquets: leer antes que correr', 'Se anticipa y ubica. Observa cómo se ofrece detrás de los rivales.', { who: 'Sergio Busquets', pos: L('MC'), q: 'Busquets análisis posicionamiento' }],
@@ -238,7 +235,7 @@ const EXTRA = [
   ['rx_16', 'reto', 'control,regate', 'Reto: laberinto con zapatos', 'Pon 6 zapatos en zigzag y conduce sin tocarlos. Baja el tiempo cada día.', { q: 'conducción zigzag ejercicio' }],
   ['rx_17', 'reto', 'movilidad,prevencion', 'Reto: 5 minutos de movilidad de cadera', '90/90, círculos y zancadas. Hazlo sin prisa antes de dormir.', { q: 'movilidad cadera futbolistas' }],
   ['rx_18', 'reto', 'rutina,enfoque', 'Reto: diario de 3 líneas', 'Anota qué hiciste bien, qué mejorar y tu meta de mañana.', { q: 'diario deportivo futbolista' }],
-  ['rx_19', 'reto', 'equilibrio,prevencion', 'Reto: equilibrio a un pie con los ojos cerrados', '20 segundos por lado. Sin apoyarte. Después, con una mano tocando el balón.', { q: 'equilibrio propiocepción ejercicio' }],
+  ['rx_19', 'reto', 'equilibrio,prevencion', 'Reto: equilibrio a un pie con los ojos cerrados', '20 segundos por lado, cerca de una pared por si pierdes el equilibrio. Después, con una mano tocando el balón.', { q: 'equilibrio propiocepción ejercicio' }],
   ['rx_20', 'reto', 'control,pase', 'Reto: 20 pases con interior a la pared', 'Alterna pierna derecha e izquierda. Control en dos toques máximo.', { q: 'pase interior contra pared' }],
   ['rx_21', 'reto', 'pase,decision', 'Reto: mira antes de cada pase', 'En tu próximo entreno, haz un chequeo visual antes de cada pase. Cuenta cuántas veces lo olvidaste.', { q: 'escaneo antes de pasar' }],
   ['rx_22', 'reto', 'regate,coordinacion', 'Reto: suelas en 30 s', 'Toques de suela alternos lo más rápido posible. Cuenta toques.', { q: 'toques de suela ejercicio' }],
@@ -255,11 +252,11 @@ const EXTRA = [
   ['dx_2', 'dato', 'resistencia,rutina', 'Un mediocampista corre unos 10-12 km por partido', 'Gran parte es a ritmo bajo; los sprints son pocos pero decisivos.', { pos: L('MC'), q: 'distancia que recorre un mediocampista' }],
   ['dx_3', 'dato', 'rutina,prevencion', 'Un balón de fútbol mide 68 a 70 cm de circunferencia', 'Ese es el tamaño reglamentario del balón nº 5, el que se usa en el fútbol profesional.', { q: 'tamaño balón de fútbol' }],
   ['dx_4', 'dato', 'rutina,confianza', 'Messi empezó a jugar en un club a los 5 años', 'Fue en un club de barrio de Rosario; a los 13 se fue a Barcelona.', { who: 'Lionel Messi', q: 'Messi infancia Newell\'s' }],
-  ['dx_5', 'dato', 'rutina,confianza', 'Modrić ganó el Balón de Oro en 2018', 'Rompió la racha de 10 años de Messi y Cristiano. Sus rivales hablaron de su inteligencia y su constancia.', { who: 'Luka Modrić', q: 'Modrić Balón de Oro 2018' }],
+  ['dx_5', 'dato', 'rutina,confianza', 'Modrić ganó el Balón de Oro en 2018', 'Rompió la racha de 10 años de Messi y Cristiano, tras llevar a Croacia a la final del Mundial 2018.', { who: 'Luka Modrić', q: 'Modrić Balón de Oro 2018' }],
   ['dx_6', 'dato', 'rutina,prevencion', 'Los clubes de élite cuidan el sueño', 'Dormir bien es parte del plan de recuperación; en tu edad, entre 8 y 10 horas.', { q: 'sueño futbolistas profesionales' }],
   ['dx_7', 'dato', 'pase,decision', 'La España campeona del mundo en 2010 vivía de la posesión', 'Su juego se basaba en pases cortos, movimiento constante y presión tras pérdida.', { q: 'tiki taka España 2010' }],
   ['dx_8', 'dato', 'rutina,confianza', 'Valderrama jugó 3 Mundiales con Colombia', 'Fue figura de una generación que clasificó a Italia 1990, EE.UU. 1994 y Francia 1998.', { who: 'Carlos Valderrama', pos: L('10'), q: 'Valderrama Mundiales Colombia' }],
-  ['dx_9', 'dato', 'rutina,confianza', 'James Rodríguez fue goleador del Mundial 2014', 'Marcó 6 goles con Colombia, incluido un gran volea frente a Uruguay.', { who: 'James Rodríguez', pos: L('10'), q: 'James Rodríguez Mundial 2014' }],
+  ['dx_9', 'dato', 'rutina,confianza', 'James Rodríguez fue goleador del Mundial 2014', 'Marcó 6 goles con Colombia, incluida una gran volea frente a Uruguay.', { who: 'James Rodríguez', pos: L('10'), q: 'James Rodríguez Mundial 2014' }],
   ['dx_10', 'dato', 'control,regate', 'La croqueta es un recurso de cancha corta', 'Se hace en pocos centímetros y la usan jugadores de élite para cambiar de sentido.', { q: 'historia de la croqueta regate' }],
   ['dx_11', 'dato', 'rutina,explosividad', 'Un sprint de élite ronda los 35 km/h', 'Jugadores muy rápidos llegan a ese rango. Arrancar bien es clave.', { q: 'velocidad máxima futbolistas' }],
   ['dx_12', 'dato', 'rutina,prevencion', 'El calentamiento FIFA 11+ reduce lesiones', 'Es un programa de ejercicios de unos 20 minutos que baja el riesgo de lesión cuando se usa con regularidad.', { q: 'FIFA 11+ calentamiento' }],
@@ -317,8 +314,10 @@ const EXTRA2 = [
 ].map(([id, type, tags, title, body, o]) => X(id, type, tags, title, body, o));
 FEED.push(...EXTRA, ...EXTRA2);
 
-// Videos reales de YouTube convertidos en piezas del feed.
-export const FEED_VIDEOS = VIDEOS.feed.map((v) => ({ ...v, q: v.title }));
+// Videos reales de YouTube convertidos en piezas del feed. `who`: jugador protagonista (si se detecta en el título), para diversificar.
+const PLAYERS = [['Messi', /messi|leo messi/i], ['Cristiano Ronaldo', /cristiano|cr7|christiano/i], ['Ronaldinho', /ronaldinho/i], ['Modrić', /modri[cć]/i], ['De Bruyne', /de bruyne|kdb/i], ['Pedri', /pedri/i], ['James Rodríguez', /james rodr[ií]guez|\bjames\b/i], ['Kroos', /kroos/i], ['Zidane', /zidane/i], ['Xavi', /xavi/i], ['Iniesta', /iniesta/i], ['Neymar', /neymar/i], ['Vinícius Jr.', /vin[ií]cius|\bvini\b/i], ['Haaland', /haaland/i], ['Mbappé', /mbapp/i], ['Bellingham', /bellingham/i], ['Rodri', /\brodri\b/i], ['Casemiro', /casemiro/i], ['Kanté', /kant[eé]/i], ['Busquets', /busquets/i], ['Riquelme', /riquelme/i], ['Lewandowski', /lewandowski|lewandosky/i], ['Salah', /salah/i], ['Valderrama', /valderrama|\bpibe\b/i], ['Cruyff', /cruyff/i], ['Maradona', /maradona/i], ['Di María', /di mar[ií]a/i], ['Lamine Yamal', /yamal/i], ['Benzema', /benzema/i], ['Valverde', /valverde/i], ['Gavi', /\bgavi\b/i], ['Falcao', /falcao/i], ['Henry', /\bhenry\b/i], ['Odegaard', /[øo]degaard/i], ['Luis Díaz', /luis d[ií]az|lucho d[ií]az/i], ['Cuadrado', /cuadrado/i], ['Pelé', /pel[eé]\b/i], ['Ronaldo Nazário', /ronaldo (nazario|el fenomeno|fenómeno|phenomenon)/i]];
+export const playerOf = (title) => { const t = String(title || ''); if (/ronaldo/i.test(t) && !/ronaldinho|nazario|fen[oó]meno|phenomenon/i.test(t) && !/cristiano|cr7|christiano/i.test(t)) return 'Cristiano Ronaldo'; for (const [n, re] of PLAYERS) if (re.test(t)) return n; return null; };
+export const FEED_VIDEOS = VIDEOS.feed.map((v) => ({ ...v, q: v.title, who: playerOf(v.title) }));
 export const FEED_ALL = [...FEED, ...FEED_VIDEOS];
 export const videosFor = (motionId) => (Object.hasOwn(VIDEOS.exercise, motionId) ? VIDEOS.exercise[motionId] : []);
 const WEIGHT = { like: 1, save: 1.5, view: 0.6, skip: -0.6, hide: -1.5 };
@@ -334,30 +333,58 @@ export function feedEvent(model, item, { type = 'view', fraction = 1 } = {}, day
 }
 // mood: 'low' si el check-in muestra ánimo bajo o ansiedad alta: priorizamos mensajes de calma y confianza.
 export function explainFeed(model, profile, item) {
-  const out = []; const liked = item.tags.filter((t) => (model.aff[t] || 0) > 0.25); if (liked.length) out.push(`Porque te interesa ${liked[0].replace('_', ' ')}`);
-  const w = profile.weakTags.find((x) => item.tags.includes(x.tag)); if (w) out.push(`Para mejorar tu ${w.tag.replace('_', ' ')}`);
-  if (item.pos !== 'all' && item.pos.includes(profile.positions[0])) out.push(`Es de tu posición (${profile.positions[0]})`);
+  const out = []; const liked = item.tags.filter((t) => ((model?.aff || {})[t] || 0) > 0.25); if (liked.length) out.push(`Porque te interesa ${liked[0].replace('_', ' ')}`);
+  const w = (profile?.weakTags || []).find((x) => item.tags.includes(x.tag)); if (w) out.push(`Para mejorar tu ${w.tag.replace('_', ' ')}`);
+  if (item.pos !== 'all' && Array.isArray(item.pos) && item.pos.includes(profile?.positions?.[0])) out.push(`Es de tu posición (${profile.positions[0]})`);
   return out.length ? out : ['Descubrimiento: algo nuevo para ti'];
 }
+// Reglas de diversidad (medibles en test/feed.test.js): en cualquier ventana de 50 resultados, un canal sale como máximo 3 veces y un jugador 5;
+// no se repite canal en los 3 anteriores ni jugador en los 2 anteriores, ni 3 del mismo tipo seguidos.
+const WHO = new Map();
+const DIV = { window: 50, maxAuthor: 3, maxWho: 5, gapAuthor: 3, gapWho: 2, look: 120 };
 export function rankFeed(model, profile, { n = 10, mood = 'ok', day = 0, r = Math.random, items = FEED_ALL, boost = {} } = {}) {
-  const seen = model.feedSeen || {}; n = clamp(Math.round(+n) || 10, 1, 30);
+  const rnd = typeof r === 'function' ? r : Math.random; const aff = model?.aff || {}, cnt = model?.n || {}, seen = model?.feedSeen || {};
+  const weak = Array.isArray(profile?.weakTags) ? profile.weakTags : [], posn = Array.isArray(profile?.positions) ? profile.positions.slice(0, 2) : [];
+  const bst = boost && typeof boost === 'object' ? boost : {}; day = Number.isFinite(+day) ? +day : 0;
+  items = Array.isArray(items) ? items.filter((i) => i && Array.isArray(i.tags)) : []; n = clamp(Math.round(+n) || 10, 1, 500);
+  if (!items.length) return [];
   const sc = items.map((it) => {
-    const aff = it.tags.reduce((s, t) => s + (model.aff[t] || 0), 0) / it.tags.length;
+    const nt = it.tags.length || 1; const a = it.tags.reduce((s, t) => s + (aff[t] || 0), 0) / nt;
     const fresh = seen[it.id] == null ? 1 : clamp((day - seen[it.id]) / 10, 0, 1);
-    const need = it.tags.reduce((s, t) => s + (profile.weakTags.find((x) => x.tag === t)?.w || 0), 0);
-    const pos = it.pos === 'all' ? 0.3 : it.pos.some((p) => profile.positions.slice(0, 2).includes(p)) ? 0.8 : 0;
+    const need = it.tags.reduce((s, t) => s + (weak.find((x) => x.tag === t)?.w || 0), 0);
+    const pos = it.pos === 'all' || !Array.isArray(it.pos) ? 0.3 : it.pos.some((p) => posn.includes(p)) ? 0.8 : 0;
     const moodFit = mood === 'low' ? (it.mood === 'low' ? 0.9 : 0) : 0;
-    const ctx = it.tags.reduce((m, t) => Math.max(m, boost[t] || 0), 0);
-    return { it, s: 1.8 * aff + 0.8 * fresh + 0.3 * Math.min(need, 1) + 0.6 * pos + moodFit + 0.9 * ctx + r() * 0.12 };
+    const ctx = it.tags.reduce((m, t) => Math.max(m, +bst[t] || 0), 0);
+    const lang = it.lang === 'en' ? -0.15 : 0;                                  // prioriza español; el inglés entra si gusta mucho
+    return { it, s: 1.8 * a + 0.8 * fresh + 0.3 * Math.min(need, 1) + 0.6 * pos + moodFit + 0.9 * ctx + lang + rnd() * 0.12 };
   }).sort((a, b) => b.s - a.s);
   const nExploit = Math.round(n * 0.7), nExplore = Math.round(n * 0.2);
-  const out = sc.slice(0, nExploit).map((x) => x.it);
-  const pool = sc.slice(nExploit);
-  const explore = pool.filter((x) => !x.it.tags.some((t) => (model.n['f_' + t] || 0) > 0)).slice(0, nExplore).map((x) => x.it);
-  out.push(...explore);
-  const rest = sc.map((x) => x.it).filter((i) => !out.includes(i));
-  while (out.length < n && rest.length) out.push(rest.splice(Math.floor(r() * rest.length), 1)[0]); // comodín
-  // Evita 3 del mismo tipo seguidos.
-  for (let i = 2; i < out.length; i++) if (out[i].type === out[i - 1].type && out[i].type === out[i - 2].type) { const j = out.findIndex((x, k) => k > i && x.type !== out[i].type); if (j > 0) [out[i], out[j]] = [out[j], out[i]]; }
+  const top = sc.slice(0, nExploit).map((x) => x.it);
+  const explore = sc.slice(nExploit).filter((x) => !x.it.tags.some((t) => (cnt['f_' + t] || 0) > 0)).slice(0, nExplore).map((x) => x.it);
+  // Exploración repartida (1 de cada 4), no apilada al final.
+  const mixed = []; { const E = top.slice(), X = explore.slice(); while (E.length || X.length) mixed.push(((mixed.length % 4 === 3 && X.length) || !E.length) ? X.shift() : E.shift()); }
+  const used = new Set(mixed); const rest = sc.map((x) => x.it).filter((i) => !used.has(i));
+  const wild = []; for (let k = Math.max(0, n - mixed.length); k > 0 && rest.length; k--) wild.push(rest.splice(Math.floor(rnd() * rest.length), 1)[0]); // comodín
+  const pool = [...mixed, ...wild, ...rest]; const out = [];
+  const authorOf = (i) => i.author || null, whoOf = (i) => (i.who ? (WHO.get(i.who) ?? WHO.set(i.who, playerOf(i.who) || i.who).get(i.who)) : null);
+  const cntIn = (key, v, from) => { let c = 0; for (let k = Math.max(0, from); k < out.length; k++) if (key(out[k]) === v) c++; return c; };
+  const okAt = (c, level) => {
+    const a = authorOf(c), w = whoOf(c), L = out.length;
+    if (L >= 2 && out[L - 1].type === c.type && out[L - 2].type === c.type) return false;
+    if (level >= 1) return true;
+    if (a && cntIn(authorOf, a, L - DIV.window + 1) >= DIV.maxAuthor) return false;
+    if (w && cntIn(whoOf, w, L - DIV.window + 1) >= DIV.maxWho) return false;
+    if (a && cntIn(authorOf, a, L - DIV.gapAuthor) > 0) return false;
+    if (w && cntIn(whoOf, w, L - DIV.gapWho) > 0) return false;
+    return true;
+  };
+  const hard = (c) => { const a = authorOf(c), w = whoOf(c), L = out.length; return !((a && cntIn(authorOf, a, L - DIV.window + 1) >= DIV.maxAuthor) || (w && cntIn(whoOf, w, L - DIV.window + 1) >= DIV.maxWho)); };
+  while (out.length < n && pool.length) {
+    let k = -1; const lim = Math.min(pool.length, DIV.look);
+    for (let i = 0; i < lim && k < 0; i++) if (okAt(pool[i], 0)) k = i;
+    for (let i = 0; i < lim && k < 0; i++) if (hard(pool[i]) && okAt(pool[i], 1)) k = i;
+    if (k < 0) k = 0;
+    out.push(pool.splice(k, 1)[0]);
+  }
   return out;
 }

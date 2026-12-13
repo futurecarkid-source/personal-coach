@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>pose e2e</title>
+<!-- Página de prueba de punta a punta: imita el flujo de app/camera.js (input file -> createObjectURL -> analyzeVideoElement -> analyzeForm). -->
+<input id="f" type="file" accept="video/*">
+<script type="module">
+import { analyzeVideoElement, loadPose, releasePose, poseDelegate, LIMITS } from '../app/pose.js';
+import { analyzeForm } from '../engine/formcheck.js';
+const errors = [];
+addEventListener('error', (e) => errors.push(String(e.message))); addEventListener('unhandledrejection', (e) => errors.push(String(e.reason && e.reason.message || e.reason)));
+const rnd = (v) => Math.round(v * 1000) / 1000;
+let pending = null;
+document.getElementById('f').addEventListener('change', (e) => { const f = e.target.files[0]; if (f && pending) pending(f); });
+// Espera a que Playwright haga setInputFiles y analiza igual que la app.
+window.runUpload = (kind, opts = {}) => new Promise((resolve) => {
+  pending = async (f) => {
+    const t0 = performance.now(); const prog = []; const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.preload = 'auto';
+    const url = URL.createObjectURL(f); video.src = url;
+    try {
+      const r = await analyzeVideoElement(video, { kind, fps: opts.fps, onProgress: (p, i) => { if (!prog.length || i.frame % 40 === 0) prog.push(i.detected + '/' + i.frame); } });
+      URL.revokeObjectURL(url);
+      const a = analyzeForm(kind, r.frames, { fps: r.fps, aspect: r.aspect, ...(opts.form || {}) });
+      resolve({ ok: true, ms: Math.round(performance.now() - t0), n: r.frames.length, detected: r.detected, fps: r.fps, aspect: r.aspect, w: r.width, h: r.height, duration: r.duration, a,
+        lm: opts.keep ? r.frames.map((fr) => (fr ? [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 0, 7, 8].map((i) => [rnd(fr[i].x), rnd(fr[i].y), rnd(fr[i].visibility)]) : null)) : undefined, errors: errors.slice() });
+    } catch (err) { URL.revokeObjectURL(url); resolve({ ok: false, code: err.code, msg: err.message, ms: Math.round(performance.now() - t0), errors: errors.slice() }); }
+  };
+});
+window.loadInfo = async () => { const t = performance.now(); await loadPose(); return { ms: Math.round(performance.now() - t), delegate: poseDelegate(), limits: LIMITS }; };
+window.release = () => releasePose();
+window.ready = true;
+</script>
