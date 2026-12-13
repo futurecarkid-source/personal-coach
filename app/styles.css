@@ -53,3 +53,7 @@ h1{font-weight:700}h2{font-weight:650}
 .big-num{font-size:44px;font-weight:700;letter-spacing:-1px}
 .hero{padding:20px}
 .scroll-x .chip{flex:none;white-space:nowrap}
+.ico{display:inline-flex;flex:none;vertical-align:middle}.ico svg{width:100%;height:100%}
+.pill{display:inline-flex;align-items:center;gap:5px}
+.btn .ico{margin-right:-2px}
+.pill.tecnico{color:#ff9a4d}.pill.tactico{color:#9ad0ff}.pill.fisico{color:#ff8a8a}.pill.mental{color:#b7e4a0}.pill.prep{color:#ffd98a}.pill.rec{color:#b7e4a0}.pill.test{color:#d9c7ff}

@@ -1,6 +1,6 @@
 // Reproductor de sesión: temporizador por ejercicio, voz ("5, 4, 3, 2, 1", mitad, siguiente), muñeco animado y pasos escritos.
 import * as E from '../engine/index.js';
-import { h, $, mmss, ring, setRing, sheet, toast, pillTag } from './ui.js';
+import { h, ic, $, mmss, ring, setRing, sheet, toast, pillTag } from './ui.js';
 import { mountFigure } from './anim.js';
 import { voice_ } from './voice.js';
 import { musicSheet, showMusic } from './music.js';
@@ -12,11 +12,11 @@ export function openPlayer({ S, session, date, title, onDone }) {
   const root = h('div', { class: 'player' }); document.body.append(root);
   if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then((l) => (lock = l)).catch(() => {});
   const segBar = h('div', { class: 'segs' }), stage = h('div', { class: 'stage' }), nameEl = h('h2', { class: 'center' }), subEl = h('div', { class: 'center mut small' }), phaseEl = h('div', { class: 'phase center' }), timerEl = h('div', { class: 'timer' });
-  const rg = ring(0, 150, 12), doneBtn = h('button', { class: 'btn pri', on: { click: () => next() } }, 'Listo ✓');
+  const rg = ring(0, 150, 12), doneBtn = h('button', { class: 'btn pri', on: { click: () => next() } }, 'Listo');
   const stepsBox = h('div', { class: 'glass card', style: { maxHeight: '26vh', overflowY: 'auto', margin: '10px 0 0' } });
   const playBtn = h('button', { class: 'btn', on: { click: () => toggle() } }, '⏸');
-  const vbtn = h('button', { class: 'btn sm ghost', on: { click: () => { voice_.set(!voice_.on); vbtn.textContent = voice_.on ? '🔊' : '🔇'; } } }, voice_.on ? '🔊' : '🔇'); const mbtn = h('button', { class: 'btn sm ghost', 'aria-label': 'Música', on: { click: () => musicSheet() } }, '🎵');
-  root.append(h('div', { class: 'row', style: { gap: '12px' } }, h('button', { class: 'btn sm ghost', on: { click: () => confirmExit() } }, '✕'), segBar, mbtn, vbtn), h('div', { style: { height: '10px' } }), stage, h('div', { style: { height: '8px' } }), nameEl, subEl, phaseEl,
+  const vbtn = h('button', { class: 'btn sm ghost', on: { click: () => { voice_.set(!voice_.on); vbtn.textContent = voice_.on ? 'Voz' : 'Mudo'; } } }, voice_.on ? 'Voz' : 'Mudo'); const mbtn = h('button', { class: 'btn sm ghost', 'aria-label': 'Música', on: { click: () => musicSheet() } }, ic('music'));
+  root.append(h('div', { class: 'row', style: { gap: '12px' } }, h('button', { class: 'btn sm ghost', on: { click: () => confirmExit() } }, ic('x')), segBar, mbtn, vbtn), h('div', { style: { height: '10px' } }), stage, h('div', { style: { height: '8px' } }), nameEl, subEl, phaseEl,
     h('div', { class: 'row', style: { justifyContent: 'center', margin: '4px 0' } }, h('div', { class: 'ring' , style: { position: 'relative' } }, rg, h('div', { class: 'c' }, timerEl))), h('div', { class: 'row', style: { justifyContent: 'center', gap: '14px' } }, h('button', { class: 'btn', on: { click: () => jump(-1) } }, '⏮'), playBtn, doneBtn, h('button', { class: 'btn', on: { click: () => jump(1) } }, '⏭')), stepsBox);
   timerEl.style.fontSize = '40px'; doneBtn.classList.add('hide');
   const cur = () => segs[idx]; const itemOf = (s) => (s?.exId ? byEx[s.exId] : null);
@@ -28,7 +28,7 @@ export function openPlayer({ S, session, date, title, onDone }) {
     nameEl.textContent = it ? it.name : title || 'Sesión'; subEl.textContent = s.kind === 'work' || s.kind === 'rest' ? `Serie ${s.set || ''}${s.of ? ' de ' + s.of : ''}${s.reps ? ' · ' + s.reps + ' repeticiones' : ''}`.replace('Serie  ', '') : it ? `Ejercicio ${doneN + 1} de ${total}` : '';
     const key = it ? it.id + (s.kind === 'work' ? 'w' : 'i') : 'none'; if (key !== figKey) { fig?.stop(); figKey = key; if (it) fig = mountFigure(stage, it.motion || 'caminata', { side: it.motionOpts?.side === 'L' ? 'L' : 'R', speed: it.motionOpts?.speed || 1 }); else { stage.innerHTML = ''; fig = null; } }
     fig?.pause(s.kind === 'rest' || !run);
-    doneBtn.classList.toggle('hide', !(s.kind === 'work' && s.manual)); stepsBox.replaceChildren(...(it ? [h('h3', {}, 'Cómo se hace'), h('ol', { class: 'steps' }, (it.steps?.length ? it.steps : [it.how || '']).map((x) => h('li', {}, x))), it.cues?.length ? h('p', { class: 'small' }, '💡 ', it.cues.join(' · ')) : null, it.mistakes?.length ? h('p', { class: 'small mut' }, '⚠️ Evita: ', it.mistakes.join(' · ')) : null, h('div', { class: 'row wrap' }, pillTag(it.pillar), h('button', { class: 'chip', on: { click: () => videos(it) } }, '▶ Ver video'))] : [h('p', { class: 'mut' }, s.kind === 'outro' ? '¡Sesión terminada!' : 'Prepárate. Respira hondo.')]));
+    doneBtn.classList.toggle('hide', !(s.kind === 'work' && s.manual)); stepsBox.replaceChildren(...(it ? [h('h3', {}, 'Cómo se hace'), h('ol', { class: 'steps' }, (it.steps?.length ? it.steps : [it.how || '']).map((x) => h('li', {}, x))), it.cues?.length ? h('p', { class: 'small' }, it.cues.join(' · ')) : null, it.mistakes?.length ? h('p', { class: 'small mut' }, 'Evita: ', it.mistakes.join(' · ')) : null, h('div', { class: 'row wrap' }, pillTag(it.pillar), h('button', { class: 'chip', on: { click: () => videos(it) } }, '▶ Ver video'))] : [h('p', { class: 'mut' }, s.kind === 'outro' ? '¡Sesión terminada!' : 'Prepárate. Respira hondo.')]));
   }
   function speakEvents() { const s = cur(); for (const [i, c] of s.say.entries()) { const at = c.at >= 0 ? c.at : s.dur + c.at; const k = idx + ':' + i; if (!fired.has(k) && el >= at) { fired.add(k); if (/^\d$/.test(c.text)) voice_.beep(c.text === '1' ? 1100 : 880, 80); if (!(s.kind === 'work' && /^\d$/.test(c.text) && s.dur > 20 && false)) voice_.say(c.text); } } }
   function go(n) { idx = Math.max(0, Math.min(segs.length - 1, n)); el = 0; fired = new Set(); voice_.cancel(); render(); if (cur().kind === 'outro') finish(); }
@@ -49,14 +49,14 @@ export function openPlayer({ S, session, date, title, onDone }) {
       return h('div', { class: 'glass card' }, h('h3', {}, it.name), h('div', { class: 'row wrap', style: { margin: '8px 0' } }, mk(0, '😕', 0, () => (f.enjoy = 2)), mk(0, '😐', 0, () => (f.enjoy = 3)), h('button', { class: 'chip on', on: { click: (e) => { f.enjoy = 5; [...e.target.parentNode.children].forEach((c) => c.classList.remove('on')); e.target.classList.add('on'); } } }, '😄'), h('span', { class: 'sp' }), mk(0, 'Fácil', 0, () => (f.diff = 'facil')), h('button', { class: 'chip on', on: { click: (e) => { f.diff = 'ok'; [...e.target.parentNode.children].forEach((c) => c.classList.remove('on')); e.target.classList.add('on'); } } }, 'Justo'), mk(0, 'Difícil', 0, () => (f.diff = 'dificil'))),
         ladder && ladder.length > 1 && it.pillar === 'tecnico' ? h('div', { class: 'row small mut' }, 'Aciertos ', made, ' de ', tot) : null, h('label', { class: 'small mut row' }, h('input', { type: 'checkbox', on: { change: (e) => (f.skipped = e.target.checked) } }), 'Lo salté / no me gustó')); });
     const rpeLbl = h('b', {}, '6'); const range = h('input', { type: 'range', min: 1, max: 10, value: 6, on: { input: (e) => { rpe = +e.target.value; rpeLbl.textContent = rpe; } } });
-    sheet((close) => h('div', {}, h('h2', {}, '¡Buen trabajo! 🔥'), h('p', { class: 'mut' }, 'Tus respuestas hacen que el plan se adapte a ti.'), h('h3', {}, 'Qué tan duro fue en total: ', rpeLbl, '/10'), range, h('div', { style: { height: '14px' } }), ...rows, h('button', { class: 'btn pri big', on: { click: () => { const map = Object.fromEntries(items.map((i) => { const f = fb[i.id]; return [i.id, { done: !f.skipped, skipped: f.skipped, enjoy: f.enjoy, diff: f.diff, made: f.made, total: f.total }]; })); close(); cleanup(); onDone(map, rpe); } } }, 'Guardar y terminar')));
+    sheet((close) => h('div', {}, h('h2', {}, '¡Buen trabajo!'), h('p', { class: 'mut' }, 'Tus respuestas hacen que el plan se adapte a ti.'), h('h3', {}, 'Qué tan duro fue en total: ', rpeLbl, '/10'), range, h('div', { style: { height: '14px' } }), ...rows, h('button', { class: 'btn pri big', on: { click: () => { const map = Object.fromEntries(items.map((i) => { const f = fb[i.id]; return [i.id, { done: !f.skipped, skipped: f.skipped, enjoy: f.enjoy, diff: f.diff, made: f.made, total: f.total }]; })); close(); cleanup(); onDone(map, rpe); } } }, 'Guardar y terminar')));
   }
   render(); go(0);
 }
 export function videoList(motionId, q) {
   const vs = E.videosFor(motionId); const box = h('div', {}, h('h2', {}, 'Videos de este ejercicio'));
   if (!vs.length) box.append(h('p', { class: 'mut' }, 'Aún no tenemos un video verificado para este movimiento.')); else for (const v of vs) box.append(videoCard(v));
-  box.append(h('a', { class: 'btn big', href: E.safeSearchUrl(q || motionId), target: '_blank', rel: 'noopener noreferrer' }, '🔎 Buscar más en YouTube')); return box;
+  box.append(h('a', { class: 'btn big', href: E.safeSearchUrl(q || motionId), target: '_blank', rel: 'noopener noreferrer' }, 'Más en YouTube')); return box;
 }
 export function videoCard(v) {
   const wrap = h('div', { class: 'video' }); const thumb = h('img', { src: `https://i.ytimg.com/vi/${encodeURIComponent(v.vid)}/mqdefault.jpg`, alt: '', loading: 'lazy' });

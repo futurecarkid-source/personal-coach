@@ -1,6 +1,6 @@
 // "Mi técnica": grabas o eliges un video y se analiza EN TU TELÉFONO (nada se sube). Corrige la postura con pose estimada.
 import * as E from '../engine/index.js';
-import { h, toast } from './ui.js';
+import { h, ic, toast } from './ui.js';
 const SEV = { alta: '#ff6b6b', media: '#ffb347', leve: '#ffd98a', info: '#9ad0ff' };
 export function screenCamera(v, { header, seg, heightCm }) {
   let kind = E.FORM_KINDS[0]; const out = h('div', {}); const info = h('div', {}); let pain = false;
@@ -21,10 +21,10 @@ export function screenCamera(v, { header, seg, heightCm }) {
   }
   function show(a) {
     const sc = a.score;
-    out.replaceChildren(h('div', { class: 'glass card' }, h('div', { class: 'row' }, h('div', {}, h('div', { class: 'big-num' }, sc == null ? '—' : sc), h('p', { class: 'small mut', style: { margin: 0 } }, sc == null ? 'sin datos' : 'de 100 · ' + a.reps + ' repeticiones'))), a.goodPoints?.length ? h('div', {}, h('div', { class: 'sec' }, 'Lo que haces bien'), a.goodPoints.map((g) => h('p', { class: 'small' }, '✓ ' + g))) : null),
-      a.issues.length ? h('div', { class: 'glass card' }, h('div', { class: 'sec', style: { marginTop: 0 } }, 'Para corregir'), a.issues.map((i) => h('div', { style: { margin: '12px 0', paddingLeft: '10px', borderLeft: `3px solid ${SEV[i.severity] || '#999'}` } }, h('p', { style: { margin: 0 } }, i.msg), i.tip ? h('p', { class: 'small mut', style: { margin: '4px 0 0' } }, i.tip) : null))) : null,
-      h('p', { class: 'small mut' }, a.safety || E.SAFETY_NOTE), h('div', { class: 'row wrap' }, h('button', { class: 'btn', on: { click: () => { pain = true; show(E.analyzeForm(kind.id, [], { pain: true })); } } }, 'Me dolió algo')));
+    out.replaceChildren(h('div', { class: 'glass card' }, h('div', { class: 'row' }, h('div', {}, h('div', { class: 'big-num' }, sc == null ? '—' : sc), h('p', { class: 'small mut', style: { margin: 0 } }, sc == null ? 'sin datos' : 'de 100 · ' + a.reps + ' repeticiones'))), a.goodPoints?.length ? h('div', {}, h('div', { class: 'sec' }, 'Bien'), a.goodPoints.map((g) => h('p', { class: 'small' }, g))) : null),
+      a.issues.length ? h('div', { class: 'glass card' }, h('div', { class: 'sec', style: { marginTop: 0 } }, 'Corregir'), a.issues.map((i) => h('div', { style: { margin: '12px 0', paddingLeft: '10px', borderLeft: `3px solid ${SEV[i.severity] || '#999'}` } }, h('p', { style: { margin: 0 } }, i.msg), i.tip ? h('p', { class: 'small mut', style: { margin: '4px 0 0' } }, i.tip) : null))) : null,
+      h('p', { class: 'small mut' }, a.safety || E.SAFETY_NOTE), h('div', { class: 'row wrap' }, h('button', { class: 'btn', on: { click: () => { pain = true; show(E.analyzeForm(kind.id, [], { pain: true })); } } }, 'Me dolió')));
   }
-  v.append(header(), h('h1', {}, 'Mi técnica'), h('p', { class: 'mut small' }, 'Grábate o sube un video y te digo qué corregir. El video se analiza en tu teléfono y no se sube a ningún lado.'), seg, pick, info, h('div', { class: 'row', style: { margin: '6px 0 14px' } }, h('button', { class: 'btn pri sp', on: { click: () => rec.click() } }, 'Grabar'), h('button', { class: 'btn sp', on: { click: () => file.click() } }, 'Elegir video')), file, rec, out);
+  v.append(header(), h('h1', {}, 'Mi técnica'), h('p', { class: 'mut small' }, 'Se analiza en tu teléfono. No se sube nada.'), seg, pick, info, h('div', { class: 'row', style: { margin: '6px 0 14px' } }, h('button', { class: 'btn pri sp', on: { click: () => rec.click() } }, ic('cam'), 'Grabar'), h('button', { class: 'btn sp', on: { click: () => file.click() } }, ic('up'), 'Elegir video')), file, rec, out);
   draw();
 }
