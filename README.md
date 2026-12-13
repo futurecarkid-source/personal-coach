@@ -6,3 +6,10 @@
 - `brand/`: propuestas de logo. `data/`: videos verificados con oEmbed (sin recortes por segundo).
 - `npm test` (≈35 pruebas incl. fuzz de 400 perfiles) · `node art/test_all.js` · `npm run demo`.
 No sustituye a médico, psicólogo ni entrenador.
+
+## App web (Yo+)
+PWA sin build: `index.html` + `app/` (UI) + `engine/` (algoritmo) + `art/` (animaciones 2D) + `vendor/mediapipe` (análisis de técnica local).
+- Probar en local: `python3 -m http.server 8123` y abrir `http://localhost:8123`.
+- Publicar: Netlify o GitHub Pages sobre la raíz del repo, sin comando de build (`netlify.toml` incluido).
+- Pestañas: Hoy · Plan · Biblioteca (ejercicios, 280 rutinas, Mi técnica con cámara) · Feed · Yo.
+- Pruebas: `npm test`, `node art/test_all.js`.

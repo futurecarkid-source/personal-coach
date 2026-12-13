@@ -57,3 +57,5 @@ h1{font-weight:700}h2{font-weight:650}
 .pill{display:inline-flex;align-items:center;gap:5px}
 .btn .ico{margin-right:-2px}
 .pill.tecnico{color:#ff9a4d}.pill.tactico{color:#9ad0ff}.pill.fisico{color:#ff8a8a}.pill.mental{color:#b7e4a0}.pill.prep{color:#ffd98a}.pill.rec{color:#b7e4a0}.pill.test{color:#d9c7ff}
+.sheet-bg{z-index:100}#toast{z-index:120}
+#toast{width:max-content;max-width:88vw;text-align:center;border-radius:20px;font-size:14px}
