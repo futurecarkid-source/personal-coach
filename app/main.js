@@ -54,7 +54,7 @@ function shell() {
   shownDay = today();
   if (!S) return onboarding(); try { ensurePlan(); } catch (e) { console.error(e); }
   const app = $('#app'); app.replaceChildren(); const view = h('div', { class: 'view', id: 'view' }); app.append(view);
-  const bar = h('nav', { class: 'tabbar glass' }); [['hoy', 'Hoy'], ['cal', 'Plan'], ['lib', 'Biblioteca'], ['feed', 'Feed'], ['yo', 'Yo']].forEach(([k, l]) => bar.append(h('button', { class: 'tab' + (tab === k ? ' on' : ''), 'aria-label': l, 'aria-current': tab === k ? 'page' : null, on: { click: () => { tab = k; shell(); } } }, icon(k === 'hoy' ? 'hoy' : k), l))); app.append(bar);
+  const bar = h('nav', { class: 'tabbar glass' }); [['hoy', 'Hoy'], ['cal', 'Plan'], ['lib', 'Biblioteca'], ['feed', 'Feed'], ['yo', 'Yo']].forEach(([k, l]) => bar.append(h('button', { class: 'tab' + (tab === k ? ' on' : ''), 'aria-label': l, 'aria-current': tab === k ? 'page' : null, on: { click: () => { if (tab === k) { $('#view')?.scrollTo({ top: 0, behavior: 'smooth' }); return; } tab = k; try { navigator.vibrate?.(8); } catch { /* sin vibración */ } const go = () => shell(); if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go(); } } }, icon(k === 'hoy' ? 'hoy' : k), l))); app.append(bar);
   ({ hoy: screenHoy, cal: screenCal, lib: screenLib, feed: screenFeed, yo: screenYo })[tab](view);
   view.querySelectorAll('.scroll-x').forEach((row) => { const c = row.querySelector('.chip.on'); if (c) row.scrollLeft = c.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - 16; });
 }

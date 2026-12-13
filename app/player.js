@@ -36,7 +36,7 @@ export function openPlayer({ S, session, date, title, onDone }) {
   function toggle() { run = !run; playBtn.replaceChildren(ic(run ? 'pause' : 'play', 22)); playBtn.setAttribute('aria-label', run ? 'Pausa' : 'Seguir'); fig?.pause(!run || cur().kind === 'rest'); if (!run) voice_.cancel(); }
   showMusic(true);
   const timer = setInterval(() => { const now = performance.now(); const dt = (now - last) / 1000; last = now; if (!run || cur().kind === 'outro') return; const s = cur(); el += dt; speakEvents();
-    const remain = s.dur - el; timerEl.textContent = s.manual && s.kind === 'work' ? (s.reps ? '×' + s.reps : '✓') : mmss(remain); setRing(rg, s.manual && s.kind === 'work' ? Math.min(1, el / s.dur) : el / s.dur);
+    const remain = s.dur - el; timerEl.textContent = s.manual && s.kind === 'work' ? (s.reps ? '×' + s.reps : '✓') : mmss(remain); if (!s.manual && remain > 0 && remain <= 3 && Math.ceil(remain) !== timerEl._t) { timerEl._t = Math.ceil(remain); timerEl.classList.remove('tick'); void timerEl.offsetWidth; timerEl.classList.add('tick'); } setRing(rg, s.manual && s.kind === 'work' ? Math.min(1, el / s.dur) : el / s.dur);
     if (el >= s.dur && !(s.manual && s.kind === 'work')) next(); }, 100);
   function cleanup() { showMusic(false); clearInterval(timer); fig?.stop(); voice_.cancel(); lock?.release?.().catch(() => {}); root.remove(); }
   function hold(build) { const was = run; run = false; fig?.pause(true); sheet(build, { onClose: () => { if (was) { run = true; last = performance.now(); fig?.pause(cur().kind === 'rest'); } } }); }
