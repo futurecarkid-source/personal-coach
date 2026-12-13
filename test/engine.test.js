@@ -205,4 +205,46 @@ t('routinesFor: filtros y orden por afinidad con el perfil/posición', () => {
   const stats = E.routineStats(); assert.equal(stats.total, E.ROUTINES.length); assert.ok(stats.exercisesUsed >= 150 && stats.maxContacts <= 100);
 });
 
+// ---------- Cerebro: forma/fatiga, repaso espaciado, gusto, calibración, contexto ----------
+const hist = (n, load, start = '2026-01-01') => Array.from({ length: n }, (_, i) => ({ date: E.addDays(start, i), type: 'TEC', load, minutes: 60 }));
+t('cerebro: forma/fatiga (poca historia = null; carga alta baja la frescura)', () => {
+  assert.equal(E.fitnessFatigue({ history: hist(2, 300) }, '2026-01-03'), null);
+  const light = E.fitnessFatigue({ history: hist(28, 200).filter((_, i) => i % 2 === 0) }, '2026-01-28'), heavy = E.fitnessFatigue({ history: [...hist(21, 200).filter((_, i) => i % 2 === 0), ...hist(7, 800, '2026-01-22')] }, '2026-01-28');
+  assert.ok(light.freshness > heavy.freshness && heavy.freshness >= 0 && light.freshness <= 100, `${light.freshness} vs ${heavy.freshness}`);
+});
+t('cerebro: curva del olvido y espaciado', () => {
+  const m = E.createModel(buildProfile(sanitizeAnswers(FEDERICO).answers)); assert.equal(E.retrievability(m, 'toques_interior_exterior', 5), null);
+  E.reinforce(m, 'toques_interior_exterior', 0, 0.8); const r1 = E.retrievability(m, 'toques_interior_exterior', 1), r9 = E.retrievability(m, 'toques_interior_exterior', 9); assert.ok(r1 > r9 && r9 > 0);
+  const a = E.createModel({ levels: {}, interests: {} }), b = E.createModel({ levels: {}, interests: {} });
+  for (const x of [a, b]) { E.reinforce(x, 'f1', 0, 0.8); E.reinforce(x, 'f1', 1, 0.8); }
+  E.reinforce(a, 'f1', 2, 0.8); E.reinforce(b, 'f1', 12, 0.8); // b repasa tras olvidar un poco → más estabilidad
+  assert.ok(b.ret.f1.S > a.ret.f1.S, `${b.ret.f1.S} vs ${a.ret.f1.S}`);
+  const e = { fam: 'f1', pillar: 'tecnico' }; assert.ok(E.spacingNeed(a, e, 3) < E.spacingNeed(a, e, 40) && E.spacingNeed(a, { fam: 'zz', pillar: 'tecnico' }, 3) === 0.35);
+  assert.deepEqual(E.coolingSkills(a, 400), ['f1']);
+});
+t('cerebro: gusto por ejercicio (Thompson) y calibración de esfuerzo', () => {
+  const m = E.createModel({ levels: {}, interests: {} }); for (let i = 0; i < 6; i++) { E.learnEnjoy(m, 'wu_dinamico', { enjoy: 5 }); E.learnEnjoy(m, 'men_respiracion', { enjoy: 1 }); }
+  const r = rng(3); let up = 0, down = 0; for (let i = 0; i < 200; i++) { up += E.enjoySample(m, 'wu_dinamico', r); down += E.enjoySample(m, 'men_respiracion', r); } assert.ok(up / 200 > 0.25 && down / 200 < -0.25 && E.enjoySample(m, 'zzz', r) === 0);
+  assert.equal(E.effortFlag(m), 'ok'); for (let i = 0; i < 4; i++) E.calibrate(m, 5, 9); assert.equal(E.effortFlag(m), 'duro'); const k = E.createModel({ levels: {}, interests: {} }); for (let i = 0; i < 4; i++) E.calibrate(k, 7, 3); assert.equal(E.effortFlag(k), 'facil');
+  assert.equal(E.expectedRpe([{ rpe: 4, min: 10 }, { rpe: 8, min: 10 }]), 6);
+});
+t('cerebro: aprende de sesiones reales y adapta la intensidad', () => {
+  const s = mk(FEDERICO, 9, 4); const days = s.plan.weeks.flatMap((w) => w.days); let n = 0;
+  for (const d of days.slice(0, 21)) { const T = E.todaysSession(s, d.date); if (!T.session || T.session.done || T.session.type === 'REC') continue; const fb = {}; for (const it of T.session.items) fb[it.id] = { enjoy: it.pillar === 'tecnico' ? 5 : 2, diff: 'ok', made: 7, total: 10 }; logSession(s, d.date, fb, { sessionRpe: 9 }); n++; }
+  assert.ok(n >= 8 && Object.keys(s.model.ret).length > 10 && Object.keys(s.model.enj).length > 10 && s.model.rpeBias > 1.4 && E.effortFlag(s.model) === 'duro');
+  const T = E.todaysSession(s, days[22].date); if (T.session && T.session.type !== 'REC') assert.ok(T.session.items.every((i) => i.rpe < 8) && T.notes.length > 0, 'baja intensidad');
+  assert.ok(E.weeklyInsights(s, days[22].date).some((x) => /Frescura|cuestan más/.test(x)));
+  assert.equal(({}).polluted, undefined);
+});
+t('cerebro: importar datos hostiles no contamina ni rompe', () => {
+  const s = mk(FEDERICO, 4, 2); const raw = JSON.parse(E.saveState(s)); raw.model.ret = JSON.parse('{"__proto__":{"S":9},"zzz_no_existe":{"t":1,"S":2,"n":1},"toques_interior_exterior":{"t":1e9,"S":-5,"n":9e9}}'); raw.model.enj = JSON.parse('{"__proto__":{"a":9},"wu_dinamico":{"a":1e9,"b":"x"}}'); raw.model.rpeBias = 99; raw.model.rpeN = -3;
+  const r = E.loadState(JSON.stringify(raw)); assert.ok(r.ok); const m = r.state.model; assert.ok(!('zzz_no_existe' in m.ret) && m.ret.toques_interior_exterior.S >= 1 && m.ret.toques_interior_exterior.t <= 4000 && m.enj.wu_dinamico.a <= 50 && m.rpeBias <= 4 && m.rpeN >= 0); assert.equal(({}).S, undefined);
+});
+t('cerebro: contexto del feed (partido cerca, carga, ansiedad)', () => {
+  const s = mk(FEDERICO, 6, 2); const d = s.plan.startDate; assert.deepEqual(E.feedContext(s, d), {}); E.addMatch(s, E.addDays(d, 1), 'partido'); assert.ok(E.feedContext(s, d).mentalidad >= 1);
+  checkin(s, d, { energy: 3, sleep: 8, mood: 2, anxiety: 8, pain: 0 }); assert.ok(E.feedContext(s, d).calma >= 1);
+  const ctx = E.feedContext(s, d); const a = rankFeed(s.model, s.profile, { n: 12, day: 0, r: rng(2), boost: ctx }); const b = rankFeed(s.model, s.profile, { n: 12, day: 0, r: rng(2) });
+  const hit = (xs) => xs.filter((i) => i.tags.some((t) => ctx[t])).length; assert.ok(hit(a) >= hit(b), `${hit(a)} vs ${hit(b)}`);
+});
+
 console.log(fails ? `\n${fails} FALLOS` : '\nTodas las pruebas pasan');

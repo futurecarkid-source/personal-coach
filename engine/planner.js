@@ -7,6 +7,7 @@ import { createModel, selectDiverse, recordFeedback, decay, clamp, rng, scoreExe
 import { buildProfile } from './profile.js';
 import { DAY_TYPES, WEEK, HARD_TYPES, limits, eligible } from './rules.js';
 import { verifyPlan } from './verify.js';
+import { learnSession, fitnessFatigue, effortFlag } from './brain.js';
 import { readinessScore, readinessTrend, acwr, wellbeingAlerts } from './readiness.js';
 import { sanitizeAnswers, isIso } from './sanitize.js';
 
@@ -141,6 +142,8 @@ export function adaptSession(state, base, s, date) {
   if (pain >= 6) { toRec('Dolor alto: hoy solo recuperación. Si sigue mañana, habla con tus papás y un médico.'); notes.push('dolor'); }
   else {
     if (pain >= 3) { out.items = out.items.filter((i) => !i.contacts && i.rpe <= 7); notes.push('sin saltos ni esfuerzos altos por molestia'); }
+    const ff = fitnessFatigue(state, date); if (ff && ff.freshness < 35 && out.type !== 'REC') { out.items = out.items.filter((i) => i.rpe < 8); notes.push('sin esfuerzos máximos: llevas fatiga acumulada'); }
+    else if (effortFlag(state.model) === 'duro' && out.type !== 'REC') { out.items = out.items.filter((i) => i.rpe < 8); notes.push('te ha costado más de lo esperado: bajo la intensidad'); }
     if (ratio != null && ratio > 1.5) { out = mk('TEC_L', rebuildItems(state, 'TEC_L', date, 35), { note: 'Carga acumulada muy alta: hoy descarga.' }); notes.push('descarga por carga alta'); }
     else if (ratio != null && ratio > 1.3) { out.items = out.items.filter((i) => i.rpe < 8); notes.push('sin esfuerzos máximos por carga alta'); }
     if (readiness != null && readiness < 40 && out.type !== 'REC') { toRec('Hoy tu cuerpo pide descanso: sesión suave de recuperación.'); notes.push('preparación baja'); }
@@ -190,7 +193,7 @@ export function logSession(state, date, fbMap = {}, { sessionRpe } = {}) {
     if (Number.isFinite(+raw.value) && raw.value >= 0 && raw.value < 1e4) { const v = +raw.value, prev = state.progress.pb[e.id]; if (prev == null || v > prev) { state.progress.pb[e.id] = v; if (prev != null) state.progress.xp += 15; } }
     n++;
   }
-  day.session.done = true; const rpe = Number.isFinite(+sessionRpe) ? clamp(+sessionRpe, 1, 10) : null;
+  day.session.done = true; const rpe = Number.isFinite(+sessionRpe) ? clamp(+sessionRpe, 1, 10) : null; learnSession(state.model, s.items, fbMap, idx, rpe);
   const load = rpe ? Math.round(s.minutes * rpe) : s.load; state.history.push({ date, type: s.type, load, minutes: s.minutes }); if (state.history.length > 800) state.history.shift();
   state.progress.xp += Math.round(load / 10) + 20; return n > 0;
 }
@@ -205,7 +208,7 @@ export function extraSession(state, date, type, minutes, boost = {}, title = nul
 export function logExtra(state, date, session, fbMap = {}, { sessionRpe } = {}) {
   if (!session?.items?.length || !isIso(date)) return false; const idx = state.plan ? diffDays(state.plan.startDate, date) : 0;
   for (const it of session.items) { const e = byId[it.id]; if (!e) continue; const raw = Object.hasOwn(fbMap, it.id) ? fbMap[it.id] : {}; recordFeedback(state.model, e, { done: raw.done !== false, skipped: raw.skipped === true, enjoy: clamp(Math.round(+raw.enjoy || 3), 1, 5), diff: DIFFS.has(raw.diff) ? raw.diff : 'ok' }, idx); }
-  const rpe = Number.isFinite(+sessionRpe) ? clamp(+sessionRpe, 1, 10) : null; const load = rpe ? Math.round(session.minutes * rpe) : Math.round(session.load * 0.9);
+  const rpe = Number.isFinite(+sessionRpe) ? clamp(+sessionRpe, 1, 10) : null; learnSession(state.model, session.items, fbMap, idx, rpe); const load = rpe ? Math.round(session.minutes * rpe) : Math.round(session.load * 0.9);
   state.history.push({ date, type: 'EXTRA', load, minutes: session.minutes }); state.progress.xp += Math.round(load / 12) + 10; return true;
 }
 // ---------- Playlists ----------

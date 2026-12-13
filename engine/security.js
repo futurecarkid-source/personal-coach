@@ -37,6 +37,9 @@ export function importState(text) {
   if (m.skill && typeof m.skill === 'object') for (const f of Object.keys(m.skill)) { if (BAD.has(f) || !LADDERS.has(f)) continue; const k = m.skill[f] || {}; const top = LADDERS.get(f).at(-1).step || 8;
     s.model.skill[f] = { a: clamp(+k.a || 0, 0, 1e4), b: clamp(+k.b || 0, 0, 1e4), step: Number.isFinite(+k.step) ? clamp(Math.round(+k.step), 1, top) : null, last: clamp(Math.round(+k.last) || -1, -1, 4000), n: clamp(+k.n || 0, 0, 1e5) }; }
   s.model.N = clamp(Math.round(+m.N || 0), 0, 1e5);
+  s.model.ret = Object.create(null); if (m.ret && typeof m.ret === 'object') for (const f of Object.keys(m.ret).slice(0, 400)) { if (BAD.has(f) || !LADDERS.has(f)) continue; const k = m.ret[f] || {}; s.model.ret[f] = { t: clamp(Math.round(+k.t) || 0, 0, 4000), S: clamp(+k.S || 2.5, 1, 90), n: clamp(Math.round(+k.n) || 0, 0, 500) }; }
+  s.model.enj = Object.create(null); if (m.enj && typeof m.enj === 'object') for (const id of Object.keys(m.enj).slice(0, 2000)) { if (BAD.has(id) || !idSet.has(id)) continue; const k = m.enj[id] || {}; s.model.enj[id] = { a: clamp(+k.a || 0, 0, 50), b: clamp(+k.b || 0, 0, 50) }; }
+  s.model.rpeBias = clamp(+m.rpeBias || 0, -4, 4); s.model.rpeN = clamp(Math.round(+m.rpeN) || 0, 0, 1000);
   const cks = raw.checkins && typeof raw.checkins === 'object' ? raw.checkins : {};
   for (const d of Object.keys(cks).filter(isIso).slice(-120)) s.checkins[d] = { energy: clamp(+cks[d]?.energy || 3, 1, 5), sleep: clamp(+cks[d]?.sleep || 8, 0, 14), mood: clamp(+cks[d]?.mood || 3, 1, 5), anxiety: clamp(+cks[d]?.anxiety || 0, 0, 10), pain: clamp(+cks[d]?.pain || 0, 0, 10) };
   s.history = (Array.isArray(raw.history) ? raw.history : []).filter((h) => h && isIso(h.date)).slice(-800).map((h) => ({ date: h.date, type: String(h.type).slice(0, 8), load: clamp(+h.load || 0, 0, 2000), minutes: clamp(+h.minutes || 0, 0, 200) }));

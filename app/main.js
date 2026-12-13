@@ -55,7 +55,7 @@ function screenHoy(v) {
   const date = today(); const T = E.todaysSession(S, date); const ci = S.checkins[date];
   v.append(header(h('div', { class: 'chip' }, 'Nivel ' + level() + ' · ' + S.progress.xp + ' XP')), h('p', { class: 'mut', style: { margin: '0' } }, fmtDate(date)), h('h1', {}, `Hola, ${meta.name || 'crack'}`));
   for (const a of T.alerts || []) v.append(h('div', { class: 'glass card', style: { borderColor: '#FF7A1A', marginTop: '12px' } }, h('p', { class: 'small' }, a.msg)));
-  const rd = T.readiness; v.append(h('div', { class: 'glass card row', style: { marginTop: '14px' } }, ring(rd == null ? 0 : rd / 100, 74, 8), h('div', { class: 'sp' }, h('h3', {}, rd == null ? '¿Cómo estás hoy?' : `Preparación ${rd}/100`), h('p', { class: 'small mut' }, ci ? (T.notes?.length ? 'Sesión ajustada' : 'Listo para entrenar') : '20 segundos')), h('button', { class: 'btn sm', on: { click: checkinSheet } }, ic('heart', 15), ci ? 'Cambiar' : 'Check-in')));
+  const rd = T.readiness; v.append(h('div', { class: 'glass card row', style: { marginTop: '14px' } }, ring(rd == null ? 0 : rd / 100, 74, 8), h('div', { class: 'sp' }, h('h3', {}, rd == null ? '¿Cómo estás hoy?' : `Preparación ${rd}/100`), h('p', { class: 'small mut' }, ci ? (T.notes?.length ? 'Sesión ajustada' : 'Listo para entrenar') : '20 segundos'), (() => { const ff = E.fitnessFatigue(S, date); return ff ? h('p', { class: 'small mut', style: { margin: 0 } }, 'Frescura ' + ff.freshness + '/100') : null; })()), h('button', { class: 'btn sm', on: { click: checkinSheet } }, ic('heart', 15), ci ? 'Cambiar' : 'Check-in')));
   if (T.session) {
     const s = T.session; const first = s.items.find((i) => !['prep', 'rec'].includes(i.pillar)) || s.items[0];
     v.append(h('div', { class: 'glass card' }, h('div', { class: 'row' }, h('div', { class: 'sp' }, h('span', { class: 'pill' }, s.done ? 'Completada' : 'Tu sesión de hoy'), h('h2', { style: { marginTop: '6px' } }, s.title), h('p', { class: 'small mut' }, `${s.minutes} min · ${s.items.length} ejercicios`)), h('div', { class: 'row', html: BALL_SVG(30) })), s.note ? h('p', { class: 'small' }, s.note) : null,
@@ -149,7 +149,7 @@ export function exerciseSheet(e) {
 function screenFeed(v) {
   const hidden = new Set(meta.hidden), saved = new Set(meta.saved); const day = dayNum(); const mood = (S.checkins[today()]?.anxiety >= 6 || S.checkins[today()]?.mood <= 2) ? 'low' : 'ok';
   v.append(header(), h('div', { class: 'row' }, h('h1', { class: 'sp' }, 'Feed'), h('button', { class: 'btn sm', on: { click: () => { ui.feedCache = null; ui.feedN = 12; shell(); } } }, ic('sync', 16))), h('div', { class: 'row', style: { margin: '10px 0' } }, [['tu', 'Para ti'], ['sav', 'Guardados']].map(([k, l]) => h('button', { class: 'chip' + (ui.feedTab === k ? ' on' : ''), on: { click: () => { ui.feedTab = k; shell(); } } }, l))));
-  const items = ui.feedTab === 'sav' ? E.FEED_ALL.filter((x) => saved.has(x.id)) : (ui.feedCache ||= E.rankFeed(S.model, S.profile, { n: 400, mood, day }).filter((x) => !hidden.has(x.id)));
+  const items = ui.feedTab === 'sav' ? E.FEED_ALL.filter((x) => saved.has(x.id)) : (ui.feedCache ||= E.rankFeed(S.model, S.profile, { n: 400, mood, day, boost: E.feedContext(S, today()) }).filter((x) => !hidden.has(x.id)));
   if (!items.length) v.append(h('p', { class: 'mut center' }, ui.feedTab === 'sav' ? 'Nada guardado' : 'Sin más por ahora'));
   ui.feedN ||= 12; const shown = ui.feedTab === 'sav' ? items : items.slice(0, ui.feedN);
   for (const it of shown) {

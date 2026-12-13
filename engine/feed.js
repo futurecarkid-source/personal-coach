@@ -339,7 +339,7 @@ export function explainFeed(model, profile, item) {
   if (item.pos !== 'all' && item.pos.includes(profile.positions[0])) out.push(`Es de tu posición (${profile.positions[0]})`);
   return out.length ? out : ['Descubrimiento: algo nuevo para ti'];
 }
-export function rankFeed(model, profile, { n = 10, mood = 'ok', day = 0, r = Math.random, items = FEED_ALL } = {}) {
+export function rankFeed(model, profile, { n = 10, mood = 'ok', day = 0, r = Math.random, items = FEED_ALL, boost = {} } = {}) {
   const seen = model.feedSeen || {}; n = clamp(Math.round(+n) || 10, 1, 30);
   const sc = items.map((it) => {
     const aff = it.tags.reduce((s, t) => s + (model.aff[t] || 0), 0) / it.tags.length;
@@ -347,7 +347,8 @@ export function rankFeed(model, profile, { n = 10, mood = 'ok', day = 0, r = Mat
     const need = it.tags.reduce((s, t) => s + (profile.weakTags.find((x) => x.tag === t)?.w || 0), 0);
     const pos = it.pos === 'all' ? 0.3 : it.pos.some((p) => profile.positions.slice(0, 2).includes(p)) ? 0.8 : 0;
     const moodFit = mood === 'low' ? (it.mood === 'low' ? 0.9 : 0) : 0;
-    return { it, s: 1.8 * aff + 0.8 * fresh + 0.3 * Math.min(need, 1) + 0.6 * pos + moodFit + r() * 0.12 };
+    const ctx = it.tags.reduce((m, t) => Math.max(m, boost[t] || 0), 0);
+    return { it, s: 1.8 * aff + 0.8 * fresh + 0.3 * Math.min(need, 1) + 0.6 * pos + moodFit + 0.9 * ctx + r() * 0.12 };
   }).sort((a, b) => b.s - a.s);
   const nExploit = Math.round(n * 0.7), nExplore = Math.round(n * 0.2);
   const out = sc.slice(0, nExploit).map((x) => x.it);

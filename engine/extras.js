@@ -1,10 +1,11 @@
 // Producto: mezclas diarias (estilo Spotify), sesiones rápidas, logros, tarjeta de scout, búsqueda, calendario, persistencia.
-import { ALL, byId } from './library.js';
+import { ALL, byId, LADDERS } from './library.js';
 import { extraSession, addDays, diffDays } from './planner.js';
 import { eligible, DAY_TYPES } from './rules.js';
 import { importState, seal, fingerprint } from './security.js';
 import { clamp } from './recommender.js';
 import { readinessTrend } from './readiness.js';
+import { fitnessFatigue, effortFlag, weekdayProfile, coolingSkills } from './brain.js';
 
 const top = (o, n, f = () => true) => Object.entries(o).filter(([k, v]) => f(k, v)).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
 // Tres mezclas de 20 min para hoy: lo que más necesitas, lo que más te gusta y algo nuevo.
@@ -69,6 +70,10 @@ export function weeklyInsights(state, date) {
   const out = []; const r = readinessTrend(state, date); if (r != null) out.push(r >= 70 ? `Tu preparación va en ${r}/100: buen momento para apretar.` : r >= 50 ? `Tu preparación está en ${r}/100: entrena, pero escucha a tu cuerpo.` : `Tu preparación está baja (${r}/100): prioriza dormir y comer bien.`);
   const lv = Object.entries(state.model.lvl).sort((a, b) => b[1] - a[1]); out.push(`Tu pilar más fuerte es ${lv[0][0]} y el que más puedes subir es ${lv.at(-1)[0]}.`);
   const tags = top(state.model.aff, 2, (k, v) => v > 0.15); if (tags.length) out.push(`Lo que más disfrutas últimamente: ${tags.join(' y ').replace(/_/g, ' ')}.`);
+  const ff = fitnessFatigue(state, date); if (ff) out.push(ff.freshness >= 65 ? `Frescura ${ff.freshness}/100: cuerpo listo para apretar.` : ff.freshness >= 40 ? `Frescura ${ff.freshness}/100: carga normal, cuida el sueño.` : `Frescura ${ff.freshness}/100: llevas fatiga acumulada, el plan baja la intensidad.`);
+  const ef = effortFlag(state.model); if (ef === 'duro') out.push('Tus sesiones te cuestan más de lo planeado: bajo la intensidad hasta que se sienta bien.'); else if (ef === 'facil') out.push('Te sientes más cómodo de lo esperado: el plan subirá un poco el reto.');
+  const wd = weekdayProfile(state); if (wd && wd.bestRate - wd.worstRate >= 0.25) out.push(`Cumples más los ${wd.best} y menos los ${wd.worst}: pon lo más duro el ${wd.best}.`);
+  const cool = coolingSkills(state.model, Math.max(0, state.plan ? Math.round((Date.parse(date) - Date.parse(state.plan.startDate)) / 86400000) : 0), 2).map((f) => LADDERS.get(f)?.[0]?.name || f.replace(/_/g, ' ')); if (cool.length) out.push(`Se te están enfriando: ${cool.join(' y ')}. Repásalo pronto.`);
   if (state.plateauNote) out.push(state.plateauNote); return out;
 }
 // ---------- Persistencia (localStorage-friendly) ----------
