@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as E from '../engine/index.js';
-const SEEDS = Number(process.env.SEEDS) || 10; const PERSONAS = Number(process.env.PERSONAS) || 14;
+const SEEDS = Number(process.env.SEEDS) || 3; const PERSONAS = Number(process.env.PERSONAS) || 5; // SEEDS=10 PERSONAS=8 para la corrida completa (~3 min)
 const finite = (o, path, bad, depth = 0) => { if (depth > 12) return; if (typeof o === 'number') { if (!Number.isFinite(o)) bad.push(path); } else if (o && typeof o === 'object') for (const k of Object.keys(o)) finite(o[k], path + '.' + k, bad, depth + 1); };
 const HARD = new Set(['FIS', 'TEST']);
 const EQS = [[], ['balon'], ['pared'], ['arco'], ['lazo'], ['balon', 'pared'], ['pared', 'lazo'], ['balon', 'pared', 'arco', 'lazo'], ['arco', 'lazo']];
@@ -106,8 +106,75 @@ export function runPersona(seed, i) {
   try { E.wrapped(s); E.scoutCard(s); E.achievements(s); E.weeklyInsights(s, last); E.calendarMonth(s, 2027, 2); E.detectPlateau(s); E.matchMissions(s); } catch (e) { A(tag + ' extras lanzó ' + e.message); }
   return { errs, logged };
 }
+
+// ---------- Regresiones de fallas halladas en la auditoría ----------
+export function regresiones() {
+  const out = []; const ok = (c, m) => { if (!c) out.push(m); };
+  const base = { age: 14, posMain: 'MC', days: 5, minutes: 60, eq: ['balon', 'pared'], weeks: 8 };
+  const play = (s, n, fb, rpe) => { let c = 0; for (const d of s.plan.weeks.flatMap((w) => w.days)) { if (!d.session || c >= n) continue; const T = E.todaysSession(s, d.date); const map = fb ? Object.fromEntries(T.session.items.map((i) => [i.id, fb])) : {}; E.logSession(s, d.date, map, { sessionRpe: rpe }); c++; } };
+  { // la app manda made:null / value:null por defecto: no es "0 aciertos" ni récord 0
+    const s = E.createState(base, 9); E.generatePlan(s, { startDate: '2026-12-14' }); play(s, 12, { enjoy: 4, diff: 'ok', made: null, total: 10, value: null }, 6);
+    ok(Object.values(s.model.skill).every((k) => k.b === 0 && k.a === 0), 'made:null se registró como fallo'); ok(Object.keys(s.progress.pb).length === 0, 'value:null creó récords de 0');
+    const s2 = E.createState(base, 9); E.generatePlan(s2, { startDate: '2026-12-14' }); play(s2, 6, { enjoy: 4, diff: 'ok', made: 9, total: 10 }, 6); ok(Object.values(s2.model.skill).some((k) => k.a > 0), 'made real no se registra');
+  }
+  { // sin ningún equipo: ni balón ni pared
+    const s = E.createState({ ...base, eq: [] }, 3); ok(s.profile.equipment.length === 1 && s.profile.equipment[0] === 'ninguno', 'sin equipo no debe asumir balón'); E.generatePlan(s, { startDate: '2026-12-14', weeks: 12 }); const e = planInv(s, 'sinequipo'); ok(!e.length, e.slice(0, 2).join(';'));
+    const s3 = E.createState({ age: 14 }, 3); ok(s3.profile.equipment.includes('balon'), 'sin responder el cuestionario sí se asume balón');
+  }
+  { // variantes adaptativas (retarget): sin duplicados ni topes de saltos superados, aun con dificultad subida a tope
+    for (const a of [{ ...base, age: 13, eq: [], pain: 'back', days: 3, minutes: 90, inj: 'yes' }, { ...base, age: 11, eq: ['arco'], days: 6, minutes: 75, grow: 'yes' }, { ...base, eq: ['balon', 'pared', 'arco', 'lazo'], days: 6, minutes: 90 }]) {
+      const s = E.createState(a, 21); E.generatePlan(s, { startDate: '2026-12-14', weeks: 12 }); for (const k of Object.keys(s.model.skill || {})) delete s.model.skill[k]; for (const p of Object.keys(s.model.lvl)) s.model.lvl[p] = 5; const e = [];
+      for (const d of s.plan.weeks.flatMap((w) => w.days)) if (d.session) sessionInv(s, E.todaysSession(s, d.date).session, d.date, e); ok(!e.length, 'retarget: ' + e.slice(0, 2).join(';'));
+    }
+  }
+  { // sesión de reemplazo (dolor/baja preparación) no revienta el tope semanal de saltos
+    const s = E.createState({ ...base, days: 6, minutes: 90, grow: 'yes', inj: 'yes' }, 4); E.generatePlan(s, { startDate: '2026-12-14', weeks: 8 }); const e = [];
+    for (const wk of s.plan.weeks) for (const d of wk.days) { if (!d.session) continue; E.checkin(s, d.date, { energy: 1, sleep: 3, mood: 1, anxiety: 9, pain: 7 }); const T = E.todaysSession(s, d.date); sessionInv(s, T.session, d.date, e);
+      const lim = E.limits(s.profile, wk.mult); const others = wk.days.filter((x) => x !== d).reduce((a, x) => a + (x.session?.contacts || 0), 0); if (others + T.session.contacts > lim.weekContacts + 10) e.push('semana ' + wk.n); }
+    ok(!e.length, 'reemplazo REC: ' + e.slice(0, 2).join(';'));
+  }
+  { // swapExercise respeta contactos reales
+    const s = E.createState({ ...base, days: 4, eq: ['balon', 'pared', 'arco', 'lazo'], age: 12 }, 5); E.generatePlan(s, { startDate: '2026-12-14', weeks: 8 }); const e = [];
+    for (const d of s.plan.weeks.flatMap((w) => w.days)) if (d.session) for (const it of [...d.session.items]) { E.swapExercise(s, d.date, it.id); } ok(!planInv(s, 'swap').length, 'swapExercise rompió límites: ' + planInv(s, 'swap').slice(0, 2).join(';'));
+  }
+  { // retest que baja el nivel físico rehace el plan futuro con topes nuevos y conserva el estirón medido
+    const s = E.createState({ ...base, days: 6, minutes: 90, jug: 500, plank: 300, push: 80, spr: 3, vj: 80 }, 6); E.generatePlan(s, { startDate: '2026-12-14', weeks: 12 }); s.profile.flags.growthSpurt = true; E.refreshPlan(s, '2026-12-14'); play(s, 6, null, 5);
+    E.checkin(s, '2026-12-21', { energy: 3, sleep: 8, mood: 3, anxiety: 0, pain: 0 }); E.applyRetest(s, { jug: 0, spr: 5, vj: 10, plank: 0, push: 0 }); ok(s.profile.flags.growthSpurt === true, 'applyRetest borró el estirón');
+    const lim = E.limits(s.profile, 1); const fut = s.plan.weeks.slice(2); ok(fut.every((w) => w.days.reduce((a, d) => a + (d.session?.contacts || 0), 0) <= E.limits(s.profile, w.mult).weekContacts + 10), 'plan futuro excede topes tras retest'); void lim;
+  }
+  { // entradas hostiles: nunca lanzan
+    const s = E.createState(base, 2); E.generatePlan(s, { startDate: '2026-12-14' }); const d = '2026-12-14';
+    try { E.checkin(s, d); E.checkin(s, d, null); E.checkin(s, d, { mood: null, energy: '', sleep: true, anxiety: [], pain: {} }); ok(s.checkins[d].mood === 3 && s.checkins[d].energy === 3 && s.checkins[d].sleep === 8, 'null/""/true contaron como 0');
+      E.logSession(s, d, null, null); E.logSession(s, '2026-12-15', { x: null }, { sessionRpe: null }); ok(!Number.isFinite(s.model.rpeBias) || s.model.rpeN === 0, 'sessionRpe:null calibró como 1');
+      E.refreshPlan(E.createState({}), '2026-12-14'); E.refreshPlan(s, 'x'); } catch (e) { out.push('hostil lanzó: ' + e.message); }
+  }
+  { // importación: tamaño, anidado, proto, respuestas con objetos raros, flags y datos persistidos
+    ok(E.importState('x'.repeat(2_000_001)).ok === false, '2MB'); let deep = '1'; for (let i = 0; i < 50000; i++) deep = '{"a":' + deep + '}'; ok(E.importState(deep).ok === false, 'anidado'); ok(E.importState('{"answers":{"goal":{"toString":1},"pos":[{"toString":1}],"posMain":{"a":1}}}').ok === true, 'answers con objetos');
+    const r = E.importState('{"__proto__":{"polluted":1},"constructor":{"prototype":{"p2":1}},"model":{"aff":{"__proto__":{"x":1}}}}'); ok(r.ok && ({}).polluted === undefined && ({}).p2 === undefined && ({}).x === undefined, 'prototipo contaminado');
+    const s = E.createState({ ...base, age: 12 }, 1); E.generatePlan(s, { startDate: '2026-12-14' }); s.profile.flags.growthSpurt = true; E.review(s, 'c_space', 4, '2026-12-14'); E.postMatch(s, '2026-12-20', { confBefore: 3, confAfter: 6 }); const j = JSON.parse(E.saveState(s)); j.x = 1;
+    const im = E.importState(JSON.stringify(j)); ok(im.ok && !im.intact, 'firma'); ok(im.state.profile.flags.growthSpurt === true, 'importState perdió estirón'); ok(im.state.srs?.c_space?.reps === 1 && im.state.matchLog?.length === 1, 'importState perdió srs/matchLog');
+    j.srs = { __proto__: 1, c_space: { due: {} }, '<x>': { due: '2026-01-01' } }; j.matchLog = [null, { date: 'x' }]; const im2 = E.importState(JSON.stringify(j)); ok(im2.ok && Object.keys(im2.state.srs).length === 0 && im2.state.matchLog.length === 0, 'srs/matchLog sin sanear');
+    const html = JSON.parse(E.saveState(s)); html.history = [{ date: '2026-01-01', type: '<script>x</script>', load: 1, minutes: 1 }]; ok(E.importState(JSON.stringify(html)).state.history[0].type.length <= 8, 'type sin limitar'); ok(!/[<>"]/.test(E.escapeHtml('<a "b">')), 'escapeHtml');
+  }
+  { // cerebro: casos raros
+    const s = E.createState(base, 8); ok(E.fitnessFatigue(s, '2026-12-20') === null && E.coolingSkills(s.model, 5).length === 0, 'historia vacía');
+    s.history = [1, 2, 3].map((i) => ({ date: '2031-01-0' + i, type: 'T', load: 300, minutes: 50 })); ok(E.fitnessFatigue(s, '2026-12-20') === null, 'fechas futuras cuentan');
+    s.history = [{ date: '2026-12-14', load: 1e12, minutes: 1e12 }, { date: '2026-12-15', load: Infinity, minutes: NaN }, { date: '2026-12-16', load: 'x', minutes: 5 }]; const f = E.fitnessFatigue(s, '2026-12-17'); ok(f && Number.isFinite(f.freshness) && f.freshness >= 0 && f.freshness <= 100, 'enorme/NaN: ' + JSON.stringify(f));
+    s.history = []; for (let i = 0; i < 600; i++) s.history.push({ date: E.addDays('2025-01-01', i), type: 'T', load: i < 590 ? 50 : 900, minutes: 60 }); const g = E.fitnessFatigue(s, E.addDays('2025-01-01', 600)); ok(g.freshness < 20 && g.rpe7 <= 10, 'historia >400 días ignora lo reciente: ' + JSON.stringify(g));
+    s.model.ret = { a_b: { t: 1e9, S: 0, n: 5 }, c_d: { t: -5, S: NaN, n: 5 } }; ok(Number.isFinite(E.retrievability(s.model, 'a_b', 10)) && Number.isFinite(E.retrievability(s.model, 'c_d', 10)), 'retrievability NaN');
+    ok(Number.isFinite(E.enjoySample({ enj: { x: { a: 0, b: 0 } } }, 'x', () => 0)), 'enjoySample con r=0');
+    const q = E.createState(base, 8); E.generatePlan(q, { startDate: '2026-12-14' }); play(q, 40, null, 10); ok(E.effortFlag(q.model) === 'duro' && q.model.rpeBias <= 4, 'rpe 10 siempre'); const types = q.plan.weeks.flatMap((w) => w.days).filter((d) => d.session && d.session.done).length;
+    let rec = 0, n = 0; for (const d of q.plan.weeks.flatMap((w) => w.days)) if (d.session && !d.session.done) { n++; if (E.todaysSession(q, d.date).session?.type === 'REC') rec++; } ok(rec <= n * 0.2, `rpe 10 siempre vuelve todo recuperación (${rec}/${n})`); void types;
+  }
+  { // rendimiento (cotas holgadas): generatePlan 12 semanas, todaysSession, rankFeed
+    const s = E.createState({ ...base, days: 6, minutes: 90, eq: ['balon', 'pared', 'arco', 'lazo'] }, 3); let t0 = performance.now(); E.generatePlan(s, { startDate: '2026-12-14', weeks: 12 }); const tg = performance.now() - t0; ok(tg < 1500, 'generatePlan 12 sem ' + tg.toFixed(0) + 'ms');
+    t0 = performance.now(); for (let i = 0; i < 20; i++) E.todaysSession(s, '2026-12-16'); ok((performance.now() - t0) / 20 < 50, 'todaysSession lento'); t0 = performance.now(); for (let i = 0; i < 20; i++) E.rankFeed(s.model, s.profile, { n: 10, day: 5 }); ok((performance.now() - t0) / 20 < 50, 'rankFeed lento');
+  }
+  return out;
+}
 let fails = 0, sessions = 0, n = 0;
 if (process.argv[1]?.endsWith('sim2.test.js')) {
+  const rg = regresiones(); if (rg.length) { fails++; console.error('✘ regresiones:\n   ' + rg.join('\n   ')); } else console.log('✔ sim2: regresiones de la auditoría (made:null, retarget, REC semanal, swap, retest, importState, cerebro, rendimiento)');
   for (let seed = 1; seed <= SEEDS; seed++) for (let i = 0; i < PERSONAS; i++) {
     n++; try { const { errs, logged } = runPersona(seed, i); sessions += logged; if (errs.length) { fails++; if (fails <= 8) console.error('✘', errs.slice(0, 4).join('\n   ')); } } catch (e) { fails++; if (fails <= 8) console.error('✘ excepción seed', seed, 'p', i, e.stack.split('\n').slice(0, 4).join('\n')); }
   }

@@ -33,12 +33,15 @@ ensureCoverage.makeItem = (e, sets, min) => makeItem(e, sets, min);
 const stats = (items) => ({ minutes: items.reduce((s, i) => s + i.min, 0), load: Math.round(items.reduce((s, i) => s + i.min * i.rpe, 0)), contacts: items.reduce((s, i) => s + i.contacts, 0) });
 const mk = (typeKey, items, extra = {}) => ({ type: typeKey, title: DAY_TYPES[typeKey].name, items, ...stats(items), done: false, ...extra });
 
+// índice por pilar: eligible() descarta de entrada lo que no es del pilar, así que filtrar solo ese subconjunto da el mismo resultado y el mismo orden
+const BY_PILLAR = new Map(); for (const e of EXERCISES) { if (!BY_PILLAR.has(e.pillar)) BY_PILLAR.set(e.pillar, []); BY_PILLAR.get(e.pillar).push(e); }
+const pool = (pillar) => BY_PILLAR.get(pillar) || [];
 function buildSession(profile, model, typeKey, minutes, ctx) {
   const dt = DAY_TYPES[typeKey]; const { used, lim } = ctx; const items = [];
   for (const bl of dt.blocks) {
     let budget = Math.round(minutes * bl.share), guard = 0;
     while (budget >= 4 && guard++ < 4) {
-      let c = EXERCISES.filter((e) => eligible(e, profile, bl, dt, { model: ctx.real || model, day: ctx.day }) && !items.some((i) => i.id === e.id) && e.min * 0.6 <= budget);
+      let c = pool(bl.pillar).filter((e) => eligible(e, profile, bl, dt, { model: ctx.real || model, day: ctx.day }) && !items.some((i) => i.id === e.id) && e.min * 0.6 <= budget);
       c = c.filter((e) => !e.contacts || (used.week + e.contacts * 0.7 <= lim.weekContacts && used.session + e.contacts * 0.7 <= lim.sessionContacts));
       if (!c.length) break;
       const e = selectDiverse(c, { profile, model, day: ctx.day, boost: ctx.boost || {}, r: ctx.r }, 1, items.map((i) => byId[i.id]))[0];
@@ -50,7 +53,7 @@ function buildSession(profile, model, typeKey, minutes, ctx) {
   if (items.length < 3) { // poco equipo: relaja subcategorías para que nunca quede una sesión vacía
     const pillars = [...new Set(dt.blocks.map((b) => b.pillar))];
     for (const pl of pillars) { let g = 0; while (items.length < 3 && g++ < 3) {
-      let c = EXERCISES.filter((e) => eligible(e, profile, { pillar: pl }, dt, { model: ctx.real || model, day: ctx.day }) && !items.some((i) => i.id === e.id) && (!e.contacts || used.session + e.contacts * 0.7 <= lim.sessionContacts));
+      let c = pool(pl).filter((e) => eligible(e, profile, { pillar: pl }, dt, { model: ctx.real || model, day: ctx.day }) && !items.some((i) => i.id === e.id) && (!e.contacts || used.session + e.contacts * 0.7 <= lim.sessionContacts));
       if (!c.length) break; const e = selectDiverse(c, { profile, model, day: ctx.day, boost: ctx.boost || {}, r: ctx.r }, 1, [])[0];
       const it = fitItem(e, Math.max(1, Math.round(e.sets * 0.8)), e.min, used, lim); if (!it) { g++; continue; } used.week += it.contacts; used.session += it.contacts; items.push(it); } }
   }
@@ -137,8 +140,9 @@ export function applyMatches(state) {
 }
 
 // ---------- Adaptación diaria ----------
-export function sanitizeCheckin(c = {}) {
-  const n = (v, a, b, d) => (Number.isFinite(+v) ? clamp(+v, a, b) : d);
+export function sanitizeCheckin(c) {
+  c = c && typeof c === 'object' ? c : {};
+  const n = (v, a, b, d) => (numOr(v) != null ? clamp(numOr(v), a, b) : d); // null/''/true no cuentan como 0 (mood:null daba ánimo 1)
   return { energy: n(c.energy, 1, 5, 3), sleep: n(c.sleep, 0, 14, 8), mood: n(c.mood, 1, 5, 3), anxiety: n(c.anxiety, 0, 10, 2), pain: n(c.pain, 0, 10, 0) };
 }
 export function adaptSession(state, base, s, date) {
@@ -198,7 +202,8 @@ export function checkin(state, date, data) {
 
 // ---------- Registro, XP, récords ----------
 const DIFFS = new Set(['facil', 'ok', 'dificil']);
-export function logSession(state, date, fbMap = {}, { sessionRpe } = {}) {
+export function logSession(state, date, fbMap = {}, opts) {
+  const sessionRpe = opts?.sessionRpe;
   const day = dayAt(state, date); if (!day?.session || day.session.done) return false; // idempotente: no se puede inflar el modelo repitiendo
   const s = todaysSession(state, date).session || day.session; const idx = diffDays(state.plan.startDate, date);
   let n = 0; for (const it of s.items) {
@@ -220,7 +225,8 @@ export function extraSession(state, date, type, minutes, boost = {}, title = nul
   const s = buildSession(state.profile, m, type, mins, { used: { week: 0, session: 0 }, lim, day: state.plan ? Math.max(0, diffDays(state.plan.startDate, date)) : 0, r: rng(state.seed + date.length * 97 + mins), boost, real: state.model });
   if (title) s.title = title; s.extra = type; return s;
 }
-export function logExtra(state, date, session, fbMap = {}, { sessionRpe } = {}) {
+export function logExtra(state, date, session, fbMap = {}, opts) {
+  const sessionRpe = opts?.sessionRpe;
   if (!session?.items?.length || !isIso(date)) return false; const idx = state.plan ? diffDays(state.plan.startDate, date) : 0;
   for (const it of session.items) { const e = byId[it.id]; if (!e) continue; const raw = fbOf(fbMap, it.id); recordFeedback(state.model, e, { done: raw.done !== false, skipped: raw.skipped === true, enjoy: clamp(Math.round(+raw.enjoy || 3), 1, 5), diff: DIFFS.has(raw.diff) ? raw.diff : 'ok' }, idx); }
   const rpe = numOr(sessionRpe) != null ? clamp(numOr(sessionRpe), 1, 10) : null; learnSession(state.model, session.items, fbMap, idx, rpe); const load = rpe ? Math.round(session.minutes * rpe) : Math.round(session.load * 0.9);
@@ -270,7 +276,7 @@ export function swapExercise(state, date, exerciseId) {
   // los contactos REALES (ya escalados por series) deben caber en el tope de la sesión y de la semana
   const wk = state.plan.weeks.find((w) => w.days.includes(day)); const lim = limits(state.profile, wk?.mult ?? 1);
   const sessOthers = day.session.contacts - (old.contacts || 0); const weekOthers = (wk?.days || []).reduce((a, d) => a + (d.session?.contacts || 0), 0) - (old.contacts || 0);
-  let neu = null, e = null; for (const cand of c) { const it = makeItem(cand, Math.max(1, Math.round(cand.sets * old.min / cand.min)), Math.max(2, Math.min(old.min, Math.round(cand.min * 1.4))));
+  let neu = null, e = null; for (const cand of c) { const it = makeItem(cand, clamp(Math.round(cand.sets * old.min / cand.min), 1, 10), Math.max(2, Math.min(old.min, Math.round(cand.min * 1.4))));
     if (!it.contacts || (sessOthers + it.contacts <= lim.sessionContacts && weekOthers + it.contacts <= lim.weekContacts)) { neu = it; e = cand; break; } }
   if (!neu) return null;
   day.session.items[idx] = neu;
@@ -300,7 +306,7 @@ export function weeklyReview(state, weekN) {
   return out;
 }
 export function refreshPlan(state, fromDate) {
-  const old = state.plan; decay(state.model, 7);
+  const old = state.plan; if (!old?.weeks?.length || !isIso(fromDate)) return old; decay(state.model, 7);
   const idx = clamp(Math.floor(diffDays(old.startDate, fromDate) / 7), 0, old.weeks.length); const remaining = old.weeks.length - idx; if (remaining <= 0) return old;
   const tmp = { ...state, plan: null, matches: state.matches };
   generatePlan(tmp, { startDate: addDays(old.startDate, idx * 7), weeks: remaining, weekOffset: idx, totalWeeks: old.weeks.length, prevLoad: idx > 0 ? old.weeks[idx - 1].baseLoad ?? old.weeks[idx - 1].load : null });

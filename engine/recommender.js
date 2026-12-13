@@ -8,7 +8,8 @@ export function createModel(profile) {
   const aff = {}; for (const [k, v] of Object.entries(profile.interests || {})) aff[k] = v;
   return { aff, n: {}, lvl: { ...profile.levels }, streak: { facil: {}, dificil: {} }, ret: Object.create(null), enj: Object.create(null), rpeBias: 0, rpeN: 0, seen: {}, last: {}, skips: {}, block: {}, N: 0, lastDecay: null };
 }
-const jaccard = (a, b) => { const A = new Set(a), B = new Set(b); let i = 0; for (const x of A) if (B.has(x)) i++; return i / (A.size + B.size - i || 1); };
+const SETS = new WeakMap(); const setOf = (a) => { let s = SETS.get(a); if (!s) SETS.set(a, (s = new Set(a))); return s; }; // caché: los arrays de etiquetas de la biblioteca son fijos
+const jaccard = (a, b) => { const A = typeof a === 'object' && a ? setOf(a) : new Set(a), B = typeof b === 'object' && b ? setOf(b) : new Set(b); let i = 0; for (const x of A) if (B.has(x)) i++; return i / (A.size + B.size - i || 1); };
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 export function posFit(e, positions) {

@@ -47,7 +47,7 @@ const SPECS_ALL = [
   { id: 'plancha_ok', kind: 'plancha', m: MOTIONS.plancha, reps: 0, seconds: 25, forbid: ['cadera_caida', 'cadera_alta'] },
   { id: 'plancha_cadera_caida', kind: 'plancha', m: sag(MOTIONS.plancha, 14), reps: 0, seconds: 25, expect: ['cadera_caida'] },
   { id: 'zancada_ok', kind: 'zancada', m: MOTIONS.zancada_caminando, reps: 5, forbid: ['profundidad'] },
-  { id: 'zancada_poca_profundidad', kind: 'zancada', m: amp(MOTIONS.zancada_caminando, 0.4), reps: 5, expect: ['profundidad'] },
+  { id: 'zancada_poca_profundidad', kind: 'zancada', m: amp(MOTIONS.zancada_caminando, 0.65), reps: 5, expect: ['profundidad'] },
   { id: 'puente_ok', kind: 'puente', m: MOTIONS.puente_gluteo, reps: 6, forbid: ['extension'] },
   { id: 'puente_poca_extension', kind: 'puente', m: amp(MOTIONS.puente_gluteo, 0.45), reps: 6, expect: ['extension'] },
   { id: 'salto_ok', kind: 'salto', m: MOTIONS.salto_vertical, reps: 5, gap: 1.2, forbid: ['aterrizaje_rigido'] },
@@ -64,6 +64,8 @@ const DERIVED = [
   { id: 'sentadilla_vertical_9x16', from: 'sentadilla_ok', vf: 'crop=270:480:185:0,scale=360:640', forbid: ['profundidad'] },
   { id: 'sentadilla_girada_90', from: 'sentadilla_ok', vf: 'transpose=1', expectNull: true, expect: ['video_girado'] },
   { id: 'flexion_girada_90', from: 'flexion_ok', vf: 'transpose=1', expectNull: true, expect: ['video_girado'] },
+  // Teléfono: los píxeles están girados y el archivo trae metadatos de rotación; el navegador debe mostrarlo derecho (si no, saldría "video_girado").
+  { id: 'sentadilla_mp4_con_metadatos_de_rotacion', from: 'sentadilla_ok', vf: 'transpose=2', mp4: true, rotMeta: 270, forbid: ['video_girado', 'profundidad'] },
   { id: 'sentadilla_oscura', from: 'sentadilla_ok', vf: 'eq=brightness=-0.38:contrast=0.65', forbid: ['profundidad'] },
   { id: 'sentadilla_ruido_y_borrosa', from: 'sentadilla_ok', vf: 'gblur=sigma=2,noise=alls=25:allf=t', forbid: ['profundidad'] },
   { id: 'sentadilla_lejos_30pct', from: 'sentadilla_ok', vf: `scale=192:144,pad=640:480:224:168:${BG}`, expectNull: false },
@@ -135,8 +137,11 @@ try {
     const { s, base, d } = jobs[si]; const t0 = Date.now(); let r;
     if (base) r = await render(browser, s, 1000 + SPECS_ALL.findIndex((b) => b.id === s.id));
     else {
-      const bs = SPECS_ALL.find((b) => b.id === d.from); const src = (await render(browser, bs, 1000 + SPECS_ALL.indexOf(bs), true)).vid; const vid = path.join(OUT, d.id + '.webm');
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...(d.pre || []), '-i', src, '-vf', d.vf, ...(d.extra || []), ...(d.post || []), '-c:v', 'libvpx', '-b:v', '3M', '-crf', '8', '-pix_fmt', 'yuv420p', vid]); r = { vid, gt: null };
+      const bs = SPECS_ALL.find((b) => b.id === d.from); const src = (await render(browser, bs, 1000 + SPECS_ALL.indexOf(bs), true)).vid; const vid = path.join(OUT, d.id + (d.mp4 ? '.mp4' : '.webm'));
+      const enc = d.mp4 ? ['-c:v', 'libx264', '-pix_fmt', 'yuv420p'] : ['-c:v', 'libvpx', '-b:v', '3M', '-crf', '8', '-pix_fmt', 'yuv420p'];
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...(d.pre || []), '-i', src, '-vf', d.vf, ...(d.extra || []), ...(d.post || []), ...enc, d.rotMeta ? vid + '.tmp.mp4' : vid]);
+      if (d.rotMeta) { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-display_rotation', String(d.rotMeta), '-i', vid + '.tmp.mp4', '-c', 'copy', vid]); fs.unlinkSync(vid + '.tmp.mp4'); }
+      r = { vid, gt: null };
     }
     const page = await browser.newPage();
     page.on('request', (q) => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(q.url())) ext.push(q.url()); });
@@ -161,6 +166,22 @@ try {
     rows.push(row);
     console.log(`${s.id.padEnd(28)} detectados ${String(res.detected).padStart(4)}/${String(res.n).padEnd(4)} (${(row.detectRate * 100).toFixed(0)}%) reps ${row.reps}/${s.reps || '-'} score ${row.score} issues [${row.issues.join(',')}] errRodilla ${row.errKnee ?? '-'}° errCodo ${row.errElbow ?? '-'}° ${row.expectOk && row.forbidOk ? '' : ' <-- NO COINCIDE'} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   }
+  // ---- flujo de errores de la app: archivo que no es video, video de más de 60 s, casos límite del módulo ----
+  const edgePage = await browser.newPage(); edgePage.on('request', (q) => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(q.url())) ext.push(q.url()); });
+  const upload = async (file, kind) => { await edgePage.goto(`http://127.0.0.1:${port}/test/pose_e2e.html`); await edgePage.waitForFunction('window.ready'); const pr = edgePage.evaluate(([k, o]) => window.runUpload(k, o), [kind, { fps: AFPS }]); await edgePage.setInputFiles('#f', file); return pr; };
+  const junk = path.join(OUT, 'basura.webm'); fs.writeFileSync(junk, Buffer.from(Array.from({ length: 4096 }, (_, i) => (i * 7919) % 251)));
+  let r1 = await upload(junk, 'sentadilla'); console.log('archivo que no es video   ->', r1.ok ? 'SIN ERROR (mal)' : r1.code + ' | ' + r1.msg, r1.ms + ' ms'); if (r1.ok) code = 1;
+  const sq = path.join(OUT, 'sentadilla_ok.webm');
+  if (fs.existsSync(sq)) {
+    const long = path.join(OUT, 'largo_66s.webm'); if (!fs.existsSync(long)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '3', '-i', sq, '-c', 'copy', long]);
+    let r2 = await upload(long, 'sentadilla'); console.log('video de más de 60 s      ->', r2.ok ? 'SIN ERROR (mal)' : r2.code + ' | ' + r2.msg, r2.ms + ' ms'); if (r2.ok || r2.code !== 'too_long') code = 1;
+    await edgePage.goto(`http://127.0.0.1:${port}/test/pose_e2e.html`); await edgePage.waitForFunction('window.ready');
+    fs.copyFileSync(sq, path.join(root, 'test', '_edge.webm')); // el servidor solo sirve el repo
+    const edge = await edgePage.evaluate((u) => window.runEdge(u), '/test/_edge.webm');
+    try { fs.unlinkSync(path.join(root, 'test', '_edge.webm')); } catch { /* */ }
+    console.log('casos límite del módulo:', JSON.stringify(edge, null, 1)); if (edge.errors.length) code = 1;
+  }
+  await edgePage.close();
   await browser.close();
   console.log('peticiones externas:', ext.length ? ext.join(', ') : 'ninguna'); if (logs.length) console.log('errores de consola:\n' + logs.join('\n'));
   if (ext.length) code = 1;

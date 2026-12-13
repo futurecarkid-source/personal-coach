@@ -9,8 +9,8 @@ export function sanitizeAnswers(raw) {
     if (v === undefined || v === null || v === '') { if (q.def != null) answers[q.id] = q.def; continue; }
     if (q.type === 'number') { const n = num(v); if (n == null) { issues.push(`${q.id}: no es número`); if (q.def != null) answers[q.id] = q.def; } else { if (n < q.min || n > q.max) issues.push(`${q.id}: fuera de rango, ajustado`); answers[q.id] = Math.min(q.max, Math.max(q.min, n)); } }
     else if (q.type === 'scale') { const n = num(v); if (n == null) issues.push(`${q.id}: no es número`); else answers[q.id] = Math.min(5, Math.max(1, Math.round(n))); }
-    else if (q.type === 'single') { const o = q.opts.find((x) => String(x.v) === String(v)); if (o) answers[q.id] = o.v; else issues.push(`${q.id}: opción inválida`); }
-    else if (q.type === 'multi') { const arr = Array.isArray(v) ? v.slice(0, 12) : []; const ok = [...new Set(arr.map(String))].filter((x) => q.opts.some((o) => String(o.v) === x)); answers[q.id] = ok; }
+    else if (q.type === 'single') { if (v !== null && typeof v === 'object') { issues.push(`${q.id}: opción inválida`); continue; } const o = q.opts.find((x) => String(x.v) === String(v)); if (o) answers[q.id] = o.v; else issues.push(`${q.id}: opción inválida`); }
+    else if (q.type === 'multi') { const arr = Array.isArray(v) ? v.slice(0, 12) : []; const ok = [...new Set(arr.filter((x) => x === null || typeof x !== 'object').map(String))].filter((x) => q.opts.some((o) => String(o.v) === x)); answers[q.id] = ok; }
   }
   for (const k of Object.keys(src)) if (!QUESTIONNAIRE.some((q) => q.id === k)) issues.push(`${String(k).slice(0, 30)}: clave desconocida ignorada`);
   return { answers, issues };

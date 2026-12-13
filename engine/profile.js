@@ -48,7 +48,7 @@ export function buildProfile(a) {
     maturity, age, years: a.years ?? 0, positions: positions.length ? positions : ['MC'], foot: a.foot || 'R',
     levels, weakTags, interests, goal: a.goal || 'titular', preseasonWeeks: clamp(a.weeks ?? 8, 2, 16),
     days: clamp(+(a.days ?? 4), 3, 6), minutes: clamp(+(a.minutes ?? 60), 30, 90), when: a.when || 'pm',
-    equipment: (a.eq && a.eq.length ? a.eq : ['balon']).concat('ninguno'), space: a.space || 'ambos',
+    equipment: (Array.isArray(a.eq) ? a.eq : ['balon']).concat('ninguno'), space: a.space || 'ambos',
     flags: {
       anxietyHigh: (a.m_anx ?? 0) >= 4, lowConfidence: (a.m_conf ?? 5) <= 2.5, sleepLow: (a.sleep ?? 8) < 7.5,
       pain: a.pain && a.pain !== 'none' ? a.pain : null, kneeOrHeel: ['knee', 'heel'].includes(a.pain),

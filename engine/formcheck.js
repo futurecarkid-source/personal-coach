@@ -88,12 +88,19 @@ const IDX = {
   right: { ear: 8, sh: 12, el: 14, wr: 16, hip: 24, kn: 26, an: 28, he: 30, ft: 32 },
 };
 const VIS_KEYS = ['sh', 'el', 'wr', 'hip', 'kn', 'an'];
-const validFrame = (f) => Array.isArray(f) && f.length >= 33 && f[0] && typeof f[0].x === 'number';
+const NEED_IDX = [0, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+// Un frame sirve si trae los 33 puntos con coordenadas numéricas en los que usamos (basura o huecos => se trata como "sin pose").
+const validFrame = (f) => Array.isArray(f) && f.length >= 33 && NEED_IDX.every((i) => f[i] && typeof f[i] === 'object' && typeof f[i].x === 'number' && typeof f[i].y === 'number');
+// Visibilidad segura en 0..1: sin dato => 1 (modelos sin visibilidad); número raro (NaN) => 0.
+const visOf = (p) => (p && p.visibility != null ? (Number.isFinite(p.visibility) ? clamp(p.visibility, 0, 1) : 0) : 1);
+// Bajo este valor el modelo "no ve" el punto: sus coordenadas son una suposición y se tratan como faltantes.
+const VIS_MIN = 0.15;
+const GATED = new Set([11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]);
 
 // Lado del cuerpo más visible ('left' | 'right'), sumando la visibilidad de hombro..tobillo.
 export function detectSide(frames) {
   let l = 0, r = 0;
-  for (const f of frames) { if (!validFrame(f)) continue; for (const k of VIS_KEYS) { l += f[IDX.left[k]].visibility ?? 1; r += f[IDX.right[k]].visibility ?? 1; } }
+  for (const f of frames) { if (!validFrame(f)) continue; for (const k of VIS_KEYS) { l += visOf(f[IDX.left[k]]); r += visOf(f[IDX.right[k]]); } }
   return r > l ? 'right' : 'left';
 }
 // 'frontal' si los hombros se ven anchos respecto al torso, si no 'lateral'.
@@ -133,11 +140,11 @@ function makeCtx(frames, o) {
   const side = o.side === 'left' || o.side === 'right' ? o.side : detectSide(fr);
   const view = o.view === 'frontal' || o.view === 'lateral' ? o.view : detectView(fr, aspect);
   const J = IDX[side];
-  const P = (f, i) => { const p = f[i]; return { x: p.x * aspect, y: p.y, v: p.visibility ?? 1 }; };
+  const P = (f, i) => { const p = f[i], v = visOf(p); return Number.isFinite(p.x) && Number.isFinite(p.y) && (v >= VIS_MIN || !GATED.has(i)) ? { x: p.x * aspect, y: p.y, v } : { x: NaN, y: NaN, v }; };
   const S = (fn) => smooth(fillNaN(fr.map(fn)), fps >= 20 ? 5 : 3);
   const side_ = (f, k) => P(f, J[k]);
   const pair = (f, a, b) => mid(P(f, a), P(f, b));
-  return { fr, fps, aspect, side, view, J, P, S, sp: side_, pair, n: fr.length, dur: fr.length / fps };
+  return { fr, raw: frames.filter(validFrame), share: frames.filter(validFrame).length / (frames.length || 1), fps, aspect, side, view, J, P, S, sp: side_, pair, n: fr.length, dur: fr.length / fps };
 }
 const ISSUE_PTS = { alta: 25, media: 15, leve: 8, info: 0 };
 const mkIssue = (id, severity, msg, tip) => ({ id, severity, msg, tip });
@@ -161,10 +168,12 @@ function pushBodyLine(c, issues, good, metrics, mask) {
   const sel = (a) => a.filter((_, i) => !mask || mask[i]);
   const sag = pct(sel(dev), 0.8), pike = pct(sel(dev), 0.2), hd = median(sel(head));
   metrics.hipDeviation = r2(median(sel(dev))); metrics.headDeviation = r2(hd);
-  if (sag > 0.06) issues.push(mkIssue('cadera_caida', sag > 0.11 ? 'media' : 'leve', 'Tu cadera se va hacia el suelo, como si la espalda se "colgara".', 'Aprieta la panza y los glúteos como si alguien te fuera a dar un empujoncito: tu cuerpo debe quedar derechito como una tabla.'));
+  if (!Number.isFinite(sag) || !Number.isFinite(pike)) { /* no se pudo medir la línea del cuerpo: no se elogia ni se acusa */ }
+  else if (sag > 0.06) issues.push(mkIssue('cadera_caida', sag > 0.11 ? 'media' : 'leve', 'Tu cadera se va hacia el suelo, como si la espalda se "colgara".', 'Aprieta la panza y los glúteos como si alguien te fuera a dar un empujoncito: tu cuerpo debe quedar derechito como una tabla.'));
   else if (pike < -0.07) issues.push(mkIssue('cadera_alta', pike < -0.12 ? 'media' : 'leve', 'Tu cadera queda muy arriba, como una montañita.', 'Baja la cadera hasta que hombros, cadera y tobillos hagan una línea. Imagina que una regla te toca la espalda de punta a punta.'));
   else good.push('Tu cuerpo queda en línea recta: cadera ni caída ni alta.');
-  if (hd > 0.08) issues.push(mkIssue('cabeza_caida', 'leve', 'Dejas caer la cabeza hacia el suelo.', 'Mira un punto del piso unos 30 cm delante de tus manos, con el cuello largo y relajado.'));
+  if (!Number.isFinite(hd)) { /* sin dato de cabeza */ }
+  else if (hd > 0.08) issues.push(mkIssue('cabeza_caida', 'leve', 'Dejas caer la cabeza hacia el suelo.', 'Mira un punto del piso unos 30 cm delante de tus manos, con el cuello largo y relajado.'));
   else if (hd < -0.14) issues.push(mkIssue('cabeza_alta', 'leve', 'Levantas mucho la cabeza.', 'Mira al suelo justo delante de tus manos para que el cuello siga la línea de la espalda.'));
   else good.push('La cabeza sigue la línea del cuerpo.');
   return { dev, head };
@@ -390,6 +399,10 @@ function aPatada(c) {
   return { reps: reps.length, issues, good, metrics };
 }
 
+// Partes del lado visible que cada ejercicio necesita ver (si no se ven, no se puntúa) y cómo nombrarlas.
+const REQUIRED = { flexion: ['sh', 'el', 'wr', 'hip', 'an'], plancha: ['sh', 'el', 'hip', 'an'], sentadilla: ['sh', 'hip', 'kn', 'an'], zancada: ['sh', 'hip', 'kn', 'an'], puente: ['sh', 'hip', 'kn', 'an'], salto: ['sh', 'hip', 'kn', 'an'], una_pierna: ['sh', 'hip', 'kn', 'an'], patada: ['sh', 'hip', 'kn', 'an'] };
+const PART = { sh: 'los hombros', el: 'los codos', wr: 'las manos', hip: 'las caderas', kn: 'las rodillas', an: 'los tobillos y los pies' };
+const LYING = new Set(['flexion', 'plancha', 'puente']); // cuerpo tendido: el torso va casi horizontal
 const ANALYZERS = { flexion: aFlexion, sentadilla: aSentadilla, plancha: aPlancha, zancada: aZancada, puente: aPuente, salto: aSalto, una_pierna: aUnaPierna, patada: aPatada };
 
 // ---------- API pública ----------
@@ -401,20 +414,42 @@ const ANALYZERS = { flexion: aFlexion, sentadilla: aSentadilla, plancha: aPlanch
  *  severity: 'info' (0 pts) | 'leve' (-8) | 'media' (-15) | 'alta' (-25)
  */
 export function analyzeForm(kind, frames, opts = {}) {
+  opts = opts && typeof opts === 'object' ? opts : {};
   const k = formKind(kind);
   const base = { kind, reps: 0, score: null, issues: [], metrics: {}, goodPoints: [], safety: SAFETY_NOTE };
+  // Aviso de dolor: va siempre primero, incluso si no hubo datos suficientes para puntuar.
+  const pain = () => { if (opts.pain) base.issues.push(mkIssue('dolor', 'alta', 'Dijiste que sentiste dolor. Para el ejercicio por hoy.', 'Cuéntaselo a un adulto o a tu entrenador antes de seguir. Esta app no puede saber qué te pasa.')); };
+  const stop = (id, msg, tip) => { pain(); base.issues.push(mkIssue(id, 'info', msg, tip)); return base; };
   if (!k) { base.issues.push(mkIssue('ejercicio_desconocido', 'info', 'No conozco ese ejercicio todavía.', 'Elige uno de la lista.')); return base; }
   const c = Array.isArray(frames) ? makeCtx(frames, opts) : null;
-  if (!c || c.n < 5) { base.issues.push(mkIssue('sin_datos', 'info', 'No pude ver tu cuerpo en el video.', 'Filma de nuevo con buena luz, el celular quieto y tu cuerpo completo dentro del cuadro.')); return base; }
-  const vis = median(c.fr.map((f) => median(VIS_KEYS.map((q) => f[c.J[q]].visibility ?? 1))));
+  if (!c || c.n < 5) return stop('sin_datos', 'No pude ver tu cuerpo en el video.', 'Filma de nuevo con buena luz, el celular quieto y tu cuerpo completo dentro del cuadro.');
+  base.metrics = { frames: c.n, detectedShare: r2(c.share) };
+  // 1) ¿Se vio el cuerpo durante el video?
+  if (c.share < 0.5) return stop('poca_deteccion', 'Solo pude ver tu cuerpo en una parte del video.', 'Filma de nuevo con más luz, el celular quieto y tu cuerpo entero dentro del cuadro. Ropa que contraste con la pared ayuda.');
+  // 2) ¿Están a la vista las partes que este ejercicio necesita (no tapadas ni fuera del cuadro)?
+  const missing = REQUIRED[kind].filter((q) => { const j = c.J[q]; const ok = c.raw.filter((f) => visOf(f[j]) >= 0.3 && f[j].x > -0.03 && f[j].x < 1.03 && f[j].y > -0.03 && f[j].y < 1.03).length; return ok < 0.6 * c.raw.length; });
+  if (missing.length) return stop('cuerpo_cortado', 'No se ven bien ' + missing.map((q) => PART[q]).join(', ') + ' en el video.', 'Aléjate un poco o gira el celular a horizontal para que tu cuerpo entre completo, con buena luz y nada tapándote.');
+  // 3) ¿Video girado o al revés? (se mide con el torso: de pie debe ir cabeza arriba; tendido debe ir casi horizontal)
+  const up = median(c.fr.map((f) => { const sh = c.pair(f, 11, 12), hp = c.pair(f, 23, 24), L = dist(sh, hp); return L > 0.02 ? (hp.y - sh.y) / L : NaN; }));
+  if (LYING.has(kind) ? Math.abs(up) > 0.85 : up < 0.35) return stop('video_girado', LYING.has(kind) ? 'En el video tu cuerpo no se ve tendido: parece que está girado (de lado o al revés).' : 'El video parece estar girado (de lado o al revés).', 'Grábalo con el celular normal (vertical u horizontal) y con tu cabeza hacia arriba; si lo giraste después, prueba con el video original.');
+  // 4) ¿Se te ve demasiado pequeño?
+  const size = median(c.fr.map((f) => dist(c.pair(f, 11, 12), c.pair(f, 27, 28))));
+  base.metrics.bodySize = r2(size);
+  if (!(size >= 0.12)) return stop('muy_lejos', 'Se te ve muy pequeño en el video.', 'Acércate o acerca el celular hasta que tu cuerpo ocupe buena parte del cuadro (unos 2-3 metros).');
+  const vis = median(c.fr.map((f) => median(VIS_KEYS.map((q) => visOf(f[c.J[q]])))));
   const res = ANALYZERS[kind](c, opts);
   const issues = [];
-  if (opts.pain) issues.push(mkIssue('dolor', 'alta', 'Dijiste que sentiste dolor. Para el ejercicio por hoy.', 'Cuéntaselo a un adulto o a tu entrenador antes de seguir. Esta app no puede saber qué te pasa.'));
+  pain(); issues.push(...base.issues); base.issues = [];
   if (vis < 0.5) issues.push(mkIssue('poca_visibilidad', 'info', 'Se ve poco tu cuerpo, así que algunas medidas pueden fallar.', 'Prueba con más luz, ropa que contraste con el fondo y todo tu cuerpo dentro del cuadro.'));
+  if (c.share < 0.8) issues.push(mkIssue('poca_deteccion', 'info', 'En parte del video no pude ver bien tu cuerpo, así que el resultado es menos exacto.', 'Filma con más luz y el celular quieto para que te siga todo el tiempo.'));
   issues.push(...res.issues);
-  Object.assign(base, { reps: res.reps, issues, goodPoints: res.good, metrics: { ...res.metrics, side: c.side, view: c.view, fps: c.fps, frames: c.n, durationSeconds: r1(c.dur), visibility: r2(vis) } });
+  Object.assign(base, { reps: res.reps, issues, goodPoints: res.good, metrics: { ...base.metrics, ...res.metrics, side: c.side, view: c.view, fps: c.fps, frames: c.n, durationSeconds: r1(c.dur), visibility: r2(vis) } });
   if (res.noData) { issues.push(mkIssue('sin_datos', 'info', res.hint, 'Mira las instrucciones de cámara de este ejercicio y prueba otra vez.')); base.goodPoints = []; return base; }
-  base.score = clamp(Math.round(100 - issues.reduce((s, x) => s + (ISSUE_PTS[x.severity] || 0), 0)), 0, 100);
+  // Pocos datos => nunca un puntaje alto: con 1-2 repeticiones el resultado es solo una pista.
+  let cap = 100;
+  if (kind !== 'plancha' && res.reps < 3) { cap = res.reps < 2 ? 70 : 80; issues.push(mkIssue('pocas_reps', 'info', 'Solo conté ' + res.reps + (res.reps === 1 ? ' repetición' : ' repeticiones') + ', así que este resultado es menos confiable.', 'Haz 4 o 5 seguidas, sin pausas largas, para poder revisar mejor tu técnica.')); }
+  if (vis < 0.5 || c.share < 0.8) cap = Math.min(cap, 75);
+  base.score = Math.min(cap, clamp(Math.round(100 - issues.reduce((s, x) => s + (ISSUE_PTS[x.severity] || 0), 0)), 0, 100));
   if (base.score >= 85 && !issues.some((x) => x.severity === 'alta')) base.goodPoints.unshift('¡Buena técnica! Sigue así.');
   return base;
 }

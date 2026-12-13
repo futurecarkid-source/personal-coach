@@ -24,6 +24,9 @@ const idSet = new Set(EXERCISES.map((e) => e.id)); const tagSet = new Set([...AL
 const feedIds = new Set(FEED.map((f) => f.id));
 // Reconstruye el estado desde datos no confiables: nunca se confía en flags, límites, ni campos de los ejercicios.
 export function importState(text) {
+  try { return importStateUnsafe(text); } catch { return { ok: false, error: 'archivo dañado' }; } // nada que venga de fuera puede lanzar excepciones hacia la app
+}
+function importStateUnsafe(text) {
   if (typeof text !== 'string' || text.length > 2_000_000) return { ok: false, error: 'archivo inválido o demasiado grande' };
   let raw; try { raw = JSON.parse(text, (k, v) => (BAD.has(k) ? undefined : v)); } catch { return { ok: false, error: 'JSON inválido' }; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: 'estructura inválida' };
@@ -40,6 +43,11 @@ export function importState(text) {
   s.model.ret = Object.create(null); if (m.ret && typeof m.ret === 'object') for (const f of Object.keys(m.ret).slice(0, 400)) { if (BAD.has(f) || !LADDERS.has(f)) continue; const k = m.ret[f] || {}; s.model.ret[f] = { t: clamp(Math.round(+k.t) || 0, 0, 4000), S: clamp(+k.S || 2.5, 1, 90), n: clamp(Math.round(+k.n) || 0, 0, 500) }; }
   s.model.enj = Object.create(null); if (m.enj && typeof m.enj === 'object') for (const id of Object.keys(m.enj).slice(0, 2000)) { if (BAD.has(id) || !idSet.has(id)) continue; const k = m.enj[id] || {}; s.model.enj[id] = { a: clamp(+k.a || 0, 0, 50), b: clamp(+k.b || 0, 0, 50) }; }
   s.model.rpeBias = clamp(+m.rpeBias || 0, -4, 4); s.model.rpeN = clamp(Math.round(+m.rpeN) || 0, 0, 1000);
+  if (raw.profile?.flags?.growthSpurt === true) s.profile.flags.growthSpurt = true; // estirón medido con la estatura: solo puede hacer el plan MÁS conservador
+  const isoOr = (d) => (isIso(d) ? d : null);
+  if (raw.srs && typeof raw.srs === 'object') { s.srs = {}; for (const id of Object.keys(raw.srs).slice(0, 200)) { if (BAD.has(id) || !/^[\w-]{1,40}$/.test(id)) continue; const c = raw.srs[id]; const due = isoOr(c?.due); if (!due) continue; s.srs[id] = { ease: clamp(+c.ease || 2.5, 1.3, 3), interval: clamp(Math.round(+c.interval) || 0, 0, 3650), reps: clamp(Math.round(+c.reps) || 0, 0, 1000), due }; } }
+  if (Array.isArray(raw.matchLog)) s.matchLog = raw.matchLog.filter((x) => x && isIso(x.date)).slice(-200).map((x) => ({ date: x.date, confBefore: clamp(+x.confBefore || 5, 1, 10), confAfter: clamp(+x.confAfter || 5, 1, 10), enjoyed: clamp(Math.round(+x.enjoyed) || 3, 1, 5), minutes: clamp(+x.minutes || 0, 0, 120), ok: clamp(Math.round(+x.ok) || 0, 0, 50), total: clamp(Math.round(+x.total) || 0, 0, 50) }));
+  if (raw.missionsDone && typeof raw.missionsDone === 'object') { s.missionsDone = {}; for (const k of Object.keys(raw.missionsDone).slice(0, 100)) { if (BAD.has(k)) continue; const v = clamp(Math.round(+raw.missionsDone[k]) || 0, 0, 1e4); if (v) s.missionsDone[k.slice(0, 200)] = v; } }
   const cks = raw.checkins && typeof raw.checkins === 'object' ? raw.checkins : {};
   for (const d of Object.keys(cks).filter(isIso).slice(-120)) s.checkins[d] = { energy: clamp(+cks[d]?.energy || 3, 1, 5), sleep: clamp(+cks[d]?.sleep || 8, 0, 14), mood: clamp(+cks[d]?.mood || 3, 1, 5), anxiety: clamp(+cks[d]?.anxiety || 0, 0, 10), pain: clamp(+cks[d]?.pain || 0, 0, 10) };
   s.history = (Array.isArray(raw.history) ? raw.history : []).filter((h) => h && isIso(h.date)).slice(-800).map((h) => ({ date: h.date, type: String(h.type).slice(0, 8), load: clamp(+h.load || 0, 0, 2000), minutes: clamp(+h.minutes || 0, 0, 200) }));

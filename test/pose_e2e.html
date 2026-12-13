@@ -23,6 +23,34 @@ window.runUpload = (kind, opts = {}) => new Promise((resolve) => {
     } catch (err) { URL.revokeObjectURL(url); resolve({ ok: false, code: err.code, msg: err.message, ms: Math.round(performance.now() - t0), errors: errors.slice() }); }
   };
 });
+// Casos límite del módulo con videos "falsos" o cancelados (sin necesitar un teléfono lento de verdad).
+class FakeVideo extends EventTarget {
+  constructor(o = {}) { super(); Object.assign(this, { readyState: 4, duration: 3, videoWidth: 640, videoHeight: 480, muted: true, error: null, _t: 9, seeks: 0 }, o); }
+  pause() {} load() {} removeAttribute() {}
+  get currentTime() { return this._t; } set currentTime(v) { this._t = v; this.seeks++; if (this.onseek) this.onseek(v, this); }
+}
+window.runEdge = async (url) => {
+  const out = {}; const code = async (p) => { try { await p; return 'sin error'; } catch (e) { return e.code + ' | ' + e.message; } };
+  // 1) seek que nunca responde (móvil lento): debe cortar con "slow", rápido, sin colgarse
+  let t = performance.now(); const slow = new FakeVideo(); out.seekQueNuncaResponde = { r: await code(analyzeVideoElement(slow, { fps: 5, seekTimeoutMs: 80 })), ms: Math.round(performance.now() - t), seeks: slow.seeks };
+  // 2) video con error de formato (MediaError 4)
+  const bad = new FakeVideo({ readyState: 0 }); setTimeout(() => { bad.error = { code: 4 }; bad.dispatchEvent(new Event('error')); }, 30); out.formatoNoSoportado = await code(analyzeVideoElement(bad, {}));
+  // 3) error ya presente
+  out.errorPrevio = await code(analyzeVideoElement(new FakeVideo({ error: { code: 3 }, duration: NaN, readyState: 0 }), {}));
+  // 4) metadatos que nunca llegan
+  // 5) cancelación en medio del análisis con un video real
+  const ctl = new AbortController(); const v = document.createElement('video'); v.src = url; v.muted = true; setTimeout(() => ctl.abort(), 1500); t = performance.now();
+  out.cancelacion = { r: await code(analyzeVideoElement(v, { fps: 10, signal: ctl.signal })), ms: Math.round(performance.now() - t) };
+  // 6) ya cancelado antes de empezar
+  const c2 = new AbortController(); c2.abort(); out.canceladoAntes = await code(analyzeVideoElement(new FakeVideo(), { signal: c2.signal }));
+  // 7) tope de tiempo total
+  const v2 = document.createElement('video'); v2.src = url; out.topeTiempo = await code(analyzeVideoElement(v2, { fps: 10, maxMs: 300 }));
+  // 8) tras los errores el modelo sigue sirviendo (recarga limpia): cargar, soltar, cargar
+  releasePose(); const a = await loadPose(); releasePose(); const b = await loadPose(); out.recarga = { distintos: a !== b, delegate: poseDelegate() }; releasePose();
+  // 9) cargar el modelo desde otro origen debe rechazarse (nada de red externa)
+  out.origenExterno = await code(loadPose({ base: 'https://example.com/vendor/mediapipe/' }));
+  out.errors = errors.slice(); return out;
+};
 window.loadInfo = async () => { const t = performance.now(); await loadPose(); return { ms: Math.round(performance.now() - t), delegate: poseDelegate(), limits: LIMITS }; };
 window.release = () => releasePose();
 window.ready = true;

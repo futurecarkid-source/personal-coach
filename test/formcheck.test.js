@@ -141,7 +141,7 @@ t('fotogramas por segundo distintos (5 a 15): el conteo y los avisos se mantiene
   for (const fps of [5, 8, 12, 15]) { const r = analyzeForm('sentadilla', G.squatFrames({ fps }), { fps }); assert.equal(r.reps, 5, 'fps ' + fps); assert.deepEqual(ids(r), [], 'fps ' + fps); const f = analyzeForm('flexion', G.pushupFrames({ fps }), { fps }); assert.equal(f.reps, 6, 'fps ' + fps); }
 });
 t('video vertical (9:16) con aspect correcto da lo mismo que cuadrado; los errores se siguen viendo', () => {
-  const asp = 9 / 16; const toPortrait = (fr) => fr.map((f) => f.map((p) => ({ ...p, x: (0.5 * p.x + 0.25) / asp, y: 0.5 * p.y + 0.25 })));
+  const asp = 9 / 16; const toPortrait = (fr) => fr.map((f) => f.map((p) => ({ ...p, x: (asp / 2 + 0.6 * (p.x - 0.5)) / asp, y: 0.5 + 0.6 * (p.y - 0.5) }))); // misma figura, 60 % de tamaño, en un cuadro 9:16
   const g = analyzeForm('sentadilla', toPortrait(G.squatFrames()), { fps: 10, aspect: asp }); assert.equal(g.reps, 5); assert.deepEqual(ids(g), []);
   const b = analyzeForm('sentadilla', toPortrait(G.squatFrames({ kneeBottom: 135 })), { fps: 10, aspect: asp }); has(b, 'profundidad');
   const f = analyzeForm('flexion', toPortrait(G.pushupFrames({ sag: 0.12 })), { fps: 10, aspect: asp }); has(f, 'cadera_caida');

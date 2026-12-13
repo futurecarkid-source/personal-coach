@@ -17,12 +17,12 @@ export function fitnessFatigue(state, date) {
   let ctl = 0, atl = 0;
   for (let i = 0; i <= n; i++) { const d = new Date(start + i * DAY).toISOString().slice(0, 10); const l = byDay.get(d) || 0; ctl += (l - ctl) / 42; atl += (l - atl) / 7; }
   let tot = 0; for (const [d, l] of byDay) if (ms(date) - ms(d) < 28 * DAY) tot += l; const chronic = Math.max(ctl, tot / 28, 20); const ratio = atl / chronic; const tsb = ctl - atl;
-  const rec = h.filter((x) => ms(date) - ms(x.date) < 7 * DAY && +x.minutes > 0); const rpe7 = rec.length ? rec.reduce((a, x) => a + clamp(+x.load, 0, 2000) / +x.minutes, 0) / rec.length : 0; // esfuerzo percibido medio de la semana
+  const rec = h.filter((x) => ms(date) - ms(x.date) < 7 * DAY && +x.minutes > 0); const rpe7 = rec.length ? rec.reduce((a, x) => a + Math.min(10, clamp(+x.load || 0, 0, 2000) / +x.minutes), 0) / rec.length : 0; // esfuerzo percibido medio de la semana
   return { ctl: +ctl.toFixed(1), atl: +atl.toFixed(1), tsb: +tsb.toFixed(1), rpe7: +rpe7.toFixed(1), freshness: Math.round(clamp(65 - 70 * (ratio - 1) - clamp((rpe7 - 7) * 15, 0, 30), 0, 100)) };
 }
 
 // ---------- 2) Repaso espaciado ----------
-export function retrievability(model, fam, day) { const r = model.ret && own(model.ret, fam) ? model.ret[fam] : null; return r ? Math.exp(-Math.max(0, day - r.t) / r.S) : null; }
+export function retrievability(model, fam, day) { const r = model.ret && own(model.ret, fam) ? model.ret[fam] : null; if (!r) return null; const S = r.S > 0 && Number.isFinite(r.S) ? r.S : 2.5, t = Number.isFinite(r.t) ? r.t : day; return Math.exp(-Math.max(0, day - t) / S); }
 export function reinforce(model, fam, day, quality = 0.7) {
   if (!KEY.test(String(fam))) return; model.ret ||= Object.create(null);
   const r = own(model.ret, fam) ? model.ret[fam] : { t: day, S: 2.5, n: 0 }; const R = r.n ? Math.exp(-Math.max(0, day - r.t) / r.S) : 1;
