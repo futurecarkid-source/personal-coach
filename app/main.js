@@ -5,6 +5,7 @@ import { mountFigure, staticFrame } from './anim.js';
 import { openPlayer, videoList, videoCard } from './player.js';
 import { voice_ } from './voice.js';
 import { musicSheet, restoreMusic } from './music.js';
+import { screenCamera } from './camera.js';
 
 const KEY = 'yomas.state', MKEY = 'yomas.meta';
 let S = null; let meta = { name: '', voice: true, rate: 1.02, saved: [], hidden: [], heights: [] }; let tab = 'hoy'; const ui = { libMode: 'ex', rcat: '', rmin: 0, rq: '', rlim: 30, cal: null, calSel: null, q: '', pillar: '', pos: '', lim: 40, feedTab: 'tu', mixes: null, quiz: null };
@@ -111,7 +112,7 @@ const rname = (n) => String(n).replace(/ · \d+ min/, '').replace(/ · (Principi
 const RCAT = [['', 'Todas'], ['tecnica', 'Técnica'], ['tactica', 'Táctica'], ['fisico', 'Físico'], ['mental', 'Mente'], ['calentamiento', 'Calentar'], ['prepartido', 'Pre-partido'], ['postpartido', 'Post-partido'], ['recuperacion', 'Recuperar'], ['dia_malo', 'Día malo'], ['solo_balon', 'Solo balón'], ['casa', 'En casa'], ['techado', 'Techado'], ['pasto', 'Pasto']];
 function screenRoutines(v) {
   const mins = [0, 5, 10, 15, 20, 30, 45, 60]; const list = h('div', {});
-  const seg = h('div', { class: 'row', style: { margin: '10px 0' } }, [['ex', 'Ejercicios'], ['ru', 'Rutinas']].map(([k, l]) => h('button', { class: 'chip' + (ui.libMode === k ? ' on' : ''), on: { click: () => { ui.libMode = k; shell(); } } }, l)));
+  const seg = h('div', { class: 'row', style: { margin: '10px 0' } }, [['ex', 'Ejercicios'], ['ru', 'Rutinas'], ['cam', 'Mi técnica']].map(([k, l]) => h('button', { class: 'chip' + (ui.libMode === k ? ' on' : ''), on: { click: () => { ui.libMode = k; shell(); } } }, l)));
   v.append(header(), h('h1', {}, 'Rutinas'), h('p', { class: 'mut small' }, `${E.ROUTINES.length} rutinas hechas, de 5 a 60 minutos.`), seg,
     h('div', { class: 'scroll-x', style: { marginBottom: '8px' } }, RCAT.map(([k, l]) => h('button', { class: 'chip' + (ui.rcat === k ? ' on' : ''), on: { click: () => { ui.rcat = k; shell(); } } }, l))),
     h('div', { class: 'scroll-x', style: { marginBottom: '8px' } }, mins.map((m) => h('button', { class: 'chip' + (ui.rmin === m ? ' on' : ''), on: { click: () => { ui.rmin = m; shell(); } } }, m ? m + ' min' : 'Cualquier duración'))),
@@ -125,10 +126,11 @@ function screenRoutines(v) {
 function routineSheet(r) { const s = E.routineSession(r, S); sheet((close) => h('div', {}, h('h2', {}, rname(r.name)), h('p', { class: 'mut small' }, r.desc), h('p', { class: 'small mut' }, `${s.minutes} min · ${s.items.length} ejercicios${s.dropped?.length ? ' · ajustada a tu perfil' : ''}`), s.items.map((it) => h('button', { class: 'item', on: { click: () => exerciseSheet(E.byId[it.id] || it) } }, h('div', { class: 'th', html: staticFrame(it.motion) }), h('div', { class: 'tx' }, h('h3', {}, it.name), h('p', { class: 'small mut' }, `${it.sets}× ${it.reps} · ${it.min} min`)))), h('div', { style: { height: '10px' } }), h('button', { class: 'btn pri big', on: { click: () => { close(); startSession(s, today(), true); } } }, 'Empezar'))); }
 function screenLib(v) {
   if (ui.libMode === 'ru') return screenRoutines(v);
+  if (ui.libMode === 'cam') return screenCamera(v, { header, heightCm: meta.heights.at(-1)?.cm || S.answers.height, seg: h('div', { class: 'row', style: { margin: '6px 0' } }, [['ex', 'Ejercicios'], ['ru', 'Rutinas'], ['cam', 'Mi técnica']].map(([k, l]) => h('button', { class: 'chip' + (ui.libMode === k ? ' on' : ''), on: { click: () => { ui.libMode = k; shell(); } } }, l))) });
   const s = h('input', { type: 'search', placeholder: 'Buscar: croqueta, pie izquierdo, respiración…', value: ui.q, on: { input: (e) => { ui.q = e.target.value; ui.lim = 40; clearTimeout(screenLib.t); screenLib.t = setTimeout(() => draw(), 180); } } });
   const chips = h('div', { class: 'row wrap', style: { margin: '10px 0' } }); const list = h('div', {});
   [['', 'Todos'], ['tecnico', '⚽ Técnica'], ['tactico', '🧠 Táctica'], ['fisico', '⚡ Físico'], ['mental', '🧘 Mente'], ['rec', '🌿 Recuperar']].forEach(([k, l]) => chips.append(h('button', { class: 'chip' + (ui.pillar === k ? ' on' : ''), on: { click: () => { ui.pillar = k; ui.lim = 40; shell(); } } }, l)));
-  v.append(header(), h('h1', {}, 'Ejercicios'), h('div', { class: 'row', style: { margin: '6px 0' } }, [['ex', 'Ejercicios'], ['ru', 'Rutinas']].map(([k, l]) => h('button', { class: 'chip' + (ui.libMode === k ? ' on' : ''), on: { click: () => { ui.libMode = k; shell(); } } }, l))), h('p', { class: 'mut small' }, `${E.ALL.length} ejercicios, todos animados.`), s, chips, list);
+  v.append(header(), h('h1', {}, 'Ejercicios'), h('div', { class: 'row', style: { margin: '6px 0' } }, [['ex', 'Ejercicios'], ['ru', 'Rutinas'], ['cam', 'Mi técnica']].map(([k, l]) => h('button', { class: 'chip' + (ui.libMode === k ? ' on' : ''), on: { click: () => { ui.libMode = k; shell(); } } }, l))), h('p', { class: 'mut small' }, `${E.ALL.length} ejercicios, todos animados.`), s, chips, list);
   function draw() { const res = E.searchLibrary(S, ui.q, { pillar: ui.pillar || undefined, limit: ui.lim }); list.replaceChildren(...res.map((e) => h('button', { class: 'item', on: { click: () => exerciseSheet(e) } }, h('div', { class: 'th', html: staticFrame(e.motion) }), h('div', { class: 'tx' }, h('h3', {}, e.name), h('p', { class: 'small mut' }, `${e.sets}× ${e.work ? (e.work.mode === 'time' ? e.work.sec + ' s' : e.work.reps + ' reps') : e.reps} · ${e.min} min`), h('div', { class: 'row wrap', style: { gap: '6px' } }, pillTag(e.pillar), h('span', { class: 'pill' }, 'Nivel ' + e.lvl))))), res.length >= ui.lim ? h('button', { class: 'btn big', on: { click: () => { ui.lim += 40; draw(); } } }, 'Ver más') : null, !res.length ? h('p', { class: 'mut center' }, 'Nada con ese nombre. Prueba otra palabra.') : null); }
   draw();
 }
