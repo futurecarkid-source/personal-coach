@@ -22,7 +22,7 @@ function mirrorSides(lm, near) { const far = near === 'left' ? 'right' : 'left';
 
 // ---------- flexión lateral: cuerpo mirando a la derecha ----------
 // opts: bottomH (altura del hombro abajo; 0.135 buena, 0.185 poca profundidad), sag (+ cadera caída, - cadera alta), headDrop, reps, fps
-export function pushupFrames({ reps = 6, fps = 10, bottomH = 0.135, topH = 0.2, sag = 0, headDrop = 0, near = 'right', seed = 3 } = {}) {
+export function pushupFrames({ reps = 6, fps = 10, bottomH = 0.135, topH = 0.2, sag = 0, headDrop = 0, seed = 3 } = {}) {
   const out = [], n = Math.round(fps * 2.4 * reps) + Math.round(fps), grd = 0.78, A = [0.12, grd], Lb = 0.58, W = [0.7, grd];
   for (let i = 0; i < n; i++) {
     const ph = i < fps * 0.5 ? 0 : ((i - fps * 0.5) / fps / 2.4) % 1; // 0 arriba, .5 abajo
@@ -37,7 +37,7 @@ export function pushupFrames({ reps = 6, fps = 10, bottomH = 0.135, topH = 0.2, 
     const ear = add(add(S, [dir[0] * 0.07, dir[1] * 0.07]), [0, headDrop * Lb]);
     set(lm, 0, add(ear, [0.04, 0.01])); set(lm, 12, S); set(lm, 14, E); set(lm, 16, W); set(lm, 24, hip); set(lm, 26, knee); set(lm, 28, A); set(lm, 8, ear);
     set(lm, 30, add(A, [-0.02, 0.01])); set(lm, 32, add(A, [0.03, 0.01]));
-    mirrorSides(lm, 'right'); if (near === 'left') { /* mismo esqueleto, lado izquierdo como cercano */ const c = blank(); for (let j = 0; j < 33; j++) c[j] = { ...lm[j] }; for (const [l, r] of [[11, 12], [13, 14], [15, 16], [23, 24], [25, 26], [27, 28], [29, 30], [31, 32], [7, 8]]) { c[l] = { ...lm[r], visibility: 0.95 }; c[r] = { ...lm[r], x: lm[r].x + 0.006, visibility: 0.35 }; } out.push(c); continue; }
+    mirrorSides(lm, 'right');
     out.push(lm);
   }
   return jitter(out, seed);

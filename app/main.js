@@ -7,7 +7,7 @@ import { voice_ } from './voice.js';
 import { musicSheet, restoreMusic } from './music.js';
 
 const KEY = 'yomas.state', MKEY = 'yomas.meta';
-let S = null; let meta = { name: '', voice: true, rate: 1.02, saved: [], hidden: [], heights: [] }; let tab = 'hoy'; const ui = { cal: null, calSel: null, q: '', pillar: '', pos: '', lim: 40, feedTab: 'tu', mixes: null, quiz: null };
+let S = null; let meta = { name: '', voice: true, rate: 1.02, saved: [], hidden: [], heights: [] }; let tab = 'hoy'; const ui = { libMode: 'ex', rcat: '', rmin: 0, rq: '', rlim: 30, cal: null, calSel: null, q: '', pillar: '', pos: '', lim: 40, feedTab: 'tu', mixes: null, quiz: null };
 try { Object.assign(meta, JSON.parse(localStorage.getItem(MKEY) || '{}')); } catch { /* meta nueva */ }
 meta.vmode ||= meta.voice === false ? 'off' : 'guia'; voice_.setMode(meta.vmode); voice_.setRate(meta.rate); restoreMusic();
 const saveMeta = () => localStorage.setItem(MKEY, JSON.stringify(meta));
@@ -44,7 +44,7 @@ function onboarding() {
 function shell() {
   if (!S) return onboarding(); try { ensurePlan(); } catch (e) { console.error(e); }
   const app = $('#app'); app.replaceChildren(); const view = h('div', { class: 'view', id: 'view' }); app.append(view);
-  const bar = h('nav', { class: 'tabbar glass' }); [['hoy', 'Hoy'], ['cal', 'Plan'], ['lib', 'Ejercicios'], ['feed', 'Feed'], ['yo', 'Yo']].forEach(([k, l]) => bar.append(h('button', { class: 'tab' + (tab === k ? ' on' : ''), 'aria-label': l, on: { click: () => { tab = k; shell(); } } }, icon(k === 'hoy' ? 'hoy' : k), l))); app.append(bar);
+  const bar = h('nav', { class: 'tabbar glass' }); [['hoy', 'Hoy'], ['cal', 'Plan'], ['lib', 'Biblioteca'], ['feed', 'Feed'], ['yo', 'Yo']].forEach(([k, l]) => bar.append(h('button', { class: 'tab' + (tab === k ? ' on' : ''), 'aria-label': l, on: { click: () => { tab = k; shell(); } } }, icon(k === 'hoy' ? 'hoy' : k), l))); app.append(bar);
   ({ hoy: screenHoy, cal: screenCal, lib: screenLib, feed: screenFeed, yo: screenYo })[tab](view);
 }
 const header = (right) => h('div', { class: 'top' }, h('div', { html: LOGO_WEB(34) }), right || null);
@@ -107,11 +107,28 @@ function screenCal(v) {
 }
 
 // ---------------- EJERCICIOS ----------------
+const rname = (n) => String(n).replace(/ · \d+ min/, '').replace(/ · (Principiante|Medio|Avanzado)$/i, '');
+const RCAT = [['', 'Todas'], ['tecnica', 'Técnica'], ['tactica', 'Táctica'], ['fisico', 'Físico'], ['mental', 'Mente'], ['calentamiento', 'Calentar'], ['prepartido', 'Pre-partido'], ['postpartido', 'Post-partido'], ['recuperacion', 'Recuperar'], ['dia_malo', 'Día malo'], ['solo_balon', 'Solo balón'], ['casa', 'En casa'], ['techado', 'Techado'], ['pasto', 'Pasto']];
+function screenRoutines(v) {
+  const mins = [0, 5, 10, 15, 20, 30, 45, 60]; const list = h('div', {});
+  const seg = h('div', { class: 'row', style: { margin: '10px 0' } }, [['ex', 'Ejercicios'], ['ru', 'Rutinas']].map(([k, l]) => h('button', { class: 'chip' + (ui.libMode === k ? ' on' : ''), on: { click: () => { ui.libMode = k; shell(); } } }, l)));
+  v.append(header(), h('h1', {}, 'Rutinas'), h('p', { class: 'mut small' }, `${E.ROUTINES.length} rutinas hechas, de 5 a 60 minutos.`), seg,
+    h('div', { class: 'scroll-x', style: { marginBottom: '8px' } }, RCAT.map(([k, l]) => h('button', { class: 'chip' + (ui.rcat === k ? ' on' : ''), on: { click: () => { ui.rcat = k; shell(); } } }, l))),
+    h('div', { class: 'scroll-x', style: { marginBottom: '8px' } }, mins.map((m) => h('button', { class: 'chip' + (ui.rmin === m ? ' on' : ''), on: { click: () => { ui.rmin = m; shell(); } } }, m ? m + ' min' : 'Cualquier duración'))),
+    h('input', { type: 'search', placeholder: 'Buscar rutina…', value: ui.rq, on: { input: (e) => { ui.rq = e.target.value; clearTimeout(screenRoutines.t); screenRoutines.t = setTimeout(draw, 180); } } }), h('div', { style: { height: '8px' } }), list);
+  function draw() {
+    const res = E.routinesFor(S, { cat: ui.rcat || undefined, minutes: ui.rmin || undefined, query: ui.rq || undefined, limit: ui.rlim });
+    list.replaceChildren(...res.map((r) => h('button', { class: 'item', on: { click: () => routineSheet(r) } }, h('div', { class: 'tx' }, h('h3', {}, rname(r.name)), h('p', { class: 'small mut' }, `${r.minutes} min · ${r.items.length} ejercicios · ${({ todos: 'todos los niveles', principiante: 'inicial', medio: 'medio', avanzado: 'avanzado' })[r.level] || r.level}`), h('p', { class: 'small mut', style: { margin: 0 } }, r.desc)))), res.length >= ui.rlim ? h('button', { class: 'btn big', on: { click: () => { ui.rlim += 30; draw(); } } }, 'Ver más') : null, !res.length ? h('p', { class: 'mut center' }, 'Nada con esos filtros.') : null);
+  }
+  draw();
+}
+function routineSheet(r) { const s = E.routineSession(r, S); sheet((close) => h('div', {}, h('h2', {}, rname(r.name)), h('p', { class: 'mut small' }, r.desc), h('p', { class: 'small mut' }, `${s.minutes} min · ${s.items.length} ejercicios${s.dropped?.length ? ' · ajustada a tu perfil' : ''}`), s.items.map((it) => h('button', { class: 'item', on: { click: () => exerciseSheet(E.byId[it.id] || it) } }, h('div', { class: 'th', html: staticFrame(it.motion) }), h('div', { class: 'tx' }, h('h3', {}, it.name), h('p', { class: 'small mut' }, `${it.sets}× ${it.reps} · ${it.min} min`)))), h('div', { style: { height: '10px' } }), h('button', { class: 'btn pri big', on: { click: () => { close(); startSession(s, today(), true); } } }, 'Empezar'))); }
 function screenLib(v) {
+  if (ui.libMode === 'ru') return screenRoutines(v);
   const s = h('input', { type: 'search', placeholder: 'Buscar: croqueta, pie izquierdo, respiración…', value: ui.q, on: { input: (e) => { ui.q = e.target.value; ui.lim = 40; clearTimeout(screenLib.t); screenLib.t = setTimeout(() => draw(), 180); } } });
   const chips = h('div', { class: 'row wrap', style: { margin: '10px 0' } }); const list = h('div', {});
   [['', 'Todos'], ['tecnico', '⚽ Técnica'], ['tactico', '🧠 Táctica'], ['fisico', '⚡ Físico'], ['mental', '🧘 Mente'], ['rec', '🌿 Recuperar']].forEach(([k, l]) => chips.append(h('button', { class: 'chip' + (ui.pillar === k ? ' on' : ''), on: { click: () => { ui.pillar = k; ui.lim = 40; shell(); } } }, l)));
-  v.append(header(), h('h1', {}, 'Ejercicios'), h('p', { class: 'mut small' }, `${E.ALL.length} ejercicios, todos animados.`), s, chips, list);
+  v.append(header(), h('h1', {}, 'Ejercicios'), h('div', { class: 'row', style: { margin: '6px 0' } }, [['ex', 'Ejercicios'], ['ru', 'Rutinas']].map(([k, l]) => h('button', { class: 'chip' + (ui.libMode === k ? ' on' : ''), on: { click: () => { ui.libMode = k; shell(); } } }, l))), h('p', { class: 'mut small' }, `${E.ALL.length} ejercicios, todos animados.`), s, chips, list);
   function draw() { const res = E.searchLibrary(S, ui.q, { pillar: ui.pillar || undefined, limit: ui.lim }); list.replaceChildren(...res.map((e) => h('button', { class: 'item', on: { click: () => exerciseSheet(e) } }, h('div', { class: 'th', html: staticFrame(e.motion) }), h('div', { class: 'tx' }, h('h3', {}, e.name), h('p', { class: 'small mut' }, `${e.sets}× ${e.work ? (e.work.mode === 'time' ? e.work.sec + ' s' : e.work.reps + ' reps') : e.reps} · ${e.min} min`), h('div', { class: 'row wrap', style: { gap: '6px' } }, pillTag(e.pillar), h('span', { class: 'pill' }, 'Nivel ' + e.lvl))))), res.length >= ui.lim ? h('button', { class: 'btn big', on: { click: () => { ui.lim += 40; draw(); } } }, 'Ver más') : null, !res.length ? h('p', { class: 'mut center' }, 'Nada con ese nombre. Prueba otra palabra.') : null); }
   draw();
 }

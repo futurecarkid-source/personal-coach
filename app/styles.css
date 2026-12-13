@@ -52,3 +52,4 @@ h1{font-weight:700}h2{font-weight:650}
 .sec{margin:26px 0 10px;font-size:13px;font-weight:600;letter-spacing:.8px;color:var(--mut);text-transform:uppercase}
 .big-num{font-size:44px;font-weight:700;letter-spacing:-1px}
 .hero{padding:20px}
+.scroll-x .chip{flex:none;white-space:nowrap}

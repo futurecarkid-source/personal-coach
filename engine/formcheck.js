@@ -325,7 +325,7 @@ function aSalto(c, o) {
   if (pre > 145) issues.push(mkIssue('flexion_previa', 'media', 'Casi no flexionas las rodillas antes de saltar.', 'Antes de despegar, baja la cadera como para sentarte y mueve los brazos hacia atrás; luego empuja fuerte el suelo y salta con los brazos arriba.'));
   else if (pre > 125) issues.push(mkIssue('flexion_previa', 'leve', 'Podrías flexionar un poco más antes de saltar.', 'Baja un poquito más la cadera antes de empujar: esa "carga" te da más impulso.'));
   else good.push('Cargas bien las piernas antes de saltar.');
-  if (land > 155) issues.push(mkIssue('aterrizaje_rigido', 'alta', 'Caes con las piernas casi estiradas, y eso golpea mucho las rodillas.', 'Cae como "gato": primero la punta del pie, luego el talón, y dobla rodillas y cadera para absorber el golpe. Si algo te duele, para y avisa a un adulto o a tu entrenador.'));
+  if (land > 155) issues.push(mkIssue('aterrizaje_rigido', 'alta', 'Caes con las piernas casi estiradas, y eso golpea mucho las rodillas.', 'Cae como "gato": primero la punta del pie, luego el talón, y dobla rodillas y cadera para absorber el golpe. Si sientes dolor, para y avisa a un adulto o a tu entrenador.'));
   else if (land > 140) issues.push(mkIssue('aterrizaje_rigido', 'leve', 'Tu aterrizaje podría ser más suave.', 'Dobla un poco más las rodillas al caer y deja que la cadera baje para amortiguar el golpe.'));
   else good.push('Aterrizas suave, con las rodillas flexionadas.');
   if (c.view === 'frontal') {

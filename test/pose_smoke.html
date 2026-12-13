@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>pose smoke</title>
+<video id="v" muted playsinline></video>
+<script type="module">
+import { renderFigure } from '../art/figure.js';
+import { analyzeVideoElement, loadPose, releasePose, poseDelegate, LIMITS } from '../app/pose.js';
+const log = []; const errors = [];
+addEventListener('error', (e) => errors.push(String(e.message))); addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+const svgImg = async (svg) => { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await im.decode(); return im; };
+window.run = async (mp4Url) => {
+  const out = { errors, steps: [] }; const step = (n, v) => out.steps.push({ n, ...v });
+  try {
+    const t0 = performance.now(); await loadPose(); step('loadPose', { ms: Math.round(performance.now() - t0), delegate: poseDelegate() });
+    const v = document.getElementById('v');
+    // 1) video grabado en el navegador (MediaRecorder -> webm con duration=Infinity), dibujando el muñeco renderizado por art/figure.js
+    const im = await svgImg(renderFigure({}, { bg: '#fff', width: 480 }));
+    const cv = document.createElement('canvas'); cv.width = 480; cv.height = 360; const g = cv.getContext('2d');
+    const stream = cv.captureStream(15); const rec = new MediaRecorder(stream, { mimeType: 'video/webm' }); const chunks = []; rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.start(); const t1 = performance.now(); while (performance.now() - t1 < 2500) { g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 360); g.drawImage(im, 0, 0); await new Promise((r) => setTimeout(r, 60)); }
+    await new Promise((r) => { rec.onstop = r; rec.stop(); });
+    v.src = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+    const a = await analyzeVideoElement(v, { kind: 'sentadilla', fps: 6, onProgress: () => {} });
+    step('video MediaRecorder (webm, duration Infinity)', { frames: a.frames.length, detected: a.detected, duration: +a.duration.toFixed(2), score: a.analysis.score, issues: a.analysis.issues.map((i) => i.id) });
+    // 2) video archivo generado con ffmpeg a partir de un PNG del muñeco
+    if (mp4Url) { v.src = mp4Url; const b = await analyzeVideoElement(v, { kind: 'flexion', fps: 8 }); step('video archivo ffmpeg', { frames: b.frames.length, detected: b.detected, duration: +b.duration.toFixed(2), issues: b.analysis.issues.map((i) => i.id) }); }
+    // 3) límite de 60 s
+    const fake = { readyState: 4, duration: 90, videoWidth: 640, videoHeight: 480, muted: true, pause() {}, currentTime: 0 };
+    try { await analyzeVideoElement(fake, { kind: 'flexion' }); step('limite 60s', { rejected: false }); } catch (e) { step('limite 60s', { rejected: true, code: e.code }); }
+    releasePose(); step('releasePose', { ok: true });
+  } catch (e) { out.fatal = String(e && e.stack || e); }
+  return out;
+};
+window.ready = true;
+</script>

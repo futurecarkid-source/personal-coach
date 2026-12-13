@@ -152,4 +152,57 @@ t('fuzz: 400 perfiles aleatorios cumplen TODOS los invariantes de seguridad', ()
   }
   assert.equal(bad, 0, bad + ' perfiles fallaron');
 });
+// ---------- Rutinas predefinidas ----------
+t('rutinas: ≥160, ids únicos y todas las categorías cubiertas', () => {
+  const { ROUTINES, ROUTINE_CATEGORIES, routineStats } = E; assert.ok(ROUTINES.length >= 160, 'solo ' + ROUTINES.length);
+  assert.equal(new Set(ROUTINES.map((r) => r.id)).size, ROUTINES.length); assert.equal(new Set(ROUTINES.map((r) => r.name)).size, ROUTINES.length, 'nombres repetidos');
+  const st = routineStats(); for (const c of Object.keys(ROUTINE_CATEGORIES)) assert.ok(st.byCat[c] >= 5, 'categoría sin rutinas: ' + c);
+  for (const m of [5, 10, 15, 20, 30, 45, 60]) assert.ok(st.byMinutes[m] >= 3, 'falta duración ' + m);
+  for (const l of ['principiante', 'medio', 'avanzado']) assert.ok(st.byLevel[l] >= 20, l);
+  for (const p of ['MC', '10', 'DC', 'EX']) assert.ok(ROUTINES.some((r) => r.cat === 'tactica' && r.pos.includes(p)), 'sin desmarques ' + p);
+  assert.ok(Object.isFrozen(ROUTINES) && Object.isFrozen(ROUTINES[0]));
+});
+t('rutinas: cada una usa ejercicios reales, duración real ±20 %, equipo coherente y seguridad', () => {
+  const lim = E.limits({ levels: { fisico: 1 }, flags: {}, age: 14 }, 1);
+  for (const r of E.ROUTINES) {
+    for (const k of ['id', 'name', 'cat', 'tags', 'minutes', 'level', 'eq', 'space', 'pillars', 'desc', 'items']) assert.ok(r[k] != null && r[k] !== '', `${r.id}: falta ${k}`);
+    assert.ok(E.ROUTINE_CATEGORIES[r.cat], r.id + ' cat'); assert.ok(['principiante', 'medio', 'avanzado', 'todos'].includes(r.level), r.id + ' level'); assert.ok(['small', 'medium', 'large'].includes(r.space), r.id + ' space');
+    assert.ok(r.items.length >= 1 && r.desc.length > 10, r.id); assert.equal(new Set(r.items.map((i) => i.id)).size, r.items.length, r.id + ' ejercicio repetido');
+    const es = r.items.map((i) => { const e = byId[i.id]; assert.ok(e, `${r.id}: id inexistente ${i.id}`); assert.ok(Number.isInteger(i.sets) && i.sets >= 1 && i.sets <= 8 && i.min >= 1, r.id + ' item'); return e; });
+    const real = E.buildTimeline(E.routineSession(r)).totalSeconds / 60; assert.ok(real >= r.minutes * 0.8 && real <= r.minutes * 1.2, `${r.id}: ${r.minutes} min nominal vs ${real.toFixed(1)} real`);
+    const need = [...new Set(es.flatMap((e) => e.eq.filter((q) => q !== 'ninguno')))].sort(); assert.deepEqual([...r.eq], need, r.id + ' equipo'); assert.ok(!r.eq.includes('lazo'), r.id + ' lazo');
+    if (r.tags.includes('sin_material')) assert.equal(r.eq.length, 0, r.id); if (r.cat === 'casa') assert.equal(r.eq.length, 0, r.id + ' casa sin material'); if (r.cat === 'solo_balon') assert.ok(r.eq.every((q) => q === 'balon'), r.id + ' solo balón');
+    if (r.cat === 'techado') assert.equal(r.space, 'small', r.id + ' techado'); if (r.cat === 'pasto') assert.notEqual(r.space, 'large', r.id + ' pasto');
+    const contacts = r.items.reduce((a, i) => a + Math.round((byId[i.id].contacts * i.sets) / byId[i.id].sets), 0); assert.ok(contacts <= lim.sessionContacts && contacts <= E.ROUTINE_MAX_CONTACTS, `${r.id}: ${contacts} contactos`);
+    for (const e of es) { assert.ok(e.pillar !== 'test' && e.impact <= 2 && e.rpe <= 9, `${r.id}: ${e.id} no apto`); assert.ok(!/mancuerna|barra|kettlebell|pesa\b/i.test(e.name), r.id + ' pesas'); }
+  }
+});
+t('rutinas: determinista (misma salida al regenerar) y variaciones de nivel', () => {
+  const again = [...E.ROUTINES].map((r) => r.id + ':' + r.items.map((i) => `${i.id}x${i.sets}/${i.min}`).join()).join('|');
+  assert.ok(again.length > 1000 && again === E.ROUTINES.map((r) => r.id + ':' + r.items.map((i) => `${i.id}x${i.sets}/${i.min}`).join()).join('|'));
+  const lv = E.ROUTINES.filter((r) => r.id.startsWith('r_tecnica_conduccion_20')); assert.equal(lv.length, 3); assert.deepEqual(lv.map((r) => r.level).sort(), ['avanzado', 'medio', 'principiante']);
+  assert.notEqual(lv[0].items.map((i) => i.id).join(), lv[2].items.map((i) => i.id).join()); assert.ok(E.routineById(lv[0].id) === lv[0]); assert.equal(E.routineById('nada'), null);
+});
+t('routineSession: forma del reproductor, temporizador y límites de seguridad por perfil', () => {
+  const r = E.ROUTINES.find((x) => x.cat === 'fisico' && x.tags.includes('pliometria')); const s = E.routineSession(r);
+  for (const k of ['type', 'title', 'items', 'minutes', 'load', 'contacts', 'done']) assert.ok(k in s, k); assert.equal(s.title, r.name); assert.equal(s.done, false); assert.ok(s.minutes >= r.minutes * 0.8 && s.minutes <= r.minutes * 1.2);
+  for (const it of s.items) { for (const k of ['id', 'name', 'pillar', 'sets', 'reps', 'min', 'rpe', 'steps', 'motion', 'work', 'rest', 'contacts']) assert.ok(k in it, it.id + ' ' + k); assert.ok(byId[it.id]); }
+  const tl = E.buildTimeline(s); assert.ok(tl.segments.length > 3 && tl.totalSeconds > 60 && tl.segments.at(-1).kind === 'outro'); assert.equal(E.routineSession('r_inexistente'), null);
+  const st = mk(); const strict = JSON.parse(JSON.stringify(st)); strict.profile.flags = { ...strict.profile.flags, kneeOrHeel: true, growthSpurt: true, pain: true, anxietyHigh: true };
+  const lim = E.limits(strict.profile, 1);
+  for (const x of E.ROUTINES) { const a = E.routineSession(x, strict); assert.ok(a.items.length >= 1 && a.contacts <= lim.sessionContacts, x.id); for (const it of a.items) { const e = byId[it.id]; assert.ok(e.impact < 2 && e.pressure < 2 || e.id === 'men_respiracion', x.id + ' ' + it.id); assert.ok(!(e.contacts && it.rpe > 7), x.id); } }
+  const noBall = JSON.parse(JSON.stringify(st)); noBall.profile.equipment = []; const ball = E.ROUTINES.find((x) => x.eq.includes('balon')); assert.ok(E.routineSession(ball, noBall).items.every((it) => (byId[it.id].eq || []).every((q) => q === 'ninguno')));
+  assert.ok(!E.routineSession(ball, st).dropped.length || Array.isArray(E.routineSession(ball, st).dropped));
+});
+t('routinesFor: filtros y orden por afinidad con el perfil/posición', () => {
+  const st = mk(); const all = E.routinesFor(st, { eq: ['balon', 'pared', 'arco'] }); assert.ok(all.length >= 100);
+  const r15 = E.routinesFor(st, { minutes: 15, cat: 'mental' }); assert.ok(r15.length >= 5 && r15.every((r) => r.cat === 'mental' && r.minutes <= 15));
+  assert.ok(E.routinesFor(st, { level: 'principiante', cat: 'fisico' }).every((r) => ['principiante', 'todos'].includes(r.level)));
+  assert.ok(E.routinesFor(null, { eq: [] }).every((r) => r.eq.length === 0)); assert.ok(E.routinesFor(st, { query: 'respiración ansiedad' }).length >= 3); assert.ok(E.routinesFor(st, { query: 'zzzxx' }).length === 0);
+  const ex = JSON.parse(JSON.stringify(st)); ex.profile.positions = ['EX']; const dc = JSON.parse(JSON.stringify(st)); dc.profile.positions = ['DC'];
+  const pick = (s) => E.routinesFor(s, { cat: 'tactica', minutes: 20, level: 'medio', eq: ['balon', 'pared', 'arco'] }).findIndex((r) => r.pos.length && r.pos[0] === (s.profile.positions[0]));
+  assert.ok(pick(ex) >= 0 && pick(ex) < 3 && pick(dc) >= 0 && pick(dc) < 3, `posición ${pick(ex)} ${pick(dc)}`);
+  const stats = E.routineStats(); assert.equal(stats.total, E.ROUTINES.length); assert.ok(stats.exercisesUsed >= 150 && stats.maxContacts <= 100);
+});
+
 console.log(fails ? `\n${fails} FALLOS` : '\nTodas las pruebas pasan');
