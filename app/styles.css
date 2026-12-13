@@ -35,3 +35,20 @@ ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin:7px 0;line-height:1.4
 .scout{padding:20px;border-radius:30px;background:linear-gradient(150deg,#ffb067,#ff7a1a 45%,#7a3300);color:#1a0f06;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 20px 40px rgba(255,106,0,.35)}.scout .ovr{font-size:64px;font-weight:900;line-height:1;letter-spacing:-2px}
 .hide{display:none!important}.center{text-align:center}.mt{margin-top:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Minimal: menos brillo, menos ruido, más aire ===== */
+.bg i{opacity:.28;filter:blur(90px)}
+.glass{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);box-shadow:none;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3)}
+.card{padding:18px;margin:0 0 12px}
+.btn{box-shadow:none;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+.btn.pri{background:var(--or);box-shadow:none;border-color:transparent}
+.chip{background:rgba(255,255,255,.06);border-color:transparent;font-weight:500}
+.pill{background:none;padding:0;letter-spacing:.8px;font-size:11px;font-weight:600;color:var(--mut)}
+.pill.tecnico,.pill.fisico,.pill.tactico,.pill.mental,.pill.rec,.pill.prep{background:none}
+.tabbar{box-shadow:none;background:rgba(18,16,14,.72)}
+.item{background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0;box-shadow:none}
+h1{font-weight:700}h2{font-weight:650}
+.scout{box-shadow:none}
+.sec{margin:26px 0 10px;font-size:13px;font-weight:600;letter-spacing:.8px;color:var(--mut);text-transform:uppercase}
+.big-num{font-size:44px;font-weight:700;letter-spacing:-1px}
+.hero{padding:20px}

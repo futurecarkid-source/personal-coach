@@ -3,10 +3,11 @@ import * as E from '../engine/index.js';
 import { h, $, mmss, ring, setRing, sheet, toast, pillTag } from './ui.js';
 import { mountFigure } from './anim.js';
 import { voice_ } from './voice.js';
+import { musicSheet, showMusic } from './music.js';
 import { embedUrl } from '../engine/security.js';
 
 export function openPlayer({ S, session, date, title, onDone }) {
-  const tl = E.buildTimeline(session), segs = tl.segments, items = session.items; const byEx = Object.fromEntries(items.map((i) => [i.id, i]));
+  const tl = E.buildTimeline(session, { style: voice_.mode === 'full' ? 'full' : 'guia' }), segs = tl.segments, items = session.items; const byEx = Object.fromEntries(items.map((i) => [i.id, i]));
   let idx = 0, el = 0, run = true, fired = new Set(), fig = null, lock = null, last = performance.now(), figKey = '';
   const root = h('div', { class: 'player' }); document.body.append(root);
   if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then((l) => (lock = l)).catch(() => {});
@@ -14,8 +15,8 @@ export function openPlayer({ S, session, date, title, onDone }) {
   const rg = ring(0, 150, 12), doneBtn = h('button', { class: 'btn pri', on: { click: () => next() } }, 'Listo ✓');
   const stepsBox = h('div', { class: 'glass card', style: { maxHeight: '26vh', overflowY: 'auto', margin: '10px 0 0' } });
   const playBtn = h('button', { class: 'btn', on: { click: () => toggle() } }, '⏸');
-  const vbtn = h('button', { class: 'btn sm ghost', on: { click: () => { voice_.set(!voice_.on); vbtn.textContent = voice_.on ? '🔊' : '🔇'; } } }, voice_.on ? '🔊' : '🔇');
-  root.append(h('div', { class: 'row', style: { gap: '12px' } }, h('button', { class: 'btn sm ghost', on: { click: () => confirmExit() } }, '✕'), segBar, vbtn), h('div', { style: { height: '10px' } }), stage, h('div', { style: { height: '8px' } }), nameEl, subEl, phaseEl,
+  const vbtn = h('button', { class: 'btn sm ghost', on: { click: () => { voice_.set(!voice_.on); vbtn.textContent = voice_.on ? '🔊' : '🔇'; } } }, voice_.on ? '🔊' : '🔇'); const mbtn = h('button', { class: 'btn sm ghost', 'aria-label': 'Música', on: { click: () => musicSheet() } }, '🎵');
+  root.append(h('div', { class: 'row', style: { gap: '12px' } }, h('button', { class: 'btn sm ghost', on: { click: () => confirmExit() } }, '✕'), segBar, mbtn, vbtn), h('div', { style: { height: '10px' } }), stage, h('div', { style: { height: '8px' } }), nameEl, subEl, phaseEl,
     h('div', { class: 'row', style: { justifyContent: 'center', margin: '4px 0' } }, h('div', { class: 'ring' , style: { position: 'relative' } }, rg, h('div', { class: 'c' }, timerEl))), h('div', { class: 'row', style: { justifyContent: 'center', gap: '14px' } }, h('button', { class: 'btn', on: { click: () => jump(-1) } }, '⏮'), playBtn, doneBtn, h('button', { class: 'btn', on: { click: () => jump(1) } }, '⏭')), stepsBox);
   timerEl.style.fontSize = '40px'; doneBtn.classList.add('hide');
   const cur = () => segs[idx]; const itemOf = (s) => (s?.exId ? byEx[s.exId] : null);
@@ -33,13 +34,14 @@ export function openPlayer({ S, session, date, title, onDone }) {
   function go(n) { idx = Math.max(0, Math.min(segs.length - 1, n)); el = 0; fired = new Set(); voice_.cancel(); render(); if (cur().kind === 'outro') finish(); }
   const next = () => go(idx + 1); const jump = (d) => { if (d < 0) { const k = [...segs.keys()].slice(0, idx).reverse().find((i) => segs[i].kind === 'move' || segs[i].kind === 'intro'); go(el > 3 || k == null ? [...segs.keys()].slice(0, idx + 1).reverse().find((i) => segs[i].kind === 'move' || segs[i].kind === 'intro') ?? 0 : k); } else { const k = segs.findIndex((x, i) => i > idx && (x.kind === 'move' || x.kind === 'outro')); go(k < 0 ? segs.length - 1 : k); } };
   function toggle() { run = !run; playBtn.textContent = run ? '⏸' : '▶'; fig?.pause(!run || cur().kind === 'rest'); if (!run) voice_.cancel(); }
+  showMusic(true);
   const timer = setInterval(() => { const now = performance.now(); const dt = (now - last) / 1000; last = now; if (!run || cur().kind === 'outro') return; const s = cur(); el += dt; speakEvents();
     const remain = s.dur - el; timerEl.textContent = s.manual && s.kind === 'work' ? (s.reps ? '×' + s.reps : '✓') : mmss(remain); setRing(rg, s.manual && s.kind === 'work' ? Math.min(1, el / s.dur) : el / s.dur);
     if (el >= s.dur && !(s.manual && s.kind === 'work')) next(); }, 100);
-  function cleanup() { clearInterval(timer); fig?.stop(); voice_.cancel(); lock?.release?.().catch(() => {}); root.remove(); }
+  function cleanup() { showMusic(false); clearInterval(timer); fig?.stop(); voice_.cancel(); lock?.release?.().catch(() => {}); root.remove(); }
   function confirmExit() { run = false; sheet((close) => h('div', {}, h('h2', {}, '¿Salir de la sesión?'), h('p', { class: 'mut' }, 'Tu progreso de hoy no se guardará.'), h('div', { class: 'row mt' }, h('button', { class: 'btn sp', on: { click: () => { close(); run = true; last = performance.now(); } } }, 'Seguir'), h('button', { class: 'btn pri sp', on: { click: () => { close(); cleanup(); } } }, 'Salir'))), { onClose: () => { if (!run) { run = true; last = performance.now(); } } }); }
   function videos(it) { run = false; sheet(() => videoList(it.motion, it.q), { onClose: () => { run = true; last = performance.now(); } }); }
-  function finish() { run = false; voice_.say('Sesión terminada. Buen trabajo. Cuéntame cómo te fue.'); feedbackSheet(); }
+  function finish() { run = false; voice_.say('Terminaste. Buen trabajo.'); feedbackSheet(); }
   function feedbackSheet() {
     const fb = Object.fromEntries(items.map((i) => [i.id, { enjoy: 4, diff: 'ok', skipped: false, made: null, total: 10 }])); let rpe = 6;
     const rows = items.map((it) => { const f = fb[it.id]; const ladder = E.LADDERS.get(it.fam); const mk = (val, lbl, key, set) => h('button', { class: 'chip', on: { click: (e) => { set(); [...e.target.parentNode.children].forEach((c) => c.classList.remove('on')); e.target.classList.add('on'); } } }, lbl);

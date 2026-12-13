@@ -89,7 +89,8 @@ t('retarget cambia a la variante de tu paso y respeta la seguridad', () => {
 });
 t('timeline: voz con cuenta atrás, mitad y siguiente ejercicio', () => {
   const s = mk(); const d = sessions(s)[0]; const tl = E.buildTimeline(d.session); assert.ok(tl.totalSeconds > 300); const ev = E.voiceEvents(tl);
-  assert.ok(ev.some((e) => e.text === '5') && ev.some((e) => /mitad/i.test(e.text) || /Cambia de lado/.test(e.text)) && ev.some((e) => /Siguiente ejercicio/.test(e.text)) && ev.some((e) => /terminada/.test(e.text)));
+  assert.ok(ev.some((e) => e.text === '3') && !ev.some((e) => e.text === '5') && ev.some((e) => /mitad/i.test(e.text) || /Cambia de lado/.test(e.text)) && ev.some((e) => /Siguiente/.test(e.text)) && ev.some((e) => /Terminaste/.test(e.text)));
+  assert.ok(E.voiceEvents(E.buildTimeline(d.session, { style: 'full' })).some((e) => e.text === '5'));
   assert.ok(tl.segments.every((x) => x.dur > 0 && Number.isFinite(x.dur)));
 });
 t('cobertura semanal mínima (prevención, mental, táctica, técnica)', () => {
