@@ -557,7 +557,8 @@ const D2R = Math.PI / 180;
 const rotOut = (side, vy, deg) => [side * -vy * Math.sin(deg * D2R), vy * Math.cos(deg * D2R)];
 function drawBootFront(c, P, sc, W) {
   // c = [x,y] del tobillo (cm); bota vista de frente: puntera redondeada y suela
-  const a = W([c[0] - 5.4, c[1] - 1.5]), b = W([c[0] + 5.4, c[1] - 9.2]);
+  const a0 = W([c[0] - 5.4, c[1] - 1.5]), b0 = W([c[0] + 5.4, c[1] - 9.2]);
+  const a = [Math.min(a0[0], b0[0]), Math.max(a0[1], b0[1])], b = [Math.max(a0[0], b0[0]), Math.min(a0[1], b0[1])]; // sin tamaños negativos en giros y vista frontal
   const w = b[0] - a[0], h = a[1] - b[1], cx = (a[0] + b[0]) / 2;
   let s = path(`M${f1(a[0])} ${f1(b[1] + h * 0.55)}Q${f1(a[0])} ${f1(b[1])} ${f1(cx)} ${f1(b[1])}Q${f1(b[0])} ${f1(b[1])} ${f1(b[0])} ${f1(b[1] + h * 0.55)}L${f1(b[0] + w * 0.06)} ${f1(a[1] - h * 0.25)}L${f1(a[0] - w * 0.06)} ${f1(a[1] - h * 0.25)}Z`, P.boots);
   s += `<rect x="${f1(a[0] - w * 0.08)}" y="${f1(a[1] - h * 0.28)}" width="${f1(w * 1.16)}" height="${f1(h * 0.28)}" rx="${f1(h * 0.1)}" fill="${P.bootsD}"/>`;

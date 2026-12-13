@@ -18,7 +18,7 @@ window.runUpload = (kind, opts = {}) => new Promise((resolve) => {
       const r = await analyzeVideoElement(video, { kind, fps: opts.fps, onProgress: (p, i) => { if (!prog.length || i.frame % 40 === 0) prog.push(i.detected + '/' + i.frame); } });
       URL.revokeObjectURL(url);
       const a = analyzeForm(kind, r.frames, { fps: r.fps, aspect: r.aspect, ...(opts.form || {}) });
-      resolve({ ok: true, ms: Math.round(performance.now() - t0), n: r.frames.length, detected: r.detected, fps: r.fps, aspect: r.aspect, w: r.width, h: r.height, duration: r.duration, a,
+      resolve({ ok: true, ms: Math.round(performance.now() - t0), n: r.frames.length, detected: r.detected, zoom: r.zoom, skipped: r.skipped, fps: r.fps, aspect: r.aspect, w: r.width, h: r.height, duration: r.duration, a,
         lm: opts.keep ? r.frames.map((fr) => (fr ? [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 0, 7, 8].map((i) => [rnd(fr[i].x), rnd(fr[i].y), rnd(fr[i].visibility)]) : null)) : undefined, errors: errors.slice() });
     } catch (err) { URL.revokeObjectURL(url); resolve({ ok: false, code: err.code, msg: err.message, ms: Math.round(performance.now() - t0), errors: errors.slice() }); }
   };

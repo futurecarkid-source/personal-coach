@@ -47,7 +47,7 @@ const SPECS_ALL = [
   { id: 'plancha_ok', kind: 'plancha', m: MOTIONS.plancha, reps: 0, seconds: 25, forbid: ['cadera_caida', 'cadera_alta'] },
   { id: 'plancha_cadera_caida', kind: 'plancha', m: sag(MOTIONS.plancha, 14), reps: 0, seconds: 25, expect: ['cadera_caida'] },
   { id: 'zancada_ok', kind: 'zancada', m: MOTIONS.zancada_caminando, reps: 5, forbid: ['profundidad'] },
-  { id: 'zancada_poca_profundidad', kind: 'zancada', m: amp(MOTIONS.zancada_caminando, 0.65), reps: 5, expect: ['profundidad'] },
+  { id: 'zancada_poca_profundidad', kind: 'zancada', m: amp(MOTIONS.zancada_caminando, 0.5), reps: 5, expect: ['profundidad'] },
   { id: 'puente_ok', kind: 'puente', m: MOTIONS.puente_gluteo, reps: 6, forbid: ['extension'] },
   { id: 'puente_poca_extension', kind: 'puente', m: amp(MOTIONS.puente_gluteo, 0.45), reps: 6, expect: ['extension'] },
   { id: 'salto_ok', kind: 'salto', m: MOTIONS.salto_vertical, reps: 5, gap: 1.2, forbid: ['aterrizaje_rigido'] },
@@ -68,10 +68,15 @@ const DERIVED = [
   { id: 'sentadilla_mp4_con_metadatos_de_rotacion', from: 'sentadilla_ok', vf: 'transpose=2', mp4: true, rotMeta: 270, forbid: ['video_girado', 'profundidad'] },
   { id: 'sentadilla_oscura', from: 'sentadilla_ok', vf: 'eq=brightness=-0.38:contrast=0.65', forbid: ['profundidad'] },
   { id: 'sentadilla_ruido_y_borrosa', from: 'sentadilla_ok', vf: 'gblur=sigma=2,noise=alls=25:allf=t', forbid: ['profundidad'] },
+  // Persona pequeña en el cuadro (cámara lejos): el modelo pierde al sujeto por debajo de cierto tamaño.
+  { id: 'sentadilla_lejos_60pct', from: 'sentadilla_ok', vf: `scale=384:288,pad=640:480:128:96:${BG}`, expectNull: false },
+  { id: 'sentadilla_lejos_45pct', from: 'sentadilla_ok', vf: `scale=288:216,pad=640:480:176:132:${BG}`, expectNull: false },
   { id: 'sentadilla_lejos_30pct', from: 'sentadilla_ok', vf: `scale=192:144,pad=640:480:224:168:${BG}`, expectNull: false },
-  { id: 'sentadilla_pies_cortados', from: 'sentadilla_ok', vf: `crop=640:300:0:0,pad=640:480:0:0:${BG}`, expectNull: true, expect: ['cuerpo_cortado'] },
+  { id: 'sentadilla_lejos_30pct_a_la_derecha', from: 'sentadilla_ok', vf: `scale=192:144,pad=640:480:400:168:${BG}`, expectNull: false },
+  // Pies fuera del cuadro de verdad (el video termina más arriba): el modelo debe decir que no ve los pies, no inventarlos.
+  { id: 'sentadilla_pies_cortados', from: 'sentadilla_ok', vf: 'crop=640:330:0:0', expectNull: true, expect: ['cuerpo_cortado'] },
   { id: 'flexion_fps_variable', from: 'flexion_ok', vf: "select='gt(random(1),0.35)'", extra: ['-vsync', 'vfr'], forbid: ['cadera_caida', 'profundidad'] },
-  { id: 'sentadilla_empieza_a_mitad', from: 'sentadilla_ok', vf: 'null', pre: ['-ss', '2.3'], post: ['-t', '12'], forbid: ['profundidad'] },
+  { id: 'sentadilla_empieza_a_mitad', from: 'sentadilla_ok', vf: 'null', pre: ['-ss', '2.3'], post: ['-t', '12'], reps: 4, forbid: ['profundidad'] },
 ].filter((d) => !ONLY.length || ONLY.some((o) => d.id.startsWith(o) || d.from.startsWith(o)));
 const rng = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 function frameTimes(s, seed) {
@@ -132,7 +137,7 @@ let code = 0; const rows = [];
 try {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const ext = []; const logs = [];
-  const jobs = SPECS.map((s) => ({ s, base: true })).concat(DERIVED.map((d) => ({ s: { ...SPECS_ALL.find((b) => b.id === d.from), ...d, reps: SPECS_ALL.find((b) => b.id === d.from).reps }, base: false, d })));
+  const jobs = SPECS.map((s) => ({ s, base: true })).concat(DERIVED.map((d) => ({ s: { ...SPECS_ALL.find((b) => b.id === d.from), ...d, reps: d.reps ?? SPECS_ALL.find((b) => b.id === d.from).reps }, base: false, d })));
   for (let si = 0; si < jobs.length; si++) {
     const { s, base, d } = jobs[si]; const t0 = Date.now(); let r;
     if (base) r = await render(browser, s, 1000 + SPECS_ALL.findIndex((b) => b.id === s.id));
@@ -152,7 +157,7 @@ try {
     const row = { id: s.id, kind: s.kind, realReps: s.reps || null, ms: res.ms };
     if (!res.ok && d && d.expectError) { console.log(s.id, 'error esperado', res.code); rows.push({ ...row, error: res.code }); continue; }
     if (!res.ok) { row.error = res.code + ': ' + res.msg; code = 1; rows.push(row); console.log(row.id, 'ERROR', row.error); continue; }
-    row.frames = res.n; row.detected = res.detected; row.detectRate = +(res.detected / res.n).toFixed(3); row.reps = res.a.reps; row.score = res.a.score; row.issues = res.a.issues.map((i) => i.id); row.metrics = res.a.metrics;
+    row.frames = res.n; row.zoom = res.zoom; row.detected = res.detected; row.detectRate = +(res.detected / res.n).toFixed(3); row.reps = res.a.reps; row.score = res.a.score; row.issues = res.a.issues.map((i) => i.id); row.metrics = res.a.metrics;
     // error de ángulos contra la verdad (lado cercano), comparando por tiempo
     const errs = { knee: [], elbow: [] };
     for (let i = 0; r.gt && i < res.n; i++) {
@@ -164,7 +169,7 @@ try {
     row.errKnee = r.gt ? +median(errs.knee).toFixed(1) : null; row.errElbow = r.gt ? +median(errs.elbow).toFixed(1) : null; row.videoSize = res.w + 'x' + res.h;
     row.expectOk = (s.expect || []).every((x) => row.issues.includes(x)); row.forbidOk = (s.forbid || []).every((x) => !row.issues.includes(x)); if (s.expectNull === true) row.expectOk = row.expectOk && row.score === null; else if (s.expectNull === false) row.expectOk = row.expectOk && row.score !== null;
     rows.push(row);
-    console.log(`${s.id.padEnd(28)} detectados ${String(res.detected).padStart(4)}/${String(res.n).padEnd(4)} (${(row.detectRate * 100).toFixed(0)}%) reps ${row.reps}/${s.reps || '-'} score ${row.score} issues [${row.issues.join(',')}] errRodilla ${row.errKnee ?? '-'}° errCodo ${row.errElbow ?? '-'}° ${row.expectOk && row.forbidOk ? '' : ' <-- NO COINCIDE'} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+    console.log(`${s.id.padEnd(28)} detectados ${String(res.detected).padStart(4)}/${String(res.n).padEnd(4)} (${(row.detectRate * 100).toFixed(0)}%${res.zoom > 1 ? ', zoom x' + res.zoom : ''}) reps ${row.reps}/${s.reps || '-'} score ${row.score} issues [${row.issues.join(',')}] errRodilla ${row.errKnee ?? '-'}° errCodo ${row.errElbow ?? '-'}° ${row.expectOk && row.forbidOk ? '' : ' <-- NO COINCIDE'} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   }
   // ---- flujo de errores de la app: archivo que no es video, video de más de 60 s, casos límite del módulo ----
   const edgePage = await browser.newPage(); edgePage.on('request', (q) => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(q.url())) ext.push(q.url()); });

@@ -6,7 +6,8 @@
 //   loadPose({delegate='CPU', base})         -> PoseLandmarker (singleton, modo VIDEO; fallback GPU->CPU)
 //   releasePose()                            cierra el modelo y libera memoria wasm
 //   analyzeVideoElement(video, {kind, onProgress, fps, signal, side, heightCm, maxMs, seekTimeoutMs})
-//        -> {frames, fps, aspect, width, height, duration, detected, skipped, analysis?}
+//        -> {frames, fps, aspect, width, height, duration, detected, skipped, zoom, analysis?}
+//        zoom > 1 = no se veía a nadie en el cuadro entero y se analizó acercando a una zona (cámara lejos)
 //        Errores (PoseError.code): too_long | no_video | unsupported | slow | load | detect | aborted
 //   releaseVideo(video, url?)                suelta el video (pausa, quita src, revoca el blob URL) para liberar memoria
 //   liveCamera(video, {kind, onFrame, facingMode='user', fps=12})
@@ -19,6 +20,9 @@ export const LIMITS = Object.freeze({ maxSeconds: 60, maxWidth: 640, defaultFps:
   maxSkipRatio: 0.25 });    // si no se pudieron leer más de 25 % de los fotogramas, el video no es confiable
 const BASE = new URL('../vendor/mediapipe/', import.meta.url).href;
 const MODEL = 'pose_landmarker_lite.task';
+
+// Zonas que se prueban si el modelo no ve a nadie en el cuadro entero (persona pequeña): centro a 60 % y a 45 %, mitad izquierda y mitad derecha.
+const ROIS = [{ x: 0, y: 0, w: 1, h: 1 }, { x: 0.2, y: 0.2, w: 0.6, h: 0.6 }, { x: 0.275, y: 0.275, w: 0.45, h: 0.45 }, { x: 0, y: 0.25, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.25, w: 0.5, h: 0.5 }];
 
 let _lm = null, _loading = null, _lib = null, _delegate = null;
 let _clock = 0; // marca de tiempo (ms) estrictamente creciente, compartida por todos los usos del modelo
@@ -118,19 +122,27 @@ export async function analyzeVideoElement(video, { kind, onProgress, fps = LIMIT
   const { w, h } = sizeFor(video.videoWidth, video.videoHeight);
   const cv = makeCanvas(w, h), ctx = cv.getContext('2d', { willReadFrequently: false });
   const total = Math.max(1, Math.floor(duration * fps)), step = 1 / fps; const t0 = _clock + 1000, started = Date.now();
+  const vw = video.videoWidth, vh = video.videoHeight;
+  let roi = ROIS[0], rescued = false; // zona del cuadro que se le pasa al modelo (por defecto el cuadro entero)
+  // Dibuja el instante t (zona roi) en el lienzo y devuelve los landmarks en coordenadas del cuadro ENTERO (o null).
+  const grab = (t, r) => { ctx.drawImage(video, r.x * vw, r.y * vh, r.w * vw, r.h * vh, 0, 0, w, h); let res = null; try { res = lm.detectForVideo(cv, nextTs(t0 + t * 1000)); } catch (e) { releasePose(); throw err('detect', e && e.message); } const f = toFrame(res); return f && (r === ROIS[0] ? f : f.map((p) => ({ ...p, x: r.x + p.x * r.w, y: r.y + p.y * r.h }))); };
   const frames = []; let detected = 0, skipped = 0, streak = 0;
   try {
     for (let i = 0; i < total; i++) {
       if (signal && signal.aborted) throw err('aborted');
       if (Date.now() - started > maxMs) throw err('slow', 'más de ' + Math.round(maxMs / 1000) + ' s');
+      // Si en los primeros fotogramas no se ve a nadie, quizá la persona sale pequeña (cámara lejos): se prueban acercamientos al centro y a las mitades.
+      if (i === 8 && detected === 0 && !rescued) {
+        rescued = true; const times = Array.from({ length: 8 }, (_, k) => duration * (0.1 + 0.1 * k)); let best = 0;
+        for (const r of ROIS.slice(1)) { let n = 0; for (const t of times) { if (signal && signal.aborted) throw err('aborted'); if (await seek(video, Math.min(duration - 0.01, t), signal, seekTimeoutMs) && grab(Math.min(duration - 0.01, t), r)) n++; } if (n > best) { best = n; roi = r; } if (n >= 5) break; }
+        if (best >= 2) { frames.length = 0; detected = 0; skipped = 0; streak = 0; i = -1; continue; } roi = ROIS[0];
+      }
       const t = Math.min(duration - 0.01, i * step);
       if (!(await seek(video, t, signal, seekTimeoutMs))) { // el móvil no llegó a ese instante: se salta ese fotograma, pero no se sigue si es sistemático
         frames.push(null); skipped++; streak++;
         if (streak >= 6 || skipped > total * LIMITS.maxSkipRatio) throw err('slow', 'no pude leer fotogramas del video');
       } else {
-        streak = 0; ctx.drawImage(video, 0, 0, w, h);
-        let f = null; try { f = toFrame(lm.detectForVideo(cv, nextTs(t0 + t * 1000))); } catch (e) { releasePose(); throw err('detect', e && e.message); } // el modelo quedó en mal estado: se cierra para recargarlo limpio
-        frames.push(f); if (f) detected++;
+        streak = 0; const f = grab(t, roi); frames.push(f); if (f) detected++;
       }
       if (onProgress) { try { onProgress((i + 1) / total, { frame: i + 1, total, detected, skipped }); } catch { /* un error de la interfaz no debe tumbar el análisis */ } }
       if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0)); // deja respirar a la interfaz
@@ -139,7 +151,7 @@ export async function analyzeVideoElement(video, { kind, onProgress, fps = LIMIT
     try { cv.width = 0; cv.height = 0; } catch { /* libera la memoria del lienzo (iOS lo limita) */ }
   }
   try { await seek(video, 0, signal, 1500); } catch { /* */ }
-  const out = { frames, fps, aspect: video.videoWidth / video.videoHeight, width: w, height: h, duration, detected, skipped };
+  const out = { frames, fps, aspect: video.videoWidth / video.videoHeight, width: w, height: h, duration, detected, skipped, zoom: roi === ROIS[0] ? 1 : +(1 / roi.w).toFixed(2) };
   if (kind) out.analysis = analyzeForm(kind, frames, { fps, aspect: out.aspect, side, heightCm });
   return out;
 }
