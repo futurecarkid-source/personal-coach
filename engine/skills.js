@@ -18,6 +18,7 @@ function evaluate(s, top) {
 export const successRate = (s) => (s.a + 1) / (s.a + s.b + 2);
 // Paso objetivo para hoy (solo lectura). Inicial según nivel del jugador en el pilar; recordAttempt lo sube/baja de a uno.
 export function targetStep(model, fam, ladder, playerLevel = 2) {
+  if (!Number.isFinite(playerLevel)) playerLevel = 2;
   const s = skillOf(model, fam); const top = ladder.at(-1).step || ladder.length;
   if (s.step == null) s.step = clamp(Math.round(((playerLevel - 1) / 4) * (top - 1)) + 1, 1, top);
   return s.step;

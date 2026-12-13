@@ -65,11 +65,11 @@ export function createState(rawAnswers, seed = 1) {
   return { v: 2, seed: (seed >>> 0) || 1, answers, issues, profile, model: createModel(profile), plan: null, extras: [], matches: [], history: [], checkins: {}, retests: [], progress: { xp: 0, pb: {}, snapshots: [] }, rate: {} };
 }
 
-export function generatePlan(state, { startDate, weeks, weekOffset = 0, totalWeeks } = {}) {
+export function generatePlan(state, { startDate, weeks, weekOffset = 0, totalWeeks, prevLoad: prev0 = null } = {}) {
   if (!isIso(startDate)) throw new Error('startDate debe ser AAAA-MM-DD');
   const { profile } = state; const total = clamp(Math.round(weeks || profile.preseasonWeeks), 1, 24); const grand = totalWeeks || weekOffset + total;
   const model = { ...state.model, last: { ...state.model.last }, seen: { ...state.model.seen } };
-  const r = rng(state.seed + 7 + weekOffset); const plan = { startDate, weeks: [] }; let prevLoad = null;
+  const r = rng(state.seed + 7 + weekOffset); const plan = { startDate, weeks: [] }; let prevLoad = Number.isFinite(+prev0) && prev0 > 0 ? +prev0 : null;
   for (let w = 0; w < total; w++) {
     const gw = w + weekOffset; let mult = weekMult(gw), week = null;
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -100,7 +100,7 @@ export function generatePlan(state, { startDate, weeks, weekOffset = 0, totalWee
   state.plan = plan; applyMatches(state);
   state.verify = verifyPlan(state);
   if (!state.verify.ok && profile.days > 3) { // red de seguridad: reduce un día y reintenta una vez
-    const p2 = { ...profile, days: profile.days - 1 }; const s2 = { ...state, profile: p2, plan: null }; generatePlan(s2, { startDate, weeks: total, weekOffset, totalWeeks: grand });
+    const p2 = { ...profile, days: profile.days - 1 }; const s2 = { ...state, profile: p2, plan: null }; generatePlan(s2, { startDate, weeks: total, weekOffset, totalWeeks: grand, prevLoad: prev0 });
     if (s2.verify.ok) { state.profile = p2; state.plan = s2.plan; state.verify = s2.verify; state.autoReduced = true; }
   }
   return state.plan;
@@ -127,6 +127,11 @@ export function applyMatches(state) {
     if (prev) force(state, prev.date, 'TEC_L', 35);
     if (prev2?.session && HARD_TYPES.has(prev2.session.type)) force(state, prev2.date, 'FIS_S', 40);
     if (next && next.session && DAY_TYPES[next.session.type] && next.session.type !== 'REC') force(state, next.date, 'REC', 30);
+  }
+  for (const w of state.plan.weeks) { // regla de oro: al menos 1 día de descanso por semana, aunque haya partido
+    if (w.days.some((d) => !d.session)) continue; const rank = (d) => (d.session.type === 'MATCH' || d.session.type === 'TEST' ? 99 : d.session.type === 'REC' ? 0 : d.session.type === 'TEC_L' ? 1 : 2 + d.session.load / 1000);
+    const c = [...w.days].sort((x, y) => rank(x) - rank(y))[0]; if (rank(c) < 99) { c.session = null; c.rest = true; c.extras = c.extras || []; }
+    w.contacts = w.days.reduce((a, x) => a + (x.session?.contacts || 0), 0);
   }
   for (const w of state.plan.weeks) w.load = w.days.reduce((a, x) => a + (x.session?.load || 0), 0);
 }
@@ -282,7 +287,7 @@ export function refreshPlan(state, fromDate) {
   const old = state.plan; decay(state.model, 7);
   const idx = clamp(Math.floor(diffDays(old.startDate, fromDate) / 7), 0, old.weeks.length); const remaining = old.weeks.length - idx; if (remaining <= 0) return old;
   const tmp = { ...state, plan: null, matches: state.matches };
-  generatePlan(tmp, { startDate: addDays(old.startDate, idx * 7), weeks: remaining, weekOffset: idx, totalWeeks: old.weeks.length });
+  generatePlan(tmp, { startDate: addDays(old.startDate, idx * 7), weeks: remaining, weekOffset: idx, totalWeeks: old.weeks.length, prevLoad: idx > 0 ? old.weeks[idx - 1].baseLoad ?? old.weeks[idx - 1].load : null });
   state.plan = { startDate: old.startDate, weeks: [...old.weeks.slice(0, idx), ...tmp.plan.weeks] }; applyMatches(state); state.verify = verifyPlan(state); return state.plan;
 }
 // Resultado de las pruebas de las semanas 4/8/12: actualiza tu perfil y mide mejora real.

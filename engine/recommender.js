@@ -65,7 +65,7 @@ export function recordFeedback(model, e, fb, day = 0) {
     const c = model.n[t] = (model.n[t] || 0) + 1; const a = Math.max(0.15, 1 / (c + 1));
     model.aff[t] = (model.aff[t] || 0) + a * (r - (model.aff[t] || 0));
   }
-  const key = e.pillar; const st = model.streak;
+  const key = e.pillar; const st = model.streak; if (!Number.isFinite(model.lvl[key])) return; // calentar/recuperar no tienen nivel propio
   if (fb.diff === 'facil') { st.facil[key] = (st.facil[key] || 0) + 1; st.dificil[key] = 0; if (st.facil[key] >= 2) { model.lvl[key] = clamp(model.lvl[key] + 0.12, 1, 5); st.facil[key] = 0; } }
   else if (fb.diff === 'dificil') { st.dificil[key] = (st.dificil[key] || 0) + 1; st.facil[key] = 0; if (st.dificil[key] >= 2) { model.lvl[key] = clamp(model.lvl[key] - 0.12, 1, 5); st.dificil[key] = 0; } }
   else if (fb.done) model.lvl[key] = clamp(model.lvl[key] + 0.02, 1, 5);

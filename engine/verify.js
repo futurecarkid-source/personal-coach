@@ -15,7 +15,7 @@ export function verifyPlan(state) {
         if (!DAY_TYPES[s.type]) errors.push(`${d.date}: tipo inválido`);
         if (s.minutes > lim.maxMinutes + 5) errors.push(`${d.date}: sesión de ${s.minutes} min`);
         if (s.contacts > lim.sessionContacts + 5) errors.push(`${d.date}: contactos de sesión ${s.contacts}`);
-        if (s.items.length < (['MATCH', 'REC', 'TEC_L'].includes(s.type) ? 2 : 3)) errors.push(`${d.date}: sesión casi vacía`);
+        if (s.items.length < (['MATCH', 'REC', 'TEC_L', 'TEST'].includes(s.type) ? 2 : 3)) errors.push(`${d.date}: sesión casi vacía`);
         contacts += s.contacts;
       }
       for (const s of ss) for (const it of s.items) {
