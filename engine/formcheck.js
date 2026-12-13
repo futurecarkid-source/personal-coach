@@ -112,11 +112,13 @@ export function detectView(frames, aspect = 1) {
 
 // ---------- detección de repeticiones ----------
 // Recibe una señal donde el "fondo" de la repetición es un VALOR BAJO (si es al revés, pásala negada).
-// Histéresis: baja de 30% del rango y vuelve a subir de 70% => 1 repetición. Rango mínimo para ignorar ruido.
-export function findReps(sig, { minRange = 25 } = {}) {
+// Histéresis: baja de 30% del rango y vuelve a subir de 70% (`up`) => 1 repetición. Rango mínimo para ignorar ruido.
+// `up` = 0.6 en ejercicios de subir/bajar simples (flexión, sentadilla, puente): en personas reales las repeticiones seguidas rara vez
+// "bloquean" arriba del todo y con ruido o poco tamaño en cuadro el pico intermedio queda justo bajo 70 % (se perdía una repetición).
+export function findReps(sig, { minRange = 25, up = 0.7 } = {}) {
   const lo0 = pct(sig, 0.05), hi0 = pct(sig, 0.95), range = hi0 - lo0;
   if (!(range >= minRange)) return { reps: [], lo: lo0, hi: hi0, range };
-  const hiT = lo0 + 0.7 * range, loT = lo0 + 0.3 * range;
+  const hiT = lo0 + up * range, loT = lo0 + 0.3 * range;
   const reps = []; let state = null, start = 0;
   for (let i = 0; i < sig.length; i++) {
     const v = sig[i];
@@ -182,7 +184,7 @@ function pushBodyLine(c, issues, good, metrics, mask) {
 function aFlexion(c) {
   const issues = [], good = [], metrics = {};
   const elbow = c.S((f) => jointAngle(c.sp(f, 'sh'), c.sp(f, 'el'), c.sp(f, 'wr')));
-  const { reps } = findReps(elbow, { minRange: 35 });
+  const { reps } = findReps(elbow, { minRange: 35, up: 0.6 });
   metrics.reps = reps.length;
   if (!reps.length) return { reps: 0, issues, good, metrics, noData: true, hint: 'No detecté repeticiones completas. Filma de lado, con el cuerpo entero a la vista.' };
   const mask = repWin(reps, c.n);
@@ -233,7 +235,7 @@ function aSentadilla(c) {
   const lateral = c.view !== 'frontal';
   let reps;
   let depthSig;
-  if (lateral) { depthSig = c.S((f) => jointAngle(c.sp(f, 'hip'), c.sp(f, 'kn'), c.sp(f, 'an'))); reps = findReps(depthSig, { minRange: 35 }).reps; }
+  if (lateral) { depthSig = c.S((f) => jointAngle(c.sp(f, 'hip'), c.sp(f, 'kn'), c.sp(f, 'an'))); reps = findReps(depthSig, { minRange: 35, up: 0.6 }).reps; }
   else { const { d } = dropSeries(c); depthSig = d.map((v) => -v); reps = findReps(depthSig, { minRange: 0.15 }).reps; }
   metrics.reps = reps.length;
   if (!reps.length) return { reps: 0, issues, good, metrics, noData: true, hint: 'No detecté sentadillas completas. Filma el cuerpo entero y baja un poco más.' };
@@ -292,7 +294,7 @@ function aZancada(c) {
 function aPuente(c) {
   const issues = [], good = [], metrics = {};
   const hipA = c.S((f) => jointAngle(c.sp(f, 'sh'), c.sp(f, 'hip'), c.sp(f, 'kn')));
-  const { reps } = findReps(hipA.map((v) => -v), { minRange: 25 });
+  const { reps } = findReps(hipA.map((v) => -v), { minRange: 25, up: 0.6 });
   metrics.reps = reps.length;
   if (!reps.length) return { reps: 0, issues, good, metrics, noData: true, hint: 'No detecté repeticiones. Acuéstate de lado a la cámara y sube bien la cadera.' };
   const tops = reps.map((r) => { let m = -1; for (let i = r.start; i <= r.end; i++) m = Math.max(m, hipA[i]); return m; });

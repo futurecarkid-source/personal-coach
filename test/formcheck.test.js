@@ -19,6 +19,12 @@ t('utilidades: ángulo, histéresis de repeticiones, lado visible', () => {
   const fr = G.pushupFrames({ reps: 2 }); assert.equal(detectSide(fr), 'right');
   const sw = fr.map((f) => f.map((p, i) => (i < 33 ? { ...p, visibility: 1 - p.visibility + 0.3 } : p))); assert.equal(detectSide(sw), 'left');
 });
+t('repeticiones seguidas sin "bloqueo" arriba y con ruido: la sentadilla y la flexión no pierden repeticiones', () => {
+  // 6 repeticiones: fondo ~85°, arriba solo ~148° entre repeticiones (175° solo al inicio y al final), ruido ±5°
+  const r = G.rng(11), per = 30; const sig = Array.from({ length: 30 + per * 6 + 30 }, (_, i) => (i < 30 || i >= 30 + per * 6 ? 175 : 116.5 + 31.5 * Math.cos(2 * Math.PI * (i - 30) / per)) + (r() - 0.5) * 10);
+  assert.equal(findReps(sig, { up: 0.6 }).reps.length, 6);
+  assert.ok(findReps(sig).reps.length < 6, 'con 0,7 esta serie perdería repeticiones (documenta por qué existe `up`)');
+});
 t('entradas malas: sin datos / ejercicio desconocido, no revienta', () => {
   assert.equal(analyzeForm('flexion', [], {}).score, null); assert.equal(analyzeForm('flexion', [null, null, null, null, null, null], {}).score, null);
   assert.equal(analyzeForm('baile', G.pushupFrames()).issues[0].id, 'ejercicio_desconocido'); assert.equal(analyzeForm('flexion', undefined).score, null);

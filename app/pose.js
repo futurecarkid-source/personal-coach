@@ -17,7 +17,8 @@ import { analyzeForm } from '../engine/formcheck.js';
 export const LIMITS = Object.freeze({ maxSeconds: 60, maxWidth: 640, defaultFps: 12, liveMaxFrames: 60 * 15,
   seekTimeoutMs: 5000,      // tiempo máximo para que el video llegue a un instante (en móviles lentos un seek puede tardar)
   maxAnalysisMs: 4 * 60e3,  // tope total del análisis: pasado eso se corta con un mensaje claro en vez de dejar la app colgada
-  maxSkipRatio: 0.25 });    // si no se pudieron leer más de 25 % de los fotogramas, el video no es confiable
+  maxSkipRatio: 0.25,
+  maxFrames: 420 });        // tope de fotogramas por video: a 60 s se baja a ~7 fps en vez de tardar minutos en el teléfono    // si no se pudieron leer más de 25 % de los fotogramas, el video no es confiable
 const BASE = new URL('../vendor/mediapipe/', import.meta.url).href;
 const MODEL = 'pose_landmarker_lite.task';
 
@@ -117,7 +118,7 @@ export async function analyzeVideoElement(video, { kind, onProgress, fps = LIMIT
   const duration = await realDuration(video, signal);
   if (!(duration > 0) || !(video.videoWidth > 0) || !(video.videoHeight > 0)) throw videoErr(video) || err('no_video');
   if (duration > LIMITS.maxSeconds + 0.5) throw err('too_long');
-  fps = Math.max(5, Math.min(15, Number.isFinite(fps) ? fps : LIMITS.defaultFps));
+  fps = Math.max(5, Math.min(15, Number.isFinite(fps) ? fps : LIMITS.defaultFps, LIMITS.maxFrames / duration));
   const lm = await loadPose();
   const { w, h } = sizeFor(video.videoWidth, video.videoHeight);
   const cv = makeCanvas(w, h), ctx = cv.getContext('2d', { willReadFrequently: false });
