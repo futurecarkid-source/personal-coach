@@ -121,7 +121,8 @@ const TOP = [
 ];
 for (const [q, type, tags] of TOP) { add(q, type, tags, 'all', type === 'mentalidad' || type === 'historia' ? 'low' : 'any', 7); add(q + ' tutorial explicado', type, tags, 'all', type === 'mentalidad' || type === 'historia' ? 'low' : 'any', 5); }
 for (const q of ['soccer individual skills training at home','soccer first touch drills','how to scan the field soccer midfielder','midfielder positioning explained','playmaker number 10 tactical analysis','winger 1v1 dribbling tutorial','striker movement off the ball tutorial','small sided games youth soccer','youth soccer training session drills','how to get scouted soccer youth','soccer trials tips','sports anxiety young athletes soccer','soccer mindset young players','pre game routine soccer players','soccer nutrition teenage players','sleep recovery young athletes','home workout soccer players no equipment','soccer speed agility drills youth','soccer inspiring story overcome','football skills small spaces futsal tutorial']) add(q, /anxiety|mindset|routine|inspiring/.test(q) ? 'mentalidad' : 'video', ['control','decision'], 'all', /anxiety|mindset|inspiring/.test(q) ? 'low' : 'any', 6);
-const keep = new Set(process.argv.slice(2));
+// QFILE=queries.json (array de [q,type,tags,mood]) permite lanzar una tanda extra de búsquedas.
+if (process.env.QFILE) { Q.length = 0; for (const [q, type, tags, mood] of JSON.parse(fs.readFileSync(process.env.QFILE, 'utf8'))) add(q, type, tags, 'all', mood || 'any', 7); }
 const seenQ = new Set();
 let qi = 0;
 for (const f of Q) {

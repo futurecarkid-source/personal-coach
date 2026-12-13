@@ -148,15 +148,17 @@ export function exerciseSheet(e) {
 // ---------------- FEED ----------------
 function screenFeed(v) {
   const hidden = new Set(meta.hidden), saved = new Set(meta.saved); const day = dayNum(); const mood = (S.checkins[today()]?.anxiety >= 6 || S.checkins[today()]?.mood <= 2) ? 'low' : 'ok';
-  v.append(header(), h('div', { class: 'row' }, h('h1', { class: 'sp' }, 'Feed'), h('button', { class: 'btn sm', on: { click: () => { ui.feedCache = null; shell(); } } }, '↻')), h('div', { class: 'row', style: { margin: '10px 0' } }, [['tu', 'Para ti'], ['sav', 'Guardados']].map(([k, l]) => h('button', { class: 'chip' + (ui.feedTab === k ? ' on' : ''), on: { click: () => { ui.feedTab = k; shell(); } } }, l))));
-  const items = ui.feedTab === 'sav' ? E.FEED_ALL.filter((x) => saved.has(x.id)) : (ui.feedCache ||= E.rankFeed(S.model, S.profile, { n: 16, mood, day }).filter((x) => !hidden.has(x.id)));
+  v.append(header(), h('div', { class: 'row' }, h('h1', { class: 'sp' }, 'Feed'), h('button', { class: 'btn sm', on: { click: () => { ui.feedCache = null; ui.feedN = 12; shell(); } } }, ic('sync', 16))), h('div', { class: 'row', style: { margin: '10px 0' } }, [['tu', 'Para ti'], ['sav', 'Guardados']].map(([k, l]) => h('button', { class: 'chip' + (ui.feedTab === k ? ' on' : ''), on: { click: () => { ui.feedTab = k; shell(); } } }, l))));
+  const items = ui.feedTab === 'sav' ? E.FEED_ALL.filter((x) => saved.has(x.id)) : (ui.feedCache ||= E.rankFeed(S.model, S.profile, { n: 400, mood, day }).filter((x) => !hidden.has(x.id)));
   if (!items.length) v.append(h('p', { class: 'mut center' }, ui.feedTab === 'sav' ? 'Nada guardado' : 'Sin más por ahora'));
-  for (const it of items) {
+  ui.feedN ||= 12; const shown = ui.feedTab === 'sav' ? items : items.slice(0, ui.feedN);
+  for (const it of shown) {
     const act = (type) => { E.feedEvent(S.model, it, { type }, day); save(); };
     const bar = h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'chip', 'aria-label': 'Me gusta', on: { click: (e) => { act('like'); e.currentTarget.classList.add('on'); toast('Más como este'); } } }, ic('heart', 17)), h('button', { class: 'chip' + (saved.has(it.id) ? ' on' : ''), on: { click: (e) => { if (saved.has(it.id)) { meta.saved = meta.saved.filter((x) => x !== it.id); saved.delete(it.id); } else { meta.saved.push(it.id); saved.add(it.id); act('save'); } saveMeta(); e.currentTarget.classList.toggle('on'); } } }, ic('mark', 17)), h('span', { class: 'sp' }), h('button', { class: 'chip', on: { click: () => { act('hide'); meta.hidden.push(it.id); saveMeta(); ui.feedCache = null; shell(); } } }, 'No me interesa'));
     const why = h('p', { class: 'small mut', style: { margin: '6px 0 0' } }, '↳ ' + E.explainFeed(S.model, S.profile, it)[0]);
     v.append(it.vid ? h('div', { class: 'glass card' }, h('span', { class: 'pill' }, it.type), videoCard(it), it.body ? h('p', { class: 'small' }, it.body) : null, why, bar) : it.type === 'frase' ? h('div', { class: 'quote', style: { marginBottom: '14px' } }, h('span', { class: 'pill' }, 'Frase'), h('h3', { style: { margin: '10px 0' } }, '“' + it.title + '”'), h('p', { class: 'small' }, it.body), why, bar) : h('div', { class: 'glass card' }, h('span', { class: 'pill' }, it.type), h('h3', { style: { margin: '8px 0' } }, it.title), h('p', {}, it.body), h('a', { class: 'small', style: { color: '#FF9A4D' }, href: E.safeSearchUrl(it.q || it.title), target: '_blank', rel: 'noopener noreferrer' }, 'Ver en YouTube'), why, bar));
   }
+  if (ui.feedTab !== 'sav' && ui.feedN < items.length) { const more = h('div', { style: { height: '60px', textAlign: 'center' }, class: 'mut small' }, 'Cargando más…'); v.append(more); const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); ui.feedN += 12; const y = v.scrollTop; shell(); $('#view').scrollTop = y; } }, { rootMargin: '600px' }); setTimeout(() => io.observe(more), 50); }
 }
 
 // ---------------- YO ----------------
