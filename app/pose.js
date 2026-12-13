@@ -131,7 +131,7 @@ export async function analyzeVideoElement(video, { kind, onProgress, fps = LIMIT
   try {
     for (let i = 0; i < total; i++) {
       if (signal && signal.aborted) throw err('aborted');
-      if (Date.now() - started > maxMs) throw err('slow', 'más de ' + Math.round(maxMs / 1000) + ' s');
+      if (Date.now() - started > maxMs) throw err('slow', 'más de ' + (maxMs < 10000 ? (maxMs / 1000).toFixed(1) : Math.round(maxMs / 1000)) + ' s');
       // Si en los primeros fotogramas no se ve a nadie, quizá la persona sale pequeña (cámara lejos): se prueban acercamientos al centro y a las mitades.
       if (i === 8 && detected === 0 && !rescued) {
         rescued = true; const times = Array.from({ length: 8 }, (_, k) => duration * (0.1 + 0.1 * k)); let best = 0;

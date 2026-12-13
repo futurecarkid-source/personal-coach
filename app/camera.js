@@ -10,14 +10,17 @@ export function screenCamera(v, { header, seg, heightCm }) {
   const rec = h('input', { type: 'file', accept: 'video/*', capture: 'environment', class: 'hide', on: { change: async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) run(f); } } });
   async function run(f) {
     if (f.size > 120e6) return toast('Video muy pesado: máximo 60 segundos');
-    const bar = h('div', { class: 'bar' }, h('i', { style: { width: '2%' } })); const msg = h('p', { class: 'small mut' }, 'Cargando el analizador (la primera vez tarda un poco)…');
-    out.replaceChildren(h('div', { class: 'glass card' }, h('h3', {}, 'Analizando en tu teléfono'), msg, bar));
-    const video = h('video', { muted: true, playsInline: true, preload: 'auto' }); video.muted = true; const url = URL.createObjectURL(f); video.src = url;
+    const ctl = new AbortController(); const bar = h('div', { class: 'bar' }, h('i', { style: { width: '2%' } })); const msg = h('p', { class: 'small mut' }, 'Cargando el analizador (la primera vez tarda un poco)…');
+    out.replaceChildren(h('div', { class: 'glass card' }, h('h3', {}, 'Analizando en tu teléfono'), msg, bar, h('button', { class: 'btn sm', style: { marginTop: '12px' }, on: { click: () => ctl.abort() } }, 'Cancelar')));
+    const video = h('video', { muted: true, playsInline: true, preload: 'auto' }); video.muted = true; const url = URL.createObjectURL(f); video.src = url; let P = null;
     try {
-      const { analyzeVideoElement, releasePose } = await import('./pose.js');
-      const r = await analyzeVideoElement(video, { kind: kind.id, heightCm, onProgress: (p) => { msg.textContent = 'Mirando tu movimiento…'; bar.firstChild.style.width = Math.max(2, Math.round(p * 100)) + '%'; } });
-      URL.revokeObjectURL(url); releasePose?.(); show(E.analyzeForm(kind.id, r.frames, { fps: r.fps, aspect: r.aspect, heightCm, pain }));
-    } catch (err) { URL.revokeObjectURL(url); out.replaceChildren(h('div', { class: 'glass card' }, h('h3', {}, err?.code === 'too_long' ? 'El video dura más de 60 s' : 'No pude analizar ese video'), h('p', { class: 'small mut' }, err?.code === 'too_long' ? 'Graba solo unas repeticiones (10–30 segundos).' : 'Prueba otro video, con buena luz y el cuerpo completo en cuadro.'))); console.warn(err); }
+      P = await import('./pose.js');
+      const r = await P.analyzeVideoElement(video, { kind: kind.id, heightCm, signal: ctl.signal, onProgress: (p) => { msg.textContent = 'Mirando tu movimiento…'; bar.firstChild.style.width = Math.max(2, Math.round(p * 100)) + '%'; } });
+      show(E.analyzeForm(kind.id, r.frames, { fps: r.fps, aspect: r.aspect, heightCm, pain }));
+    } catch (err) {
+      out.replaceChildren(h('div', { class: 'glass card' }, h('h3', {}, err?.code === 'aborted' ? 'Cancelado' : err?.code === 'too_long' ? 'El video dura más de 60 s' : 'No pude analizar ese video'), h('p', { class: 'small mut' }, err?.code === 'aborted' ? 'Cuando quieras, elige otro video.' : (err?.message || 'Prueba otro video, con buena luz y el cuerpo completo en cuadro.'))));
+      console.warn(err);
+    } finally { try { P?.releaseVideo ? P.releaseVideo(video, url) : URL.revokeObjectURL(url); P?.releasePose?.(); } catch { /* nada que liberar */ } }
   }
   function show(a) {
     setTimeout(() => out.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
