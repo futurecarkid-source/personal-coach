@@ -20,7 +20,7 @@ export function openPlayer({ S, session, date, title, onDone }) {
     h('div', { class: 'row', style: { justifyContent: 'center', margin: '4px 0' } }, h('div', { class: 'ring' , style: { position: 'relative' } }, rg, h('div', { class: 'c' }, timerEl))), h('div', { class: 'row', style: { justifyContent: 'center', gap: '14px' } }, h('button', { class: 'btn', 'aria-label': 'Anterior', on: { click: () => jump(-1) } }, '⏮'), playBtn, doneBtn, h('button', { class: 'btn', 'aria-label': 'Siguiente', on: { click: () => jump(1) } }, '⏭')), stepsBox);
   timerEl.style.fontSize = '40px'; doneBtn.classList.add('hide');
   const cur = () => segs[idx]; const itemOf = (s) => (s?.exId ? byEx[s.exId] : null);
-  function previewItem() { const s = cur(); const it = itemOf(s); if (!it) return null; if (s.kind === 'rest' && segs[idx + 1]?.kind === 'move') { const k = items.findIndex((x) => x.id === it.id); return items[k + 1] || it; } return it; }
+  function previewItem() { const s = cur(); if (s.kind === 'intro') return items[0]; const it = itemOf(s); if (!it) return null; if (s.kind === 'rest' && segs[idx + 1]?.kind === 'move') { const k = items.findIndex((x) => x.id === it.id); return items[k + 1] || it; } return it; }
   function render() {
     const s = cur(); const it = previewItem(); const total = items.length; const doneN = it ? items.findIndex((x) => x.id === it.id) : s.kind === 'outro' ? total : -1;
     segBar.replaceChildren(...items.map((x, i) => h('i', { class: i < doneN ? 'd' : i === doneN ? 'n' : '' })));

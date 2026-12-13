@@ -20,10 +20,11 @@ export function screenCamera(v, { header, seg, heightCm }) {
     } catch (err) { URL.revokeObjectURL(url); out.replaceChildren(h('div', { class: 'glass card' }, h('h3', {}, err?.code === 'too_long' ? 'El video dura más de 60 s' : 'No pude analizar ese video'), h('p', { class: 'small mut' }, err?.code === 'too_long' ? 'Graba solo unas repeticiones (10–30 segundos).' : 'Prueba otro video, con buena luz y el cuerpo completo en cuadro.'))); console.warn(err); }
   }
   function show(a) {
+    setTimeout(() => out.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     const sc = a.score;
     out.replaceChildren(h('div', { class: 'glass card' }, h('div', { class: 'row' }, h('div', {}, h('div', { class: 'big-num' }, sc == null ? '—' : sc), h('p', { class: 'small mut', style: { margin: 0 } }, sc == null ? 'sin datos' : 'de 100 · ' + a.reps + ' repeticiones'))), a.goodPoints?.length ? h('div', {}, h('div', { class: 'sec' }, 'Bien'), a.goodPoints.map((g) => h('p', { class: 'small' }, g))) : null),
       a.issues.length ? h('div', { class: 'glass card' }, h('div', { class: 'sec', style: { marginTop: 0 } }, 'Corregir'), a.issues.map((i) => h('div', { style: { margin: '12px 0', paddingLeft: '10px', borderLeft: `3px solid ${SEV[i.severity] || '#999'}` } }, h('p', { style: { margin: 0 } }, i.msg), i.tip ? h('p', { class: 'small mut', style: { margin: '4px 0 0' } }, i.tip) : null))) : null,
-      h('p', { class: 'small mut' }, a.safety || E.SAFETY_NOTE), h('div', { class: 'row wrap' }, h('button', { class: 'btn', on: { click: () => { pain = true; show(E.analyzeForm(kind.id, [], { pain: true })); } } }, 'Me dolió')));
+      h('p', { class: 'small mut' }, a.safety || E.SAFETY_NOTE), h('div', { class: 'row wrap' }, h('button', { class: 'btn', on: { click: () => { pain = true; out.replaceChildren(h('div', { class: 'glass card' }, h('h3', {}, 'Para y descansa'), h('p', {}, 'Si algo duele, no sigas. Cuéntaselo a un adulto o a tu entrenador. Si sigue, que lo vea un médico.'))); out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }, 'Me dolió')));
   }
   v.append(header(), h('h1', {}, 'Mi técnica'), h('p', { class: 'mut small' }, 'Se analiza en tu teléfono. No se sube nada.'), seg, pick, info, h('div', { class: 'row', style: { margin: '6px 0 14px' } }, h('button', { class: 'btn pri sp', on: { click: () => rec.click() } }, ic('cam'), 'Grabar'), h('button', { class: 'btn sp', on: { click: () => file.click() } }, ic('up'), 'Elegir video')), file, rec, out);
   draw();
