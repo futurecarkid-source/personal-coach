@@ -1,6 +1,6 @@
 // Reproductor de sesión: temporizador por ejercicio, voz ("5, 4, 3, 2, 1", mitad, siguiente), muñeco animado y pasos escritos.
 import * as E from '../engine/index.js';
-import { h, ic, $, mmss, ring, setRing, sheet, toast, pillTag } from './ui.js';
+import { h, ic, $, mmss, ring, setRing, sheet, toast, pillTag, celebrate } from './ui.js';
 import { mountFigure } from './anim.js';
 import { voice_ } from './voice.js';
 import { musicSheet, showMusic } from './music.js';
@@ -42,7 +42,7 @@ export function openPlayer({ S, session, date, title, onDone }) {
   function hold(build) { const was = run; run = false; fig?.pause(true); sheet(build, { onClose: () => { if (was) { run = true; last = performance.now(); fig?.pause(cur().kind === 'rest'); } } }); }
   function confirmExit() { hold((close) => h('div', {}, h('h2', {}, '¿Salir de la sesión?'), h('p', { class: 'mut' }, 'Tu progreso de hoy no se guardará.'), h('div', { class: 'row mt' }, h('button', { class: 'btn sp', on: { click: close } }, 'Seguir'), h('button', { class: 'btn pri sp', on: { click: () => { close(); cleanup(); } } }, 'Salir')))); }
   function videos(it) { hold(() => videoList(it.motion, it.q)); }
-  function finish() { if (finished) return; finished = true; run = false; voice_.say('Terminaste. Buen trabajo.'); feedbackSheet(); }
+  function finish() { if (finished) return; finished = true; run = false; voice_.say('Terminaste. Buen trabajo.'); celebrate(); feedbackSheet(); }
   function feedbackSheet() {
     const fb = Object.fromEntries(items.map((i) => [i.id, { enjoy: 4, diff: 'ok', skipped: false, made: null, total: 10 }])); let rpe = 6;
     const rows = items.map((it) => { const f = fb[it.id]; const ladder = E.LADDERS.get(it.fam); const mk = (val, lbl, key, set) => h('button', { class: 'chip', 'aria-label': ({ '😕': 'Me gustó poco', '😐': 'Normal' })[lbl] || null, on: { click: (e) => { set(); [...e.target.parentNode.children].forEach((c) => c.classList.remove('on')); e.target.classList.add('on'); } } }, lbl);

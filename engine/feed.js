@@ -344,7 +344,7 @@ const WHO = new Map();
 const DIV = { window: 50, maxAuthor: 3, maxWho: 5, gapAuthor: 3, gapWho: 2, look: 120 };
 export function rankFeed(model, profile, { n = 10, mood = 'ok', day = 0, r = Math.random, items = FEED_ALL, boost = {} } = {}) {
   const rnd = typeof r === 'function' ? r : Math.random; const aff = model?.aff || {}, cnt = model?.n || {}, seen = model?.feedSeen || {};
-  const weak = Array.isArray(profile?.weakTags) ? profile.weakTags : [], posn = Array.isArray(profile?.positions) ? profile.positions.slice(0, 2) : [];
+  const weak = Array.isArray(profile?.weakTags) ? profile.weakTags : [], posn = Array.isArray(profile?.posAll) ? profile.posAll.slice(0, 3) : Array.isArray(profile?.positions) ? profile.positions.slice(0, 2) : [];
   const bst = boost && typeof boost === 'object' ? boost : {}; day = Number.isFinite(+day) ? +day : 0;
   items = Array.isArray(items) ? items.filter((i) => i && Array.isArray(i.tags)) : []; n = clamp(Math.round(+n) || 10, 1, 500);
   if (!items.length) return [];

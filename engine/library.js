@@ -6,6 +6,9 @@ const adapt = (e) => ({ ...e, fam: e.id, step: Math.min(8, Math.max(1, e.lvl * 2
   steps: e.steps || (e.how || '').split(/(?<=\.)\s+/).filter((x) => x.length >= 8).concat(['Respira y mantén buena postura.', 'Termina con control antes de pasar a la siguiente serie.']).slice(0, 5), cues: e.cues || ['Calidad antes que cantidad', 'Cabeza arriba cuando haya balón'], mistakes: e.mistakes || ['Hacerlo con prisa y mala técnica'], regress: null, progress: null });
 const extra = []; for (const f of ['./lib_tecnico.js', './lib_fisico.js']) { try { const m = await import(f); for (const v of Object.values(m)) if (Array.isArray(v)) extra.push(...v); } catch { /* librería aún no generada */ } }
 const seen = new Set(); const merged = [...LEGACY.map(adapt), ...extra].filter((e) => !seen.has(e.id) && seen.add(e.id));
+// Equipo derivado: lo que pide escalón, silla o banco lo declara para no salir si no lo tienes.
+const NEEDS_STEP = /(^|[^a-záéíóúñ])(escal[óo]n|silla|banco|banca)(?![a-záéíóúñ])/i, STEP_SKIP = new Set(['escalera_dibujada', 'conf_valentia', 'talones_f', 'fifa_banco_f', 'fifa_banco_lat', 'anclaje_54321']);
+for (const e of merged) if (!STEP_SKIP.has(e.fam) && !e.eq.includes('escalon') && NEEDS_STEP.test((e.steps || []).join(' '))) e.eq = [...e.eq.filter((q) => q !== 'ninguno'), 'escalon'];
 const deepFreeze = (o) => { Object.freeze(o); for (const v of Object.values(o)) if (v && typeof v === 'object' && !Object.isFrozen(v)) deepFreeze(v); return o; };
 export const ALL = deepFreeze(merged.map((e) => ({ ...e })));
 export const byId = Object.freeze(Object.fromEntries(ALL.map((e) => [e.id, e])));

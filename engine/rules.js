@@ -41,7 +41,7 @@ export function eligible(e, profile, block, dt, { model, day = 0 } = {}) {
   if (profile.flags.growthSpurt && e.impact >= 3) return false;
   if (profile.flags.anxietyHigh && e.pressure >= 2) return false;
   if (e.id === 'cabeceo' && profile.age < 12) return false;
-  if (e.pos !== 'all' && !profile.positions.some((p) => e.pos.includes(p))) return false;
+  if (e.pos !== 'all' && !(profile.posAll || profile.positions).some((p) => e.pos.includes(p))) return false;
   if (!['prep', 'rec', 'test'].includes(e.pillar)) {
     const lv = profile.levels[e.pillar] ?? 2;
     if (e.lvl > Math.ceil(lv + 1.2)) return false;

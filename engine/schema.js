@@ -1,6 +1,6 @@
 // Esquema oficial de ejercicios v3 + validador. Cualquier librería generada debe pasar validateExercise().
 import { MOTION_IDS } from '../art/motion_ids.js';
-const PILLARS = ['prep', 'tecnico', 'tactico', 'fisico', 'mental', 'rec', 'test'], STAGES = ['aislado', 'presion', 'decision', 'juego'], EQ = ['ninguno', 'balon', 'pared', 'arco', 'lazo'], POS = ['MC', '10', 'DC', 'EX'];
+const PILLARS = ['prep', 'tecnico', 'tactico', 'fisico', 'mental', 'rec', 'test'], STAGES = ['aislado', 'presion', 'decision', 'juego'], EQ = ['ninguno', 'balon', 'pared', 'arco', 'lazo', 'escalon', 'conos', 'banda'], POS = ['MC', '10', 'DC', 'EX', 'DF', 'LAT'];
 /* Forma:
  { id, fam, step(1..8), stage|null, name, pillar, sub, tags[], lvl(1..5), rpe(1..10), min, sets, work:{mode:'time',sec} | {mode:'reps',reps,perSide?:bool}, rest(sec),
    eq[], space:'small'|'medium'|'large', pos:'all'|[...], impact(0..3), contacts, hard, pressure(0..3),

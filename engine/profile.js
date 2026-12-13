@@ -40,12 +40,13 @@ export function buildProfile(a) {
   const interests = {};
   for (const l of a.likes || []) for (const tag of INTEREST_TAGS[l] || []) interests[tag] = (interests[tag] || 0) + 0.25;
 
-  const POSTAGS = { MC: ['pase', 'resistencia', 'decision', 'presion'], 10: ['pase', 'giro', 'escaneo', 'posicion'], DC: ['remate', 'desmarque', 'precision'], EX: ['1v1', 'regate', 'centro', 'velocidad'] };
+  const POSTAGS = { MC: ['pase', 'resistencia', 'decision', 'presion'], 10: ['pase', 'giro', 'escaneo', 'posicion'], DC: ['remate', 'desmarque', 'precision'], EX: ['1v1', 'regate', 'centro', 'velocidad'], DF: ['juego_aereo', 'posicion', 'decision', 'pase', 'presion'], LAT: ['velocidad', 'resistencia', 'centro', '1v1', 'decision'] };
+  const POSEXP = { DF: ['DF', 'MC'], LAT: ['LAT', 'EX', 'MC'] };
   for (const p of [a.posMain, ...(a.pos || [])].filter(Boolean).slice(0, 2)) for (const tag of POSTAGS[p] || []) interests[tag] = (interests[tag] || 0) + (p === a.posMain ? 0.2 : 0.1);
   const positions = [a.posMain, ...(a.pos || []).filter((p) => p !== a.posMain)].filter(Boolean);
   const maturity = estimateMaturity({ age, heightCm: a.height, fatherCm: a.father, motherCm: a.mother });
   return {
-    maturity, age, years: a.years ?? 0, positions: positions.length ? positions : ['MC'], foot: a.foot || 'R',
+    maturity, age, years: a.years ?? 0, positions: positions.length ? positions : ['MC'], posAll: [...new Set((positions.length ? positions : ['MC']).flatMap((p) => POSEXP[p] || [p]))], foot: a.foot || 'R',
     levels, weakTags, interests, goal: a.goal || 'titular', preseasonWeeks: clamp(a.weeks ?? 8, 2, 16),
     days: clamp(+(a.days ?? 4), 3, 6), minutes: clamp(+(a.minutes ?? 60), 30, 90), when: a.when || 'pm',
     equipment: (Array.isArray(a.eq) ? a.eq : ['balon']).concat('ninguno'), space: a.space || 'ambos',

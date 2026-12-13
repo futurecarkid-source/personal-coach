@@ -978,6 +978,28 @@ fam('test_aerobico', Ts(['resistencia', 'aerobico', 'pulso'], 'carrera_progresiv
   ['Test de recuperación de pulso en 1 minuto', 'Después de 3 minutos de trote moderado, para y mide tus pulsaciones al instante y 1 minuto después.', { w: T(240), rpe: 5 }],
   ['Test de 15-15: repeticiones completadas con buena técnica', 'Haz bloques de 6 repeticiones 15-15 al 80% y cuenta cuántos bloques completas con buena técnica hasta 3.', { w: T(180), s: 3, rest: 90, rpe: 7 }]]);
 
+
+// ---- Más equipo: banda elástica y conos/marcas ----
+fam('banda_cadera', { p: 'fisico', sub: 'prevencion', m: 'paso_lateral_banda', t: ['prevencion', 'cadera', 'gluteo', 'banda'], eq: ['banda'], space: 'small', r0: 3, dr: 0.6, w: R(10, true), s: 3, rest: 40,
+  pre: [CAL_F, 'Pon la banda elástica justo encima de las rodillas, con tensión suave y pies al ancho de los hombros.'], post: ['Termina con 30 segundos de respiración tranquila.'],
+  cues: ['Rodillas hacia afuera', 'Tronco firme', 'Movimientos lentos'], mis: ['Dejar que las rodillas se cierren', 'Ir con prisa'], qs: 'ejercicios banda elástica cadera glúteo fútbol' }, [
+  ['Banda: pasos laterales en media sentadilla', 'En media sentadilla, da 10 pasos laterales y vuelve; mantén la banda tensa todo el tiempo.', {}],
+  ['Banda: puente de glúteo con rodillas afuera', 'Boca arriba, empuja la cadera arriba y las rodillas hacia afuera contra la banda; 10 repeticiones.', { m: 'puente_gluteo' }],
+  ['Banda: sentadilla con rodillas alineadas', 'Sentadilla lenta empujando las rodillas contra la banda; baja en 3 segundos y sube firme.', { m: 'sentadilla' }],
+  ['Banda: caminata monstruo', 'Camina hacia adelante con pasos anchos y pies separados, tensión constante; 10 pasos por lado.', {}],
+  ['Banda: pasos laterales largos', 'Pasos laterales amplios en cuclillas con la banda en los tobillos; control y sin balanceo.', { rpe: 5 }],
+  ['Banda: puente a un pie con banda', 'Puente de glúteo a un pie, banda sobre las rodillas, sostén 2 segundos arriba; 8 por lado.', { m: 'puente_isometrico', w: R(8, true), rpe: 6 }]]);
+
+fam('conos_agilidad', { p: 'fisico', sub: 'agilidad', m: 'shuttle_cambio_direccion', t: ['agilidad', 'cambio_direccion', 'conos'], eq: ['conos'], space: 'medium', imp: 1, r0: 4, dr: 0.5, w: R(4), s: 4, rest: 45, c: 30,
+  pre: [CAL_A, 'Marca los conos (o platos, botellas o piedras) sobre una superficie plana y sin resbalar.'], post: ['Camina de regreso entre pasadas para recuperar.'],
+  cues: ['Baja la cadera al girar', 'Cabeza arriba', 'Pasos cortos al frenar'], mis: ['Frenar con las piernas rígidas', 'Girar sin bajar el cuerpo'], qs: 'ejercicios conos agilidad fútbol cambio de dirección' }, [
+  ['Conos: carrera en línea y regreso', 'Pon dos conos a 5 metros; corre, toca el cono y vuelve; 4 pasadas con control.', { rpe: 4 }],
+  ['Conos: zigzag a ritmo medio', 'Cuatro conos separados 2 metros; pasa entre ellos en zigzag sin tocarlos.', {}],
+  ['Conos: T de agilidad suave', 'Conos en forma de T: frente 5 m, laterales 3 m; avanza, desplázate de lado y vuelve de espaldas.', {}],
+  ['Conos: cuadrado con cuatro direcciones', 'Cuadrado de 4 m: adelante, lateral, atrás y lateral; sin cruzar los pies al principio.', { rpe: 5 }],
+  ['Conos: reacción a la señal', 'Un compañero o tú mismo eliges el cono; sal rápido, toca y vuelve al centro.', { rpe: 6 }],
+  ['Conos: zigzag veloz con cambio de ritmo', 'Seis conos, acelera en los tramos rectos y frena corto en cada giro.', { rpe: 7 }]]);
+
 // Ajustes de animación (motion) donde la figura genérica no leía bien el ejercicio.
 const MOTION_FIX = { resp_46_2: 'puente_gluteo', resp_diafragma_2: 'puente_gluteo', rec_resp_2: 'puente_gluteo', conf_autoconv_1: 'escribir_diario', prep_prepartido_5: 'trote', resist_cuerpo_2: 'mountain_climbers', resist_cuerpo_6: 'mountain_climbers', nordico_r_1: 'puente_gluteo', copenhague_s_2: 'puente_gluteo', bounding_1: 'zancada_caminando', cod_5105_1: 'caminata', cod_t_1: 'caminata', zigzag_marcas_1: 'caminata', prep_movi_6: 'rotacion_toracica', stepup_f_1: 'saltos_cajon_bajo', stepup_f_2: 'saltos_cajon_bajo', stepup_f_4: 'saltos_cajon_bajo', stepup_f_5: 'saltos_cajon_bajo', conf_valentia_2: 'hablar_comunicar', conf_valentia_3: 'hablar_comunicar' };
 for (const e of LIB_FISICO) if (MOTION_FIX[e.id]) e.motion = MOTION_FIX[e.id];

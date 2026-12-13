@@ -14,7 +14,7 @@ export const MISSIONS = [
 ];
 export function matchMissions(state, n = 3) {
   const pos = state.profile.positions[0]; const weak = state.profile.weakTags.map((w) => w.tag);
-  const score = (m) => (weak.includes(m.tag) ? 2 : 0) + (m.pos === 'all' || m.pos.includes(pos) ? 1 : -5) + ((state.model.aff[m.tag] || 0) < 0.5 ? 0.3 : 0) - ((state.missionsDone?.[m.text] || 0) >= 3 ? 1.5 : 0);
+  const score = (m) => (weak.includes(m.tag) ? 2 : 0) + (m.pos === 'all' || (state.profile.posAll || [pos]).some((q) => m.pos.includes(q)) ? 1 : -5) + ((state.model.aff[m.tag] || 0) < 0.5 ? 0.3 : 0) - ((state.missionsDone?.[m.text] || 0) >= 3 ? 1.5 : 0);
   const sorted = [...MISSIONS].sort((a, b) => score(b) - score(a)); const out = [], used = new Set();
   for (const m of sorted) { if (used.has(m.tag)) continue; used.add(m.tag); out.push(m); if (out.length >= n) break; } return out;
 }

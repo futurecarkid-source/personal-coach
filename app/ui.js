@@ -17,6 +17,11 @@ export function sheet(build, { onClose, modal = false } = {}) {
   let closed = false; const prev = document.activeElement; const close = () => { if (closed) return; closed = true; document.removeEventListener('keydown', onKey); bg.classList.add('out'); bg.inert = true; setTimeout(() => bg.remove(), 230); onClose && onClose(); if (prev?.isConnected && prev !== document.body) try { prev.focus({ preventScroll: true }); } catch { /* sin foco */ } };
   document.addEventListener('keydown', onKey); box.append(build(close)); bg.append(box); $('#sheets').append(bg); box.tabIndex = -1; try { box.focus({ preventScroll: true }); } catch { /* sin foco */ } return close;
 }
+export function celebrate() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const cols = ['#FF7A1A', '#ffffff', '#ffb27a', '#d9cdbf'];
+  const box = h('div', { class: 'confetti', 'aria-hidden': 'true' }); for (let k = 0; k < 36; k++) box.append(h('i', { style: { left: 50 + (Math.random() - 0.5) * 20 + '%', background: cols[k % 4], '--x': (Math.random() - 0.5) * 340 + 'px', '--y': -(120 + Math.random() * 260) + 'px', '--r': Math.random() * 720 + 'deg', animationDelay: Math.random() * 0.15 + 's' } }));
+  document.body.append(box); setTimeout(() => box.remove(), 2400); try { navigator.vibrate?.([20, 40, 20]); } catch { /* sin vibración */ }
+}
 export const ring = (pct, size = 120, stroke = 11, color = '#FF7A1A') => { const r = (size - stroke) / 2, c = 2 * Math.PI * r; return h('div', { class: 'ring', style: { width: size + 'px', height: size + 'px' }, html: `<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="${stroke}"/><circle class="arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(1, Math.max(0, pct)))}"/></svg>` }); };
 export const setRing = (el, pct) => { const a = el.querySelector('.arc'); const c = +a.getAttribute('stroke-dasharray'); a.setAttribute('stroke-dashoffset', c * (1 - Math.min(1, Math.max(0, pct)))); };
 export const PILLAR = { tecnico: ['Técnica', '⚽'], tactico: ['Táctica', '🧠'], fisico: ['Físico', '⚡'], mental: ['Mente', '🧘'], prep: ['Calentar', '🔥'], rec: ['Recuperar', '🌿'], test: ['Prueba', '📏'] };

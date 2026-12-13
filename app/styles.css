@@ -107,3 +107,9 @@ html{scroll-behavior:smooth}
 .c>.tick,.timer.tick{animation:pulse .5s var(--spring)}
 @keyframes pulse{40%{transform:scale(1.12);color:var(--or)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.view>*{animation:none!important}}
+.ob.sl>*{animation:slidex .45s var(--ease) both}
+@keyframes slidex{from{opacity:0;transform:translateX(var(--d,28px))}to{opacity:1;transform:none}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden}
+.confetti i{position:absolute;top:55%;width:9px;height:14px;border-radius:3px;opacity:0;animation:conf 1.9s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 420px)) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.ob.sl>*{animation:none!important}}
