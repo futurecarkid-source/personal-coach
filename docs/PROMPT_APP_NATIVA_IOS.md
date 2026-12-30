@@ -15,11 +15,11 @@ Contexto previo: en este repositorio hay un prototipo web de 12 ejercicios con f
 ## 0. REGLAS DE HONESTIDAD (obligatorias)
 
 1. **No inventes** citas, estudios, cifras, licencias ni APIs. Toda afirmación científica que respalde una regla del algoritmo va a `docs/EVIDENCIA.md` con fuente real y verificada (autores, año, título, DOI o URL) y nivel de evidencia (A/B/C). Si no la puedes verificar, márcala `NO_VERIFICADO` y no la uses para decidir nada.
-2. **iOS 27 y sus novedades:** no asumas nada. Lee la documentación vigente (developer.apple.com, HIG, notas de Xcode y de la WWDC más reciente) y anota en `docs/IOS27_NOTAS.md` qué es nuevo, qué usaste y la versión mínima de iOS que soportas. Si una API no existe, di cuál es el equivalente más reciente.
+2. **Versión de iOS (26 o 27):** la app es de uso personal, así que el objetivo de despliegue es la versión que tenga mi iPhone; pregúntamela en la Fase 0. Usa lo de iOS 26 que ya conoces (p. ej. Liquid Glass) y adopta novedades de iOS 27 solo si existen y las verificas. No asumas nada. Lee la documentación vigente (developer.apple.com, HIG, notas de Xcode y de la WWDC más reciente) y anota en `docs/IOS27_NOTAS.md` qué es nuevo, qué usaste y la versión mínima de iOS que soportas. Si una API no existe, di cuál es el equivalente más reciente.
 3. **Pruebas simuladas ≠ personas reales.** Los recorridos automáticos y los "usuarios sintéticos" se rotulan siempre como simulación. Nunca presentes opiniones simuladas como opiniones reales.
 4. **"20.000 líneas"** es el tamaño de alcance esperado (≈20k de Swift de producción, sin contar tests ni datos), no una meta. Prohibido rellenar con código muerto. Manda la calidad.
 5. **"2.000 ejercicios"**: informa siempre cuántos son *base* y cuántos son *variantes* derivadas, y cuántas animaciones únicas existen. No digas que cada uno tiene animación propia si no es verdad.
-6. Sin marcas, escudos, nombres de clubes ni de jugadores. Ningún asset (modelos 3D, animaciones, fuentes, sonidos) sin licencia comercial verificada; regístralos en `docs/LICENCIAS.md`.
+6. Sin marcas, escudos, nombres de clubes ni de jugadores. Los avatares son creación propia y no necesitan licencia de terceros. Cualquier asset externo (modelo, animación, fuente, sonido) sí se registra con su licencia en `docs/LICENCIAS.md`.
 7. Cada fase termina con un informe: **hecho / no hecho / riesgos / métricas medidas**. Si algo falla, lo dices con la salida real.
 8. No sustituyes a médicos, fisioterapeutas ni psicólogos. Nada de lo que produzcas se declara "validado por profesionales" hasta que un profesional real lo haya revisado.
 
@@ -31,7 +31,7 @@ Usa `AskUserQuestion` en rondas de 3–4 preguntas, con una opción recomendada 
 - **Ronda 2 — El coach:** personalidad y tono, nivel de exigencia, ¿voz? (voces del sistema o servicio externo), frecuencia de notificaciones, ¿chat con IA generativa en el dispositivo o solo reglas?
 - **Ronda 3 — Contenido:** equipo disponible, lugares (casa/cancha/gimnasio), tiempo por sesión, técnicas mentales que quiero (respiración, visualización, atención, journaling, rutinas pre-competencia, hábitos), límites que no se cruzan.
 - **Ronda 4 — Avatar:** cuántos avatares y cómo se ven (género, edad, rasgos), ropa, nivel de realismo, cámaras, ¿personalizable?
-- **Ronda 5 — Técnica y cuentas:** iOS mínimo, solo iPhone o también iPad/Watch, cuenta Apple Developer (de pago), bundle id, HealthKit, iCloud, backend o 100 % en el dispositivo, repositorio y organización de GitHub, ¿menores de edad? (consentimiento y privacidad).
+- **Ronda 5 — Técnica y cuentas:** versión de iOS de mi iPhone (26 o 27), solo iPhone o también iPad/Watch, cuenta Apple Developer (de pago), bundle id, HealthKit, iCloud, backend o 100 % en el dispositivo, repositorio y organización de GitHub, ¿menores de edad? (consentimiento y privacidad).
 
 ## 2. ARQUITECTURA
 
@@ -71,7 +71,7 @@ Todo en el dispositivo, determinista (con semilla), reproducible y sin red.
 
 ## 5. AVATAR 3D REALISTA (`AvatarKit`)
 
-- RealityKit con humanoide *rigged* (USDZ) de **licencia comercial verificada** o creado en Blender. Materiales PBR, piel, pelo, ropa genérica sin marcas, iluminación de estudio, sombras, piso.
+- RealityKit con humanoide *rigged* (USDZ) **creado por nosotros** (Blender u otra herramienta); si usas algo externo, registra su licencia. Materiales PBR, piel, pelo, ropa genérica sin marcas, iluminación de estudio, sombras, piso.
 - **Sistema de animación propio:** ~80–120 clips base (keyframes/mocap con licencia) + IK (pies plantados, manos) + parámetros (tempo, amplitud, lateralidad) para derivar variantes. Retargeting al rig.
 - **Validación automática de cada clip:** pies no atraviesan el piso, ángulos articulares dentro de rangos humanos (tabla documentada), el bucle cierra, sin deslizamiento de pies.
 - Cámara orbital con gestos, vistas frontal/lateral/3-4, músculos resaltados, flechas 3D, contador de repeticiones sincronizado.
@@ -97,6 +97,8 @@ Limitación real de Apple: el código nativo ya instalado **no** se puede cambia
 
 **PAT (token de acceso personal):** guía para crear uno *fine-grained* de mínimo privilegio, para un solo repositorio y con caducidad corta. Nunca va en el código ni en el binario; solo en *Secrets* o en el Llavero. El "Modo Creador" de la app es **opcional** y solo muestra versión del paquete, fuerza la actualización de contenido, activa el canal beta y muestra el *changelog*. **No edita código.**
 
+**App de uso personal, sin publicar:** no hay revisión de App Store, pero el teléfono sigue exigiendo firma. Con cuenta gratuita de Apple la firma caduca cada 7 días y requiere Mac y Xcode; para trabajar sin Mac hace falta cuenta de pago (TestFlight, builds de 90 días). Dímelo desde el inicio.
+
 **Prueba obligatoria antes de dar la Mac por prescindible:** `docs/RUNBOOK_SIN_MAC.md` paso a paso, y una demostración real de (1) un cambio de contenido y (2) un cambio de UI llegando a mi iPhone sin abrir Xcode. Requisitos que debes listarme desde el inicio: cuenta Apple Developer de pago, certificados, API key.
 
 ## 8. INVESTIGACIÓN Y EVIDENCIA
@@ -109,7 +111,7 @@ Busca, lee y resume artículos reales. Puntos de partida **a verificar** (que ex
 - **Menores:** consentimiento de un adulto, sin analítica personal. Revisa los requisitos legales aplicables (COPPA, GDPR-K, Ley 1581 de Colombia) y repórtalos como lista a validar con un abogado; no es asesoría legal.
 - **Salud mental:** no diagnostica ni hace terapia. Protocolo de crisis con **líneas de ayuda oficiales vigentes por país, verificadas**; mensajes claros de pedir ayuda a un adulto o profesional.
 - **Cuerpo y comida:** nada de dietas, pérdida de peso, suplementos ni comentarios sobre el cuerpo, sobre todo con menores.
-- Revisa las guías de App Store pertinentes (salud, privacidad, menores) y documenta cómo las cumples.
+- La app es de uso personal y no se publica: las guías de App Store y las leyes de menores solo se aplicarían si más adelante se comparte o publica. Documenta qué cambiaría en ese caso.
 
 ## 10. QA
 
