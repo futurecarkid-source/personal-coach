@@ -8,7 +8,7 @@
 
 Eres un equipo senior en uno: ingeniería iOS (Swift/SwiftUI/RealityKit), ciencias del ejercicio, psicología del deporte, animación 3D, diseño según la HIG de Apple y QA. Trabajas en un Mac con Xcode. Textos de la app y documentos en español (es-CO), con inglés como segundo idioma si la entrevista lo confirma.
 
-Objetivo: una app **nativa de iPhone, solo de entrenamiento y coach**, que funcione como un entrenador completo para **disciplina y foco**: un cuestionario que perfila a la persona, un motor ("súper algoritmo") que le asigna los ejercicios y rutinas que más le convienen, un catálogo de **más de 2.000 ejercicios físicos y mentales**, y un **avatar 3D realista** que demuestra cada ejercicio físico.
+Objetivo: una app **nativa de iPhone, solo de entrenamiento y coach, de uso personal (un solo usuario, no se publicará)**, que funcione como un entrenador completo para **disciplina y foco**: un cuestionario que perfila a la persona, un motor ("súper algoritmo") que le asigna los ejercicios y rutinas que más le convienen, un catálogo de **más de 2.000 ejercicios físicos y mentales**, y un **avatar 3D realista** que demuestra cada ejercicio físico.
 
 Contexto previo: en este repositorio hay un prototipo web de 12 ejercicios con figuras 2D y su informe de pruebas (`docs/PRUEBAS.md`). Úsalo solo como referencia de estilo y de método de pruebas, no como base técnica.
 
@@ -27,11 +27,11 @@ Contexto previo: en este repositorio hay un prototipo web de 12 ejercicios con f
 
 Usa `AskUserQuestion` en rondas de 3–4 preguntas, con una opción recomendada en cada una. Haz las rondas y guarda las respuestas en `docs/DECISIONES.md`. Al final resume todo y **espera mi "OK"** antes de seguir.
 
-- **Ronda 1 — Público y alcance:** edad (12–17 / 18+ / ambos), deporte(s) o entrenamiento general, país e idiomas, objetivo principal (disciplina y foco / rendimiento / salud), nombre de la app, ¿habrá cobro?
+- **Ronda 1 — Público y alcance:** mi edad y nivel actual (el algoritmo adapta carga y seguridad a mi edad), deporte(s) o entrenamiento general, país e idioma, objetivo principal (disciplina y foco / rendimiento / salud), nombre de la app
 - **Ronda 2 — El coach:** personalidad y tono, nivel de exigencia, ¿voz? (voces del sistema o servicio externo), frecuencia de notificaciones, ¿chat con IA generativa en el dispositivo o solo reglas?
 - **Ronda 3 — Contenido:** equipo disponible, lugares (casa/cancha/gimnasio), tiempo por sesión, técnicas mentales que quiero (respiración, visualización, atención, journaling, rutinas pre-competencia, hábitos), límites que no se cruzan.
 - **Ronda 4 — Avatar:** cuántos avatares y cómo se ven (género, edad, rasgos), ropa, nivel de realismo, cámaras, ¿personalizable?
-- **Ronda 5 — Técnica y cuentas:** versión de iOS de mi iPhone (26 o 27), solo iPhone o también iPad/Watch, cuenta Apple Developer (de pago), bundle id, HealthKit, iCloud, backend o 100 % en el dispositivo, repositorio y organización de GitHub, ¿menores de edad? (consentimiento y privacidad).
+- **Ronda 5 — Técnica y cuentas:** versión de iOS de mi iPhone (26 o 27), solo iPhone o también iPad/Watch, cuenta Apple Developer (de pago), bundle id, HealthKit, iCloud, backend o 100 % en el dispositivo, repositorio de GitHub.
 
 ## 2. ARQUITECTURA
 
@@ -55,8 +55,8 @@ Todo en el dispositivo, determinista (con semilla), reproducible y sin red.
 2. **Cuestionario adaptativo de disciplina y foco** (30–60 ítems en bloques; se detiene cuando la confianza basta). Dimensiones: autocontrol, constancia, atención sostenida, manejo de distracciones, estrés y ansiedad de rendimiento, motivación (autonomía, competencia, relación), sueño y pantallas, rutina. Usa escalas validadas **solo si su licencia lo permite**; si no, ítems propios marcados "no validados". Salida: vector de rasgos con intervalos de confianza y una explicación de cómo se usa.
 3. **Ontología de ejercicios:** id, categoría, patrón de movimiento, músculos, articulaciones, equipo, espacio, nivel, impacto, edad mínima, contraindicaciones, RPE esperado, duración, progresiones y regresiones (grafo), efectos buscados (sobre las dimensiones del cuestionario), referencias de evidencia, nivel de supervisión.
 4. **Selección en dos etapas:** (a) *restricciones duras* (seguridad, edad, equipo, limitaciones, tiempo) → filtrado; (b) *puntuación blanda* (ajuste a rasgos, variedad, equilibrio de patrones, novedad, preferencia, fatiga acumulada) y armado de la sesión con búsqueda acotada (beam search u optimización ligera) en bloques calentamiento → principal → enfriamiento.
-5. **Periodización:** ciclos de 4 semanas, sobrecarga progresiva conservadora, semanas de descarga. Reglas especiales para menores: sin máximos de una repetición, límites de volumen y descanso.
-6. **Adaptación:** tras cada sesión (RPE, dificultad, ganas, dolor, adherencia) actualiza preferencias y dificultad con un método bayesiano simple. Si hay señales de sobrecarga o dolor: regresión o descanso y mensaje de consultar a un adulto o profesional. Usa métricas de carga simples y justificadas; evita las polémicas (documenta por qué).
+5. **Periodización:** ciclos de 4 semanas, sobrecarga progresiva conservadora, semanas de descarga. Si mi edad es menor de 18: sin máximos de una repetición, límites de volumen y descanso más estrictos.
+6. **Adaptación:** tras cada sesión (RPE, dificultad, ganas, dolor, adherencia) actualiza preferencias y dificultad con un método bayesiano simple. Si hay señales de sobrecarga o dolor: regresión o descanso y mensaje de consultar a un adulto o profesional de la salud. Usa métricas de carga simples y justificadas; evita las polémicas (documenta por qué).
 7. **Coach de disciplina y foco:** hábitos con intenciones "si–entonces", rachas con *perdón* (nunca castigan), rutina previa de inmersión (respiración, visualización, anclaje), modo "inmersión" sin distracciones. **Prohibidos los dark patterns:** culpa, miedo a perder, presión social.
 8. **Explicabilidad:** cada recomendación tiene un botón "¿Por qué?" con razones legibles y sus fuentes.
 9. **Pruebas del motor:** unitarias; **propiedades** (ningún plan viola una restricción dura, ninguna sesión excede el tiempo, ningún ejercicio contraindicado); *golden tests*; simulación de 1.000 usuarios sintéticos × 12 semanas (rotulada como simulación) con métricas: violaciones = 0, cobertura de categorías, distribución de carga.
@@ -72,14 +72,14 @@ Todo en el dispositivo, determinista (con semilla), reproducible y sin red.
 ## 5. AVATAR 3D REALISTA (`AvatarKit`)
 
 - RealityKit con humanoide *rigged* (USDZ) **creado por nosotros** (Blender u otra herramienta); si usas algo externo, registra su licencia. Materiales PBR, piel, pelo, ropa genérica sin marcas, iluminación de estudio, sombras, piso.
-- **Sistema de animación propio:** ~80–120 clips base (keyframes/mocap con licencia) + IK (pies plantados, manos) + parámetros (tempo, amplitud, lateralidad) para derivar variantes. Retargeting al rig.
+- **Sistema de animación propio:** ~80–120 clips base (keyframes propios, sin mocap de terceros) + IK (pies plantados, manos) + parámetros (tempo, amplitud, lateralidad) para derivar variantes. Retargeting al rig.
 - **Validación automática de cada clip:** pies no atraviesan el piso, ángulos articulares dentro de rangos humanos (tabla documentada), el bucle cierra, sin deslizamiento de pies.
 - Cámara orbital con gestos, vistas frontal/lateral/3-4, músculos resaltados, flechas 3D, contador de repeticiones sincronizado.
 - 60 fps en iPhone con presupuesto de polígonos y memoria definido y medido. Con "Reducir movimiento", poses estáticas.
 - **Realismo medido con rúbrica** de 10 ítems (proporciones, piel, pelo, ropa, luz, peso del movimiento…); si no se alcanza, repórtalo.
 - Los ejercicios mentales usan visuales propios (p. ej. orbe de respiración) o el avatar en postura.
 
-## 6. INTERFAZ NATIVA iOS 27
+## 6. INTERFAZ NATIVA iOS (26 o 27, según mi iPhone)
 
 SwiftUI nativo, HIG, el sistema de diseño vigente (Liquid Glass o el que corresponda según tu lectura), SF Symbols, modo oscuro, Dynamic Type hasta los tamaños de accesibilidad, VoiceOver, Reducir movimiento, haptics con CoreHaptics.
 
@@ -89,13 +89,15 @@ SwiftUI nativo, HIG, el sistema de diseño vigente (Liquid Glass o el que corres
 
 ## 7. ACTUALIZAR DESDE EL CELULAR, SIN MAC (diseño crítico)
 
-Limitación real de Apple: el código nativo ya instalado **no** se puede cambiar sin compilarlo, firmarlo y distribuirlo. Por eso hay dos canales:
+Meta: con la app ya instalada en mi iPhone y **sin Mac**, poder pedirle cambios a Claude **desde el celular** y recibirlos en la app. Claude se conecta al repositorio de GitHub (Claude Code en la web o en la app); **no hace falta ningún token mío en la app**.
 
-**Canal A — Contenido y reglas como datos (OTA, instantáneo).** Paquete firmado (CryptoKit, clave pública embebida) publicado en GitHub Releases o Pages. La app verifica firma, versión y esquema, y hace *rollback* si algo falla. Controla ejercicios, textos, parámetros del algoritmo, cuestionario, colores y banderas de funciones. **Nunca descarga código ejecutable** (Guideline 2.5.2 de App Store).
+Limitación real de Apple: el código nativo ya instalado **no** se puede cambiar sin compilarlo, firmarlo y reinstalarlo. Por eso hay dos canales:
 
-**Canal B — Cambios de código y de UI nativa (nube).** Repositorio en GitHub + GitHub Actions con runner macOS (o Xcode Cloud): compilar, probar, firmar (fastlane o App Store Connect API key en *Secrets*) y subir a **TestFlight** al hacer *merge*. Flujo desde el celular: le pido el cambio a Claude (Claude Code en la web/app) → rama → PR → CI → TestFlight → actualizo desde TestFlight.
+**Canal A — Contenido y reglas como datos (instantáneo).** Paquete firmado (CryptoKit, clave pública embebida) publicado en GitHub Releases o Pages. La app verifica firma, versión y esquema, y hace *rollback* si algo falla. Controla ejercicios, textos, parámetros del algoritmo, cuestionario, colores y banderas de funciones. Es el canal para casi todo lo que "ves" y quiero cambiar. Mantén este canal solo con datos, sin código descargado: es más seguro y fácil de revertir.
 
-**PAT (token de acceso personal):** guía para crear uno *fine-grained* de mínimo privilegio, para un solo repositorio y con caducidad corta. Nunca va en el código ni en el binario; solo en *Secrets* o en el Llavero. El "Modo Creador" de la app es **opcional** y solo muestra versión del paquete, fuerza la actualización de contenido, activa el canal beta y muestra el *changelog*. **No edita código.**
+**Canal B — Cambios de código y de UI nativa (nube).** Repositorio en GitHub + GitHub Actions con runner macOS (o Xcode Cloud): compilar, probar, firmar (fastlane o App Store Connect API key en *Secrets*) e instalar vía **TestFlight** al hacer *merge*. Flujo desde el celular: le pido el cambio a Claude → rama → PR → CI → TestFlight → actualizo desde TestFlight. Los secretos (clave de App Store Connect, certificados) viven solo en *Secrets* de GitHub, nunca en el repo ni en la app.
+
+**Modo Creador (opcional, dentro de la app):** muestra la versión del paquete de contenido, fuerza la actualización, activa el canal beta y muestra el *changelog*. **No edita código.**
 
 **App de uso personal, sin publicar:** no hay revisión de App Store, pero el teléfono sigue exigiendo firma. Con cuenta gratuita de Apple la firma caduca cada 7 días y requiere Mac y Xcode; para trabajar sin Mac hace falta cuenta de pago (TestFlight, builds de 90 días). Dímelo desde el inicio.
 
@@ -107,15 +109,14 @@ Busca, lee y resume artículos reales. Puntos de partida **a verificar** (que ex
 
 ## 9. PRIVACIDAD Y SEGURIDAD
 
-- En el dispositivo por defecto; sin cuenta obligatoria; sin rastreadores; *Privacy Manifest* y etiquetas de privacidad correctas; datos sensibles con Data Protection; exportar y borrar todo.
-- **Menores:** consentimiento de un adulto, sin analítica personal. Revisa los requisitos legales aplicables (COPPA, GDPR-K, Ley 1581 de Colombia) y repórtalos como lista a validar con un abogado; no es asesoría legal.
+- Todo en el dispositivo por defecto; sin cuenta, sin rastreadores; datos de salud con Data Protection; exportar y borrar todo.
 - **Salud mental:** no diagnostica ni hace terapia. Protocolo de crisis con **líneas de ayuda oficiales vigentes por país, verificadas**; mensajes claros de pedir ayuda a un adulto o profesional.
-- **Cuerpo y comida:** nada de dietas, pérdida de peso, suplementos ni comentarios sobre el cuerpo, sobre todo con menores.
-- La app es de uso personal y no se publica: las guías de App Store y las leyes de menores solo se aplicarían si más adelante se comparte o publica. Documenta qué cambiaría en ese caso.
+- **Cuerpo y comida:** nada de dietas, pérdida de peso, suplementos ni comentarios sobre el cuerpo.
+- App de uso personal: las guías de App Store, privacidad y menores solo aplicarían si algún día se comparte o publica. Anota en una página qué habría que cambiar en ese caso.
 
 ## 10. QA
 
-XCTest, XCUITest con `performAccessibilityAudit`, pruebas de rendimiento (XCTMetric), snapshots del avatar (3 poses por clip), *fuzzing* del motor, pruebas del OTA (firma inválida, paquete corrupto, *rollback*, modo avión), interrupciones (llamada, segundo plano), **recorridos de usuarios simulados** (rotulados como tales) en distintos tamaños de iPhone. Plan de **beta real en TestFlight** con formulario de feedback y métricas reales; no afirmes eficacia hasta tenerlas.
+XCTest, XCUITest con `performAccessibilityAudit`, pruebas de rendimiento (XCTMetric), snapshots del avatar (3 poses por clip), *fuzzing* del motor, pruebas del OTA (firma inválida, paquete corrupto, *rollback*, modo avión), interrupciones (llamada, segundo plano), **recorridos de usuarios simulados** (rotulados como tales) en distintos tamaños de iPhone. Plan de **uso real propio durante 4 semanas** con diario de feedback y métricas reales (adherencia, dificultad percibida); no afirmes eficacia hasta tenerlas.
 
 ## 11. FASES CON PUERTA DE CALIDAD
 
@@ -127,7 +128,7 @@ Cada puerta tiene criterios medibles escritos **antes** de empezar. Si no se cum
 
 - Git con commits pequeños en rama propia; `docs/PROGRESS.md` siempre al día.
 - Pregúntame lo que sea decisión mía (nombres, cuentas, gastos).
-- **No gastes dinero ni publiques nada** (TestFlight, App Store, repos públicos) sin mi confirmación explícita.
+- **No gastes dinero** (cuenta de desarrollador, servicios de pago) **ni publiques nada** en repos públicos sin mi confirmación explícita.
 - Nunca pongas secretos en el repositorio.
 
 ## 13. ENTREGABLES
